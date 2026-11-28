@@ -2704,10 +2704,15 @@ def draw_button_glyph(surf, key: str, center, size: int, fallback_fill=None, fal
     return w
 
 
-def draw_footer(surf, hints: str, status: str = "") -> int:
+def slim_footer_height() -> int:
+    """A footer bar just taller than its button hints (the home screen's)."""
+    return UI_FONTS["body"].get_height() + S(14)
+
+
+def draw_footer(surf, hints: str, status: str = "", height: int = 0) -> int:
     """Bottom button bar: status text on the left, button hints on the right.
     Returns the bar height."""
-    h = S(54)
+    h = height or S(54)
     bar = pygame.Surface((W, h), pygame.SRCALPHA)
     bar.fill((*FOOTER_BG, 215))
     surf.blit(bar, (0, H - h))
@@ -3905,7 +3910,7 @@ class DashboardScreen(MenuScreen):
         draw_button_glyph(screen, "RB", (tx + S(2) + rb_w // 2, cy), glyph_h)
 
         # The focused add-on, large (or, on View all, the category)
-        footer_h = S(54)
+        footer_h = slim_footer_height()
         hero = pygame.Rect(m, cy + tab_h // 2 + S(18), W - 2 * m, S(236))
         draw_tile(screen, hero, radius=S(24))
         apps = self.apps()
@@ -3972,14 +3977,11 @@ class DashboardScreen(MenuScreen):
                 bx += w + S(10)
 
         # The category's add-ons in a row, then View all
-        row_top = hero.bottom + S(24)
-        title_h = f["tile"].get_height()
-        inst, total = stats.get(cat, (sum(1 for k in apps if installed_cached(k)), len(apps)))
-        sub = f["small"].render(t("dash_installed_of").format(installed=inst, total=total), True, MUTED)
-        screen.blit(sub, (m, row_top + title_h - sub.get_height() - S(2)))
-        cards_top = row_top + title_h + S(14)
+        # The row sits centered between the banner and the footer
         name_h = f["body"].get_height() + S(10)
-        cw = max(S(90), min(S(160), H - footer_h - S(14) - name_h - cards_top))
+        room = H - footer_h - hero.bottom
+        cw = max(S(90), min(S(160), room - 2 * S(20) - name_h))
+        cards_top = hero.bottom + max(S(20), (room - cw - name_h) // 2)
         gap = S(18)
         full = max(1, (W - 2 * m + gap) // (cw + gap))
         count = len(apps) + 1 if apps else 0  # the add-ons and View all; nothing when empty
@@ -4025,9 +4027,7 @@ class DashboardScreen(MenuScreen):
         if self.toast and now - self.toast_time < 2.0:
             draw_toast_at(self.toast, (hero.right - S(22), hero.y + S(22)))
 
-        status = f"{t('installed')}: {(self.stats or {}).get('total_installed', 0)} {t('of')} {len(APPS)} {t('addons')}"
-        if INSTALL_QUEUE:
-            status += f"     {t('queue')}: {len(INSTALL_QUEUE)}"
+        status = f"{t('queue')}: {len(INSTALL_QUEUE)}" if INSTALL_QUEUE else ""
         if self.zone == "menu":
             hints = f"A={t('hint_open')} | B={t('hint_return')}"
         elif self.zone == "tabs":
@@ -4039,7 +4039,7 @@ class DashboardScreen(MenuScreen):
         else:
             hints = (f"A={t('dash_install')} | X={t('dash_add_queue')} | Y={t('dash_details')} | "
                      f"LB+RB={t('dash_category')} | START={t('queue')}")
-        draw_footer(screen, hints, status)
+        draw_footer(screen, hints, status, footer_h)
 
         if self.search_mode:
             self.keyboard.draw(screen, self.search_query)
