@@ -3949,17 +3949,15 @@ class DashboardScreen(MenuScreen):
             else:
                 draw_addon_logo(box, key, f["monogram_big"])
             y = box.y + S(4)
-            kicker = f["small"].render(cat_label.upper(), True, ACCENT)
-            screen.blit(kicker, (tx0, y))
             installed = installed_cached(key)
             is_queued = queued(key)
-            cx = tx0 + kicker.get_width() + S(14)
+            cx = tx0
             if installed:
                 chip = draw_chip(screen, t("installed"), f["small"], (cx, y - S(4)), BG, SUCCESS)
                 cx = chip.right + S(8)
             if is_queued:
                 draw_chip(screen, t("dash_in_queue"), f["small"], (cx, y - S(4)), ON_ACCENT, ACCENT)
-            y += kicker.get_height() + S(6)
+            y += f["small"].get_height() + S(6)
             draw_text(screen, fit_text(key, f["display"], text_w), f["display"], FG, (tx0, y))
             y += f["display"].get_height() + S(6)
             for line in wrap(DESCRIPTIONS.get(key, ""), text_w, f["body"])[:2]:
@@ -3975,12 +3973,11 @@ class DashboardScreen(MenuScreen):
 
         # The category's add-ons in a row, then View all
         row_top = hero.bottom + S(24)
-        title = f["tile"].render(cat_label, True, FG)
-        screen.blit(title, (m, row_top))
+        title_h = f["tile"].get_height()
         inst, total = stats.get(cat, (sum(1 for k in apps if installed_cached(k)), len(apps)))
         sub = f["small"].render(t("dash_installed_of").format(installed=inst, total=total), True, MUTED)
-        screen.blit(sub, (m + title.get_width() + S(12), row_top + title.get_height() - sub.get_height() - S(2)))
-        cards_top = row_top + title.get_height() + S(14)
+        screen.blit(sub, (m, row_top + title_h - sub.get_height() - S(2)))
+        cards_top = row_top + title_h + S(14)
         name_h = f["body"].get_height() + S(10)
         cw = max(S(90), min(S(160), H - footer_h - S(14) - name_h - cards_top))
         gap = S(18)
