@@ -2065,7 +2065,7 @@ def draw_monogram(surf, rect, name: str, font):
 # background and are kept in LOGO_DIR; until one arrives, the app shows its
 # monogram.
 
-LOGO_DIR = "/userdata/system/add-ons/bua_logos"
+LOGO_DIR = "/userdata/system/add-ons/sbua_logos"  # SBUA's own: BUA's cache resolves against BUA's repo
 LOGO_INDEX_FILE = os.path.join(LOGO_DIR, "index.json")
 REPO_TREE_URL = "https://api.github.com/repos/KevoBato/sbua/git/trees/main?recursive=1"
 LOGO_INDEX_MAX_AGE = 7 * 24 * 3600  # guess again after a week, to pick up new logos
@@ -2171,6 +2171,21 @@ def _logo_score(path: str) -> int:
     return 3 if "logo" in low else 2 if "icon" in low else 1 if "thumb" in low else 0
 
 
+def _explicit_logo_url(app: str) -> str | None:
+    """extra/<add-on>-logo.png, named after the add-on: the add-on's own
+    (transparent) logo, used ahead of any image its installer names."""
+    folder = _app_folder(app)
+    if not folder:
+        return None
+    for path in _repo_images():
+        if not path.startswith(folder + "/extra/"):
+            continue
+        name = path.rsplit("/", 1)[-1]
+        if name.lower().endswith("-logo.png") and _image_named(name, app):
+            return f"{BUA_BASE_URL}/{urllib.parse.quote(path)}"
+    return None
+
+
 def _listed_logo_url(app: str) -> str | None:
     """The logo the app list names for the app, if any."""
     return LOGO_URLS.get(app)
@@ -2225,7 +2240,7 @@ def _repo_images() -> List[str]:
     if _logo_tree is None:
         data = json.loads(fetch_url_with_retry(REPO_TREE_URL, {"User-Agent": "BUA"}, timeout=10))
         _logo_tree = [e["path"] for e in data.get("tree", [])
-                      if e.get("type") == "blob" and re.search(r"\.(png|jpe?g)$", e["path"], re.I)]
+                      if e.get("type") == "blob" and re.search(r"\.(png|jpe?g|webp)$", e["path"], re.I)]
     return _logo_tree
 
 
@@ -2326,7 +2341,7 @@ def _find_logo(app: str) -> str:
     so the app is looked up again next time rather than remembered as having
     no logo (a file just added can 404 for a while)."""
     failed = None
-    for finder in (_listed_logo_url, _installer_logo_url, _repo_logo_url,
+    for finder in (_listed_logo_url, _explicit_logo_url, _installer_logo_url, _repo_logo_url,
                    lambda a: _installer_logo_url(a, last_resort=True)):
         url = finder(app)
         if not url:

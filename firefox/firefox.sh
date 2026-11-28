@@ -146,7 +146,7 @@ curl http://127.0.0.1:1234/reloadgames
 
 # Download the image
 echo "Downloading Firefox logo..."
-curl -L -o /userdata/roms/ports/images/firefox-logo.png https://github.com/KevoBato/sbua/raw/main/firefox/extra/firefox-logo.png
+curl -L -o /userdata/roms/ports/images/firefox-logo.png https://github.com/KevoBato/sbua/raw/main/firefox/extra/firefox-hero.jpg
 echo "Adding logo to Firefox entry in gamelist.xml..."
 xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./Firefox.sh" \

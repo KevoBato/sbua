@@ -131,7 +131,7 @@ curl http://127.0.0.1:1234/reloadgames
 
 # Download the image
 echo "Downloading Google Chrome logo..."
-curl -L -o /userdata/roms/ports/images/chrome-logo.png https://github.com/KevoBato/sbua/raw/main/chrome/extra/chrome-logo.png
+curl -L -o /userdata/roms/ports/images/chrome-logo.png https://github.com/KevoBato/sbua/raw/main/chrome/extra/chrome-hero.webp
 echo "Adding logo to Google Chrome entry in gamelist.xml..."
 xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./GoogleChrome.sh" \
