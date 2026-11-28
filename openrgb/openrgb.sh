@@ -3,7 +3,7 @@
 # Variables to update for different apps
 APPNAME="OpenRGB"
 AMD_SUFFIX="OpenRGB_0.9_x86_64_b5f46e3.AppImage"
-LOGO_URL="https://github.com/KevoBato/sbua/raw/main/openrgb/extra/openrgb-logo.png"
+LOGO_URL="https://github.com/KevoBato/sbua/raw/main/openrgb/extra/openrgb-hero.webp"
 REPO_BASE_URL="https://openrgb.org/releases/release_0.9/"
 
 # Directories
