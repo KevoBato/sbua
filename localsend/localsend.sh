@@ -23,6 +23,13 @@ GAME_LIST="/userdata/roms/ports/gamelist.xml"
 APP_DIR="${ADDONS_DIR}/${APP_NAME,,}"
 PORT_SCRIPT="${PORTS_DIR}/${APP_NAME}.sh"
 LOGO_PATH="${PORTS_DIR}/images/${APP_NAME,,}-logo.png"
+CONFIG_DIR="/userdata/system/configs/${APP_NAME,,}"
+PERSISTENT_DESKTOP="${CONFIG_DIR}/${APP_NAME}.desktop"
+RESTORE_SCRIPT="${CONFIG_DIR}/restore_desktop_entry.sh"
+SYSTEM_DESKTOP="/usr/share/applications/${APP_NAME}.desktop"
+USER_DESKTOP_DIR="/userdata/system/Desktop"
+USER_DESKTOP="${USER_DESKTOP_DIR}/${APP_NAME}.desktop"
+CUSTOM_STARTUP="/userdata/system/custom.sh"
 
 # Step 1: Check architecture
 echo "Detecting system architecture..."
@@ -116,6 +123,41 @@ xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
   "$GAME_LIST" > "$GAME_LIST.tmp" && mv "$GAME_LIST.tmp" "$GAME_LIST"
 curl -s http://127.0.0.1:1234/reloadgames >/dev/null
 
+# Step 5: Desktop entries for the F1 Applications menu and the desktop.
+# Both run the Ports launcher, so environment and logging are the same.
+# /usr/share/applications is reset at every boot, so a restore script in
+# custom.sh copies the entry back.
+echo "Creating desktop entries..."
+mkdir -p "$APP_DIR/extra" "$CONFIG_DIR" "$USER_DESKTOP_DIR"
+cp -f "$LOGO_PATH" "$APP_DIR/extra/${APP_NAME,,}-icon.png" 2>/dev/null
+
+cat << EOF > "$PERSISTENT_DESKTOP"
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=$APP_NAME
+Comment=Share files with nearby devices
+Exec=$PORT_SCRIPT
+Icon=$APP_DIR/extra/${APP_NAME,,}-icon.png
+Terminal=false
+Categories=Network;FileTransfer;batocera.linux;
+EOF
+chmod +x "$PERSISTENT_DESKTOP"
+cp -f "$PERSISTENT_DESKTOP" "$SYSTEM_DESKTOP"
+cp -f "$PERSISTENT_DESKTOP" "$USER_DESKTOP"
+chmod +x "$SYSTEM_DESKTOP" "$USER_DESKTOP"
+
+cat << EOF > "$RESTORE_SCRIPT"
+#!/bin/bash
+# Restore the $APP_NAME F1 Applications entry (/usr/share/applications is reset at boot)
+[ -f "$PERSISTENT_DESKTOP" ] && cp -f "$PERSISTENT_DESKTOP" "$SYSTEM_DESKTOP" && chmod +x "$SYSTEM_DESKTOP"
+EOF
+chmod +x "$RESTORE_SCRIPT"
+
+touch "$CUSTOM_STARTUP"
+grep -qF "$RESTORE_SCRIPT" "$CUSTOM_STARTUP" || echo "bash \"$RESTORE_SCRIPT\" &" >> "$CUSTOM_STARTUP"
+chmod +x "$CUSTOM_STARTUP"
+
 echo
-echo "Installation complete! Launch $APP_NAME from the Ports menu."
+echo "Installation complete! Launch $APP_NAME from Ports, the F1 Applications menu or the desktop."
 echo "Received files are saved to $RECEIVE_DIR."
