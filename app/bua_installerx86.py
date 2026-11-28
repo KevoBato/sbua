@@ -3920,27 +3920,22 @@ class DashboardScreen(MenuScreen):
         tx0 = box.right + S(36)
         text_w = hero.right - pad - tx0
         cat_label = dict(tabs).get(cat, cat)
-        bh = S(38)
-        by = box.bottom - bh
+        line_h = f["body"].get_height() + S(4)
         if key is None:
             pygame.draw.rect(screen, LOGO_PANEL, box, border_radius=S(20))
             draw_icon(screen, HOME_ICONS.get(cat, "games"), box.center, box.w // 2, ACCENT)
-            y = box.y + S(4)
             kicker = f["small"].render(t("lib_categories").upper(), True, ACCENT)
+            lines = ([fit_text(t("dash_view_all_desc").format(category=cat_label), f["body"], text_w)] if apps
+                     else wrap(t("dash_empty_desc"), text_w, f["body"])[:2])
+            block = kicker.get_height() + S(6) + f["display"].get_height() + S(6) + line_h * len(lines)
+            y = box.centery - block // 2
             screen.blit(kicker, (tx0, y))
             y += kicker.get_height() + S(6)
             draw_text(screen, fit_text(cat_label, f["display"], text_w), f["display"], FG, (tx0, y))
             y += f["display"].get_height() + S(6)
-            if apps:
-                draw_text(screen, fit_text(t("dash_view_all_desc").format(category=cat_label), f["body"], text_w),
-                          f["body"], TEXT_SOFT, (tx0, y))
-                label = t("dash_view_all")
-                draw_action_button(pygame.Rect(tx0, by, action_button_width(label, "button", bh), bh), "A", label, True,
-                                   font_key="button")
-            else:
-                for line in wrap(t("dash_empty_desc"), text_w, f["body"])[:2]:
-                    draw_text(screen, line, f["body"], TEXT_SOFT, (tx0, y))
-                    y += f["body"].get_height() + S(4)
+            for line in lines:
+                draw_text(screen, line, f["body"], TEXT_SOFT, (tx0, y))
+                y += line_h
         else:
             hero_img = app_hero(key, hero.size, S(24))
             if hero_img is not None:
@@ -3953,28 +3948,24 @@ class DashboardScreen(MenuScreen):
                     draw_addon_logo(box, key, f["monogram_big"])
             else:
                 draw_addon_logo(box, key, f["monogram_big"])
-            y = box.y + S(4)
             installed = installed_cached(key)
             is_queued = queued(key)
+            lines = wrap(DESCRIPTIONS.get(key, ""), text_w, f["body"])[:2]
+            chips_h = f["small"].get_height() + S(6) if installed or is_queued else 0
+            block = chips_h + f["display"].get_height() + S(6) + line_h * len(lines)
+            y = box.centery - block // 2 + S(4)
             cx = tx0
             if installed:
                 chip = draw_chip(screen, t("installed"), f["small"], (cx, y - S(4)), BG, SUCCESS)
                 cx = chip.right + S(8)
             if is_queued:
                 draw_chip(screen, t("dash_in_queue"), f["small"], (cx, y - S(4)), ON_ACCENT, ACCENT)
-            y += f["small"].get_height() + S(6)
+            y += chips_h
             draw_text(screen, fit_text(key, f["display"], text_w), f["display"], FG, (tx0, y))
             y += f["display"].get_height() + S(6)
-            for line in wrap(DESCRIPTIONS.get(key, ""), text_w, f["body"])[:2]:
+            for line in lines:
                 draw_text(screen, line, f["body"], TEXT_SOFT, (tx0, y))
-                y += f["body"].get_height() + S(4)
-            bx = tx0
-            for k, label, primary in (("A", t("dash_reinstall") if installed else t("dash_install"), True),
-                                      ("X", t("dash_remove_queue") if is_queued else t("dash_add_queue"), False),
-                                      ("Y", t("dash_details"), False)):
-                w = action_button_width(label, "button", bh)
-                draw_action_button(pygame.Rect(bx, by, w, bh), k, label, primary, font_key="button")
-                bx += w + S(10)
+                y += line_h
 
         # The category's add-ons in a row, then View all
         # The row sits centered between the banner and the footer
@@ -4037,7 +4028,9 @@ class DashboardScreen(MenuScreen):
         elif key is None:
             hints = f"A={t('dash_open')} | LB+RB={t('dash_category')} | START={t('queue')}"
         else:
-            hints = (f"A={t('dash_install')} | X={t('dash_add_queue')} | Y={t('dash_details')} | "
+            a_label = t("dash_reinstall") if installed_cached(key) else t("dash_install")
+            x_label = t("dash_remove_queue") if queued(key) else t("dash_add_queue")
+            hints = (f"A={a_label} | X={x_label} | Y={t('dash_details')} | "
                      f"LB+RB={t('dash_category')} | START={t('queue')}")
         draw_footer(screen, hints, status, footer_h)
 
