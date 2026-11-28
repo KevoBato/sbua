@@ -8,7 +8,7 @@ CHROME_INSTALLER_URL="https://github.com/KevoBato/sbua/raw/refs/heads/main/chrom
 PORT_SCRIPT="/userdata/roms/ports/DisneyPlus.sh"
 ICON_PATH="/userdata/roms/ports/images/disneyplus-logo.png"
 KEYS_PATH="/userdata/roms/ports/DisneyPlus.sh.keys"
-LOGO_URL="https://github.com/KevoBato/sbua/raw/main/disneyplus/extra/disneyplus-logo.png"
+LOGO_URL="https://github.com/KevoBato/sbua/raw/main/disneyplus/extra/disneyplus-hero.webp"
 KEYS_URL="https://github.com/KevoBato/sbua/raw/refs/heads/main/netflix/extra/Netflix.sh.keys"
 GAMELIST="/userdata/roms/ports/gamelist.xml"
 

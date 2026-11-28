@@ -4,7 +4,7 @@
 APP_NAME="FreeTube"
 REPO="FreeTubeApp/FreeTube"
 AMD_SUFFIX="amd64.AppImage"
-LOGO_URL="https://github.com/KevoBato/sbua/raw/main/freetube/extra/freetube-logo.png"
+LOGO_URL="https://github.com/KevoBato/sbua/raw/main/freetube/extra/freetube-hero.png"
 
 # -----------------------------------------------------------------------------------------------------------------
 

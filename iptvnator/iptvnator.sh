@@ -76,7 +76,7 @@ curl http://127.0.0.1:1234/reloadgames
 
 # Step 6: Download the image
 echo "Downloading IPTVNator logo..."
-curl -L -o /userdata/roms/ports/images/iptvnator-logo.png https://github.com/KevoBato/sbua/raw/main/iptvnator/extra/iptvnator-logo.png
+curl -L -o /userdata/roms/ports/images/iptvnator-logo.png https://github.com/KevoBato/sbua/raw/main/iptvnator/extra/iptvnator-hero.png
 
 echo "Adding logo to IPTVNator entry in gamelist.xml..."
 xmlstarlet ed \

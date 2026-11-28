@@ -8,7 +8,7 @@ CHROME_INSTALLER_URL="https://github.com/KevoBato/sbua/raw/refs/heads/main/chrom
 PORT_SCRIPT="/userdata/roms/ports/Twitch.sh"
 ICON_PATH="/userdata/roms/ports/images/twitch-logo.png"
 KEYS_PATH="/userdata/roms/ports/Twitch.sh.keys"
-LOGO_URL="https://github.com/KevoBato/sbua/raw/main/twitch/extra/twitch-logo.png"
+LOGO_URL="https://github.com/KevoBato/sbua/raw/main/twitch/extra/twitch-hero.png"
 KEYS_URL="https://github.com/KevoBato/sbua/raw/refs/heads/main/netflix/extra/Netflix.sh.keys"
 GAMELIST="/userdata/roms/ports/gamelist.xml"
 
