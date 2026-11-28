@@ -7,7 +7,7 @@ at every boot. It runs the same install and
 uninstall scripts as the BUA app and shares its install history, so apps
 installed from either one show up in both.
 
-The app list comes from app/apps_x86.json or app/apps_arm64.json, the same
+The app list comes from app/apps_x86.json (SBUA is x86_64 only), the same
 files the BUA app reads.
 """
 import argparse
@@ -30,8 +30,7 @@ ADDONS_DIR = "/userdata/system/add-ons"
 HISTORY_FILE = f"{ADDONS_DIR}/bua_history.json"
 
 APPS_JSON = {
-    "x86_64": "apps_x86.json",
-    "aarch64": "apps_arm64.json",
+    "x86_64": "apps_x86.json",  # SBUA is x86_64 only
 }
 
 # Apps the others depend on are removed last by "remove --all" and "uninstall".

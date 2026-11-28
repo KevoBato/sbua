@@ -2,7 +2,6 @@
 
 # URLs
 AMD64="https://github.com/KevoBato/sbua/raw/refs/heads/main/app/install_x86.sh"
-ARM64="https://github.com/KevoBato/sbua/raw/refs/heads/main/app/install_arm64.sh"
 
 # Filesystem check
 fstype=$(stat -f -c %T /userdata)
@@ -23,10 +22,7 @@ ARCH=$(uname -m)
 if [[ "$ARCH" == "x86_64" ]]; then
     echo "Detected AMD64 architecture. Executing the install script..."
     curl -Ls "$AMD64" | bash
-elif [[ "$ARCH" == "aarch64" ]]; then
-    echo "Detected ARM64 architecture. Executing the install script..."
-    curl -Ls "$ARM64" | bash
 else
-    echo -e "\e[31mUnsupported architecture:\e[0m $ARCH"
+    echo -e "\e[31mUnsupported architecture:\e[0m $ARCH. SBUA supports x86_64 (PC) systems only."
     exit 1
 fi

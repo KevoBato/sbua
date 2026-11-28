@@ -7,10 +7,6 @@ case "$ARCH" in
         SOAR_BINARY="soar-x86_64-linux"
         CONFIG_FILE_URL="https://raw.githubusercontent.com/KevoBato/sbua/main/soar/extra/config.toml"
         ;;
-    aarch64)
-        SOAR_BINARY="soar-aarch64-linux"
-        CONFIG_FILE_URL="https://raw.githubusercontent.com/KevoBato/sbua/main/soar/extra/arm64_config.toml"
-        ;;
     *)
         dialog --title "Soar" --msgbox "Unsupported architecture: $ARCH" 8 60
         exit 1

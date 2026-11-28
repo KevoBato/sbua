@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check app/apps_x86.json and app/apps_arm64.json, the app lists that the BUA
+"""Check app/apps_x86.json, the app list that the BUA
 menu and the bua command read.
 
 The files are edited by hand, so this catches mistakes before they reach
@@ -14,7 +14,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-APP_LISTS = ["app/apps_x86.json", "app/apps_arm64.json"]
+APP_LISTS = ["app/apps_x86.json"]  # SBUA is x86_64 only
 
 # The categories the menu has a screen for (get_top_level() in the menu files).
 # An app in any other category can't be reached from the menu.
@@ -36,34 +36,10 @@ NO_CATEGORY = {"Custom Wine"}
 KNOWN_MISSING_UNINSTALL = {
     "app/apps_x86.json": {
         # No uninstall script in the repo
-        "AM2R",
-        "SCP Containment Breach",
-        "Secret Maryo Chronicles",
-        "SHRUBNAUT",
-        "Sonic 3D in 2D",
-        "Sonic Time Twisted",
-        "Streets of Rage Remake",
-        "Super Crate Box",
-        "Unreal Tournament",
-        "Zero-K",
         # Only an uninstaller for an older installer exists
         "F1",
         "Itch.io",
-        "Minecraft",
         "Steam",
-        # Installed from outside the repo
-        "iso2zar",
-        "npsget",
-        "RGSX",
-    },
-    "app/apps_arm64.json": {
-        # No uninstall script in the repo
-        # Points at an -arm64 name; the add-on's uninstaller has another name
-        "Amazon Luna",
-        "Greenlight",
-        "Sunshine",
-        # Only an uninstaller for an older installer exists
-        "F1",
         # Installed from outside the repo
         "iso2zar",
         "npsget",
