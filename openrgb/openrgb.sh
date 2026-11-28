@@ -3,7 +3,6 @@
 # Variables to update for different apps
 APPNAME="OpenRGB"
 AMD_SUFFIX="OpenRGB_0.9_x86_64_b5f46e3.AppImage"
-ARM_SUFFIX=""
 LOGO_URL="https://github.com/KevoBato/sbua/raw/main/openrgb/extra/openrgb-logo.png"
 REPO_BASE_URL="https://openrgb.org/releases/release_0.9/"
 
@@ -28,14 +27,6 @@ arch=$(uname -m)
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
     appimage_url="${REPO_BASE_URL}${AMD_SUFFIX}"
-elif [ "$arch" == "aarch64" ]; then
-    echo "Architecture: arm64 detected."
-    if [ -n "$ARM_SUFFIX" ]; then
-        appimage_url="${REPO_BASE_URL}${ARM_SUFFIX}"
-    else
-        dialog --title "$APPNAME" --msgbox "No ARM64 AppImage suffix provided. Skipping download. Exiting." 8 60
-        exit 1
-    fi
 else
     dialog --title "$APPNAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1

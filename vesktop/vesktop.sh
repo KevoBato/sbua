@@ -8,9 +8,6 @@ LATEST=$(curl -s https://api.github.com/repos/Vencord/Vesktop/releases/latest | 
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
     appimage_url="https://github.com/Vencord/Vesktop/releases/download/${LATEST}/Vesktop-${LATEST#v}.AppImage"
-elif [ "$arch" == "aarch64" ]; then
-    echo "Architecture: arm64 detected."
-    appimage_url="https://github.com/Vencord/Vesktop/releases/download/${LATEST}/Vesktop-${LATEST#v}-arm64.AppImage"
 else
     dialog --title "Vesktop" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1

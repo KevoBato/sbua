@@ -4,7 +4,6 @@
 APP_NAME="Brave"
 REPO="srevinsaju/Brave-AppImage"
 AMD_SUFFIX="x86_64.AppImage"
-ARM_SUFFIX=""
 LOGO_URL="https://github.com/KevoBato/sbua/raw/main/brave/extra/brave-logo.png"
 
 # -----------------------------------------------------------------------------------------------------------------
@@ -27,15 +26,6 @@ if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
     appimage_url=$(echo "$releases_json" | jq -r --arg suffix "$AMD_SUFFIX" '
         .[] | .assets[]? | select(.name | endswith($suffix)) | .browser_download_url' | head -n 1)
-elif [ "$arch" == "aarch64" ]; then
-    echo "Architecture: arm64 detected."
-    if [ -n "$ARM_SUFFIX" ]; then
-        appimage_url=$(echo "$releases_json" | jq -r --arg suffix "$ARM_SUFFIX" '
-            .[] | .assets[]? | select(.name | endswith($suffix)) | .browser_download_url' | head -n 1)
-    else
-        dialog --title "$APP_NAME" --msgbox "No ARM64 AppImage suffix provided. Skipping download. Exiting." 8 60
-        exit 1
-    fi
 else
     dialog --title "$APP_NAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1

@@ -8,9 +8,6 @@ arch=$(uname -m)
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
     url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/batocera-containers"
-elif [ "$arch" == "aarch64" ]; then
-    echo "Architecture: aarch64 detected."
-    url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/batocera-containers-aarch64"
 else
     dialog --title "Docker" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1

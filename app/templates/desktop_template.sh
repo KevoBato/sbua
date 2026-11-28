@@ -4,7 +4,6 @@
 APP_NAME=""
 REPO_BASE_URL=""
 AMD_SUFFIX=""
-ARM_SUFFIX=""
 ICON_URL=""
 # Directories
 ADDONS_DIR="/userdata/system/add-ons"
@@ -27,14 +26,6 @@ arch=$(uname -m)
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
     appimage_url="${REPO_BASE_URL}${AMD_SUFFIX}"
-elif [ "$arch" == "aarch64" ]; then
-    echo "Architecture: arm64 detected."
-    if [ -n "$ARM_SUFFIX" ]; then
-        appimage_url="${REPO_BASE_URL}${ARM_SUFFIX}"
-    else
-        echo "No ARM64 AppImage suffix provided. Skipping download. Exiting."
-        exit 1
-    fi
 else
     echo "Unsupported architecture: $arch. Exiting."
     exit 1

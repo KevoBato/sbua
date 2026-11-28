@@ -26,10 +26,6 @@ case "$arch" in
     x86_64)
         SUFFIX="AppImage"
         ;;
-    aarch64)
-        dialog --title "$APPNAME" --msgbox "No ARM64 AppImage available for ${APPNAME}. Exiting." 8 60
-        exit 1
-        ;;
     *)
         dialog --title "$APPNAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
         exit 1

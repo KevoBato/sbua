@@ -21,7 +21,6 @@ GAME_LIST="${PORTS_DIR}/gamelist.xml"
 arch=$(uname -m)
 case "$arch" in
     x86_64)  APPIMAGE_URL="${RELEASE_BASE}/JellyfinPlayer-x86_64.AppImage" ;;
-    aarch64) APPIMAGE_URL="${RELEASE_BASE}/JellyfinPlayer-aarch64.AppImage" ;;
     *)
         dialog --title "$APP_NAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
         exit 1

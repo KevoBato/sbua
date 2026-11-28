@@ -8,9 +8,6 @@ LATEST=$(curl -s https://api.github.com/repos/streetpea/chiaki-ng/releases/lates
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
     appimage_url="https://github.com/streetpea/chiaki-ng/releases/download/${LATEST}/chiaki-ng.AppImage_x86_64"
-elif [ "$arch" == "aarch64" ]; then
-    echo "Architecture: ARM64 detected."
-    appimage_url="https://github.com/streetpea/chiaki-ng/releases/download/${LATEST}/chiaki-ng.AppImage_arm64"
 else
     dialog --title "Chiaki" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1

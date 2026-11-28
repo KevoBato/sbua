@@ -15,7 +15,7 @@ GAMELIST="/userdata/roms/ports/gamelist.xml"
 # Step 1: Detect system architecture
 echo "Detecting system architecture..."
 arch=$(uname -m)
-if [ "$arch" != "x86_64" ] && [ "$arch" != "aarch64" ]; then
+if [ "$arch" != "x86_64" ]; then
     dialog --title "$APPNAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1
 fi

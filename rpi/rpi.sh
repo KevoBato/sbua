@@ -5,7 +5,6 @@ APP_NAME="rpi"
 DISPLAY_NAME="Raspberry Pi Imager"
 REPO="raspberrypi/rpi-imager"
 AMD_SUFFIX="desktop-x86_64.AppImage"
-ARM_SUFFIX="desktop-aarch64.AppImage"
 ICON_URL="https://raw.githubusercontent.com/iiiypuk/rpi-icon/master/raspberry-pi-logo_resized_256.png"
 # Directories
 ADDONS_DIR="/userdata/system/add-ons"
@@ -28,14 +27,6 @@ arch=$(uname -m)
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
     appimage_url=$(curl -s https://api.github.com/repos/$REPO/releases/latest | jq -r ".assets[]? | select(.name | endswith(\"$AMD_SUFFIX\")) | .browser_download_url" | head -n1)
-elif [ "$arch" == "aarch64" ]; then
-    echo "Architecture: arm64 detected."
-    if [ -n "$ARM_SUFFIX" ]; then
-        appimage_url=$(curl -s https://api.github.com/repos/$REPO/releases/latest | jq -r ".assets[]? | select(.name | endswith(\"$ARM_SUFFIX\")) | .browser_download_url" | head -n1)
-    else
-        dialog --title "$APP_NAME" --msgbox "No ARM64 AppImage suffix provided. Skipping download. Exiting." 8 60
-        exit 1
-    fi
 else
     dialog --title "$APP_NAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1

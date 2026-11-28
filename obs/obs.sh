@@ -4,7 +4,6 @@
 APPNAME="OBS"
 REPO_BASE_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/"
 AMD_SUFFIX="obs.AppImage"
-ARM_SUFFIX=""
 ICON_URL="https://github.com/KevoBato/sbua/raw/main/obs/extra/icon.png"
 
 # Directories
@@ -24,14 +23,6 @@ arch=$(uname -m)
 case "$arch" in
     x86_64)
         appimage_url="${REPO_BASE_URL}${AMD_SUFFIX}"
-        ;;
-    aarch64)
-        if [ -n "$ARM_SUFFIX" ]; then
-            appimage_url="${REPO_BASE_URL}${ARM_SUFFIX}"
-        else
-            dialog --title "$APPNAME" --msgbox "No ARM64 AppImage available. Exiting." 8 60
-            exit 1
-        fi
         ;;
     *)
         dialog --title "$APPNAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60

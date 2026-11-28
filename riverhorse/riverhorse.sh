@@ -55,8 +55,7 @@ fi
 
 case "$(uname -m)" in
     x86_64)  asset="Riverhorse-x64.AppImage" ;;
-    aarch64) asset="Riverhorse-arm64.AppImage" ;;
-    *)       fail "$APPNAME runs on x86_64 and arm64 (aarch64). This machine is $(uname -m)." ;;
+    *)       fail "$APPNAME runs on x86_64 only. This machine is $(uname -m)." ;;
 esac
 
 system_es_systems=/usr/share/emulationstation/es_systems.cfg

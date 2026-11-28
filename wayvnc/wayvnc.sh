@@ -30,9 +30,6 @@ case "$ARCH" in
     x86_64)
         TAR_URL="$REPO_BASE/wayvnc_x86_64.tar.gz"
         ;;
-    aarch64)
-        TAR_URL="$REPO_BASE/wayvnc.tar.gz"
-        ;;
     *)
         dialog --title "WayVNC" --msgbox "Unsupported architecture: $ARCH" 8 60
         exit 1

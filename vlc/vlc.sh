@@ -3,7 +3,6 @@
 # Variables to update for different apps
 APP_NAME="VLC"
 AMD_SUFFIX="vlc.AppImage"
-ARM_SUFFIX=""
 LOGO_URL="https://raw.githubusercontent.com/KevoBato/sbua/main/vlc/extra/VLC-Logo.jpg"
 REPO_BASE_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages"
 
@@ -23,14 +22,6 @@ arch=$(uname -m)
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
     appimage_url="${REPO_BASE_URL}/${AMD_SUFFIX}"
-elif [ "$arch" == "aarch64" ]; then
-    echo "Architecture: arm64 detected."
-    if [ -n "$ARM_SUFFIX" ]; then
-        appimage_url="${REPO_BASE_URL}/${ARM_SUFFIX}"
-    else
-        dialog --title "$APP_NAME" --msgbox "No ARM64 AppImage suffix provided. Skipping download. Exiting." 8 60
-        exit 1
-    fi
 else
     dialog --title "$APP_NAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1

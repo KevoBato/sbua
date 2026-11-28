@@ -5,7 +5,6 @@
 APPNAME="ArcadeManager"
 REPO_BASE_URL="https://github.com/cosmo0/arcade-manager/releases/download"
 AMD_SUFFIX="/v25.1/ArcadeManager-linux-25.1.0.AppImage"
-ARM_SUFFIX="/v7.1/ArcadeManager-7.1-linux-arm64.AppImage"
 ICON_URL="https://github.com/KevoBato/sbua/raw/main/arcademanager/extra/icon.png"
 
 # Directories
@@ -25,14 +24,6 @@ arch=$(uname -m)
 case "$arch" in
     x86_64)
         appimage_url="${REPO_BASE_URL}${AMD_SUFFIX}"
-        ;;
-    aarch64)
-        if [ -n "$ARM_SUFFIX" ]; then
-            appimage_url="${REPO_BASE_URL}${ARM_SUFFIX}"
-        else
-            dialog --title "$APPNAME" --msgbox "No ARM64 AppImage available. Exiting." 8 60
-            exit 1
-        fi
         ;;
     *)
         dialog --title "$APPNAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60

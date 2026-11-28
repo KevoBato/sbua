@@ -47,7 +47,7 @@ if library is None:
 apps_path = settings.get("AppsPath") or os.path.join(quiver_dir, "Apps")
 
 # Candidate rules follow Quiver's own (GameInstallationService.FindExecutableCandidates on Linux)
-NATIVE_EXT = (".appimage", ".x86_64", ".arm64", ".aarch64")
+NATIVE_EXT = (".appimage", ".x86_64")
 NOT_NATIVE = NATIVE_EXT + (".txt", ".dll", ".so", ".json", ".sh", ".exe")
 METADATA = {"version.txt", "installed-build.txt", "lastplayed.txt", "selected_executable.txt",
             "flatpak-install.json", "flatpak-install.pending.json"}

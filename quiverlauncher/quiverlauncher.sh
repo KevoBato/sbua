@@ -5,7 +5,6 @@ APP_NAME="QuiverLauncher"
 DISPLAY_NAME="Quiver Launcher"
 REPO="tgeorgiadis/quiver-launcher"
 AMD_SUFFIX="linux-x64.AppImage"
-ARM_SUFFIX="linux-arm64.AppImage"
 # Quiver's official icon, linked from its repo at a fixed commit (its trademark
 # terms don't allow copying it into this repo; the file moved once already)
 LOGO_URL="https://raw.githubusercontent.com/tgeorgiadis/quiver-launcher/93b2dcbdd0a5cc8a8fb30171b4484a7f733e635c/apps/launcher/src-tauri/icons/icon.png"
@@ -30,14 +29,6 @@ arch=$(uname -m)
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
     appimage_url=$(curl -s https://api.github.com/repos/$REPO/releases/latest | jq -r ".assets[] | select(.name | endswith(\"$AMD_SUFFIX\")) | .browser_download_url")
-elif [ "$arch" == "aarch64" ]; then
-    echo "Architecture: arm64 detected."
-    if [ -n "$ARM_SUFFIX" ]; then
-        appimage_url=$(curl -s https://api.github.com/repos/$REPO/releases/latest | jq -r ".assets[] | select(.name | endswith(\"$ARM_SUFFIX\")) | .browser_download_url")
-    else
-        dialog --title "$DISPLAY_NAME" --msgbox "No ARM64 AppImage suffix provided. Skipping download. Exiting." 8 60
-        exit 1
-    fi
 else
     dialog --title "$DISPLAY_NAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1

@@ -8,10 +8,6 @@ if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
     appimage_url=$(curl -s https://api.github.com/repos/4gray/iptvnator/releases/latest \
     | jq -r ".assets[] | select(.name | endswith(\".AppImage\")) | select(.name | contains(\"arm\") | not) | .browser_download_url")
-elif [ "$arch" == "aarch64" ] || [ "$arch" == "arm64" ]; then
-    echo "Architecture: arm64 detected."
-    appimage_url=$(curl -s https://api.github.com/repos/4gray/iptvnator/releases/latest \
-    | jq -r ".assets[] | select(.name | endswith(\".AppImage\")) | select(.name | contains(\"arm64\")) | .browser_download_url")
 else
     dialog --title "IPTVNator" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1

@@ -3,7 +3,6 @@
 # Variables to update for different apps
 APP_NAME="Stepmania"
 AMD_SUFFIX=""
-ARM_SUFFIX=""
 LOGO_URL="https://github.com/KevoBato/sbua/raw/main/stepmania/extra/stepmania-logo.png"
 REPO_BASE_URL="https://drive.usercontent.google.com/download?id=1-0-D9sXzD0lcG_P_hDcjunvxjjKYnasC&export=download&authuser=0"
 
@@ -23,14 +22,6 @@ arch=$(uname -m)
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
     appimage_url="${REPO_BASE_URL}"
-elif [ "$arch" == "aarch64" ]; then
-    echo "Architecture: arm64 detected."
-    if [ -n "$ARM_SUFFIX" ]; then
-        appimage_url="${REPO_BASE_URL}/${ARM_SUFFIX}"
-    else
-        dialog --title "$APP_NAME" --msgbox "No ARM64 AppImage suffix provided. Skipping download. Exiting." 8 60
-        exit 1
-    fi
 else
     dialog --title "$APP_NAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1

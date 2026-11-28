@@ -4,7 +4,6 @@
 APP_NAME="FreeTube"
 REPO="FreeTubeApp/FreeTube"
 AMD_SUFFIX="amd64.AppImage"
-ARM_SUFFIX="arm64.AppImage"
 LOGO_URL="https://github.com/KevoBato/sbua/raw/main/freetube/extra/freetube-logo.png"
 
 # -----------------------------------------------------------------------------------------------------------------
@@ -24,15 +23,6 @@ if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
    appimage_url=$(curl -s https://api.github.com/repos/$REPO/releases | jq -r "[.[]] | sort_by(.created_at) | reverse | .[0].assets[] | select(.name | endswith(\"$AMD_SUFFIX\")) | .browser_download_url")
 
-elif [ "$arch" == "aarch64" ]; then
-    echo "Architecture: arm64 detected."
-    if [ -n "$ARM_SUFFIX" ]; then
-appimage_url=$(curl -s https://api.github.com/repos/$REPO/releases | jq -r "[.[]] | sort_by(.created_at) | reverse | .[0].assets[] | select(.name | endswith(\"$ARM_SUFFIX\")) | .browser_download_url")
-
-    else
-        dialog --title "$APP_NAME" --msgbox "No ARM64 AppImage suffix provided. Skipping download. Exiting." 8 60
-        exit 1
-    fi
 else
     dialog --title "$APP_NAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1

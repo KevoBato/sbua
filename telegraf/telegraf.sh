@@ -112,12 +112,6 @@ case "$ARCH" in
   x86_64)
     FILE="${FILEBase}${FILEVersion}_linux_amd64.tar.gz"
     ;;
-  armv7l)
-    FILE="${FILEBase}${FILEVersion}_linux_armhf.tar.gz"
-    ;;
-  aarch64)
-    FILE="${FILEBase}${FILEVersion}_linux_arm64.tar.gz"
-    ;;
   *)
     dialog --title "Telegraf" --msgbox "Unsupported architecture: $ARCH" 8 60
     exit 1

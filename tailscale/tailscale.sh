@@ -12,12 +12,6 @@ case "$ARCH" in
   x86_64)
     TS_ARCH_KEY="amd64"
     ;;
-  armv7l|armv6l)
-    TS_ARCH_KEY="arm"
-    ;;
-  aarch64)
-    TS_ARCH_KEY="arm64"
-    ;;
   *)
     dialog --title "Tailscale" --msgbox "Unsupported architecture: $ARCH" 8 60
     exit 1

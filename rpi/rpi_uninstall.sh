@@ -1,5 +1,5 @@
 #!/bin/bash
-# Uninstaller for Raspberry Pi Imager, installed by rpi.sh (x86_64 and ARM64).
+# Uninstaller for Raspberry Pi Imager, installed by rpi.sh (x86_64).
 # Removes the AppImage and icon, the desktop entry and its persistent copy,
 # the restore script and its custom.sh lines, and what Imager creates in
 # /userdata/system on first run: its settings, its cache (OS list and the

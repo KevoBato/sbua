@@ -14,16 +14,12 @@ echo "[*] Detecting system architecture..."
 arch=$(uname -m)
 
 case "$arch" in
-    aarch64|armv8*|arm64)
-        echo "    Architecture: ARM64/aarch64 detected"
-        OVERLAY_PACKAGE_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/ri-desktop-arm64.tar.xz"
-        ;;
     x86_64|amd64)
         echo "    Architecture: x86_64 detected"
         OVERLAY_PACKAGE_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/ri-desktop-x86_64.tar.xz"
         ;;
     *)
-        dialog --title "RunImage Desktop" --msgbox "Error: Unsupported architecture: $arch\nSupported: x86_64, aarch64" 8 60
+        dialog --title "RunImage Desktop" --msgbox "Error: Unsupported architecture: $arch\nSupported: x86_64" 8 60
         exit 1
         ;;
 esac

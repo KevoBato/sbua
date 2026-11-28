@@ -15,10 +15,6 @@ case "$arch" in
         echo "Architecture: x86_64 detected."
         url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/batocera-containers"
         ;;
-    aarch64)
-        echo "Architecture: aarch64 detected."
-        url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/batocera-containers-aarch64"
-        ;;
     *)
         dialog --title "Desktop" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
         exit 1
@@ -146,9 +142,6 @@ mkdir -p "$install_dir" /userdata/roms/ports
 case "$arch" in
     x86_64)
         url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/${APPNAME}.AppImage"
-        ;;
-    aarch64)
-        url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/${APPNAME}-arm64.AppImage"
         ;;
     *) echo "Unsupported architecture: $arch. Exiting." && exit 1 ;;
 esac
