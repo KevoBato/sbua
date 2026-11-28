@@ -1,28 +1,3 @@
 #!/bin/bash
-
-# URLs
-AMD64="https://github.com/KevoBato/sbua/raw/refs/heads/main/app/install_x86.sh"
-
-# Filesystem check
-fstype=$(stat -f -c %T /userdata)
-incompatible_types=("vfat" "msdos" "exfat" "cifs" "ntfs")
-
-for type in "${incompatible_types[@]}"; do
-    if [[ "$fstype" == "$type" ]]; then
-        echo -e "\e[31mError:\e[0m The file system type '$fstype' on /userdata does not reliably support symlinks. Incompatible."
-        exit 1
-    fi
-done
-
-echo -e "\e[32mFile system '$fstype' supports symlinks. Continuing...\e[0m"
-
-# Architecture detection
-ARCH=$(uname -m)
-
-if [[ "$ARCH" == "x86_64" ]]; then
-    echo "Detected AMD64 architecture. Executing the install script..."
-    curl -Ls "$AMD64" | bash
-else
-    echo -e "\e[31mUnsupported architecture:\e[0m $ARCH. SBUA supports x86_64 (PC) systems only."
-    exit 1
-fi
+# Same as install_new.sh: installs SBUA next to BUA.
+curl -fLs https://raw.githubusercontent.com/KevoBato/sbua/main/app/install_new.sh | bash

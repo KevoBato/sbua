@@ -58,12 +58,12 @@ def live_update_block():
 # Translation cache
 TRANSLATIONS: Dict[str, Dict[str, str]] = {}
 CURRENT_LANGUAGE = "en"
-LANGUAGE_FILE = "/userdata/system/add-ons/bua_language.txt"
-RESOLUTION_FILE = "/userdata/system/add-ons/bua_resolution.txt"
-CARDS_PER_PAGE_FILE = "/userdata/system/add-ons/bua_cards_per_page.txt"
-CHANGELOG_HASH_FILE = "/userdata/system/add-ons/bua_changelog_hash.txt"
-TRANSLATION_CACHE_FILE = "/userdata/system/add-ons/bua_translation_cache.json"
-SPLASH_CACHE_FILE = "/userdata/system/add-ons/bua_splash.mp4"
+LANGUAGE_FILE = "/userdata/system/add-ons/sbua_language.txt"
+RESOLUTION_FILE = "/userdata/system/add-ons/sbua_resolution.txt"
+CARDS_PER_PAGE_FILE = "/userdata/system/add-ons/sbua_cards_per_page.txt"
+CHANGELOG_HASH_FILE = "/userdata/system/add-ons/sbua_changelog_hash.txt"
+TRANSLATION_CACHE_FILE = "/userdata/system/add-ons/sbua_translation_cache.json"
+SPLASH_CACHE_FILE = "/userdata/system/add-ons/sbua_splash.mp4"
 
 # Default and current cards per page setting
 DEFAULT_CARDS_PER_PAGE = "auto"  # "auto" or a number like "3", "5", "7", etc.
@@ -894,7 +894,7 @@ _BLUE_NEUTRALS = {name: globals()[name] for name in (
     "QUEUE_IDLE", "CHIP_FG", "CHIP_BG", "TEXT_SOFT", "TEXT_MSG", "TEXT_FAINT",
     "LOGO_PANEL")}
 
-THEME_FILE = "/userdata/system/add-ons/bua_theme.txt"
+THEME_FILE = "/userdata/system/add-ons/sbua_theme.txt"
 DEFAULT_THEME = "red"  # SBUA: red by default; Settings > Theme still offers the rest
 # Theme name -> accent color. The dark neutrals take the accent's hue;
 # gray and white use plain grays.
@@ -1036,7 +1036,7 @@ def update_button_mapping():
 # ------------------------------
 
 # Where to persist a manual button map
-CONTROLS_FILE = "/userdata/system/add-ons/bua_controls.json"
+CONTROLS_FILE = "/userdata/system/add-ons/sbua_controls.json"
 
 def _load_saved_button_map() -> dict:
     try:
@@ -1204,7 +1204,7 @@ def _try_load(path: str):
 # UI images (logo, button icons) are kept on disk, so a launch loads them
 # from there instead of downloading each one again. They are refreshed in
 # the background, and a changed image shows from the next launch on.
-UI_CACHE_DIR = "/userdata/system/add-ons/bua_ui_cache"
+UI_CACHE_DIR = "/userdata/system/add-ons/sbua_ui_cache"
 _ui_cache_hits: set = set()
 _ui_fresh: set = set()      # downloaded during this launch
 _ui_cache_lock = threading.Lock()
@@ -6557,7 +6557,7 @@ BUA_UNINSTALL_CMD = (
     "rm -f \"$BUA_CLI\""
 )
 # Files app/uninstall.sh removes; if either is left, the uninstall failed.
-BUA_UNINSTALL_CHECK = ["/userdata/roms/ports/bua.sh", "/userdata/system/services/symlink_manager"]
+BUA_UNINSTALL_CHECK = ["/userdata/roms/ports/SBUA.sh"]
 
 KONAMI_CODE = ["UP", "UP", "DOWN", "DOWN", "LEFT", "RIGHT", "LEFT", "RIGHT", "B", "A", "START"]
 KONAMI_SECONDS = 10
@@ -6727,7 +6727,7 @@ class BuaUninstallRunScreen(RunListScreen):
     When BUA is gone, BUA closes after OK. When the uninstall failed, it says
     so; the log is on this screen (X), and B then goes back to Settings."""
     def __init__(self):
-        super().__init__([("BUA (Uninstall)", BUA_UNINSTALL_CMD)], title=t("uninstall_bua"))
+        super().__init__([("SBUA (Uninstall)", BUA_UNINSTALL_CMD)], title=t("uninstall_bua"))
         self.reported = False
 
     def handle(self, events):
@@ -7949,6 +7949,9 @@ def setup_window_rules():
     any change straight away. Runs in the background so it never slows the
     menu, and does nothing when Batocera has no labwc (X11/Openbox)."""
     if not os.path.exists("/usr/share/labwc/rc.xml"):
+        return
+    # BUA keeps the same rules and service current; SBUA leaves them to it
+    if os.path.exists("/userdata/roms/ports/bua.sh"):
         return
 
     def worker():

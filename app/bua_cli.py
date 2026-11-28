@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""bua: command-line package manager for Batocera Unofficial Add-ons.
+"""sbua: command-line package manager for SUPER Unofficial Batocera Add-Ons.
 
-Installed by the BUA installer to /userdata/system/add-ons/bua/bin/bua; the
-installer links it into /usr/bin, and the symlink_manager service does again
-at every boot. It runs the same install and
-uninstall scripts as the BUA app and shares its install history, so apps
-installed from either one show up in both.
+Installed by the SBUA installer to /userdata/system/add-ons/sbua/bin/sbua and
+linked into /usr/bin (again at every boot, by SBUA's restore script). It runs
+the same install and uninstall scripts as the SBUA app and shares the install
+history with SBUA and BUA, so apps installed from any of them show up in all.
+BUA's own command is "bua"; both can be installed.
 
 The app list comes from app/apps_x86.json (SBUA is x86_64 only), the same
 files the BUA app reads.
@@ -25,6 +25,9 @@ from datetime import datetime
 REPO_URL = "https://raw.githubusercontent.com/KevoBato/sbua/main"
 INSTALL_CMD = "curl -L https://raw.githubusercontent.com/KevoBato/sbua/main/app/install_new.sh | bash"
 BUA_UNINSTALL_URL = f"{REPO_URL}/app/uninstall.sh"
+# BUA's Ports launcher: while BUA is installed, "sbua uninstall" removes only
+# SBUA, since BUA uses the same add-ons
+BUA_LAUNCHER = "/userdata/roms/ports/bua.sh"
 
 ADDONS_DIR = "/userdata/system/add-ons"
 HISTORY_FILE = f"{ADDONS_DIR}/bua_history.json"
@@ -78,7 +81,7 @@ def find_app(apps: list, name: str) -> dict:
     hint = ""
     if close:
         hint = " Did you mean: " + ", ".join(f'"{lowered[c]}"' for c in close) + "?"
-    raise BuaError(f'No app named "{name}".{hint} Run "bua list" to see every app.')
+    raise BuaError(f'No app named "{name}".{hint} Run "sbua list" to see every app.')
 
 
 # ------------------------------
@@ -239,7 +242,7 @@ def cmd_remove(args) -> int:
             raise BuaError("Give app names or --all, not both.")
         return remove_all(apps, args.ignore_warning)
     if not args.apps:
-        raise BuaError('Name at least one app to remove, or use --all. See "bua remove --help".')
+        raise BuaError('Name at least one app to remove, or use --all. See "sbua remove --help".')
 
     chosen = [find_app(apps, n) for n in args.apps]
     installed = installed_names(apps)
@@ -275,10 +278,10 @@ def remove_all(apps: list, ignore_warning: bool) -> int:
 
 
 def cmd_update(args) -> int:
-    print("==> Updating BUA")
+    print("==> Updating SBUA")
     code = subprocess.run(["bash", "-c", INSTALL_CMD]).returncode
     if code != 0:
-        print(f"The BUA installer failed (exit code {code}).")
+        print(f"The SBUA installer failed (exit code {code}).")
         return 1
     changelog = load_apps().get("changelog", "").strip()
     if changelog:
@@ -287,26 +290,30 @@ def cmd_update(args) -> int:
 
 
 def cmd_uninstall(args) -> int:
-    # Every app's and BUA's own warnings are answered yes; this is the only question.
-    if not confirm("This removes every installed app and BUA itself. Continue?", args.ignore_warning):
+    bua_here = os.path.exists(BUA_LAUNCHER)
+    # Every app's and SBUA's own warnings are answered yes; this is the only question.
+    question = ("BUA is installed, so this removes only SBUA; BUA and the add-ons stay. Continue?" if bua_here
+                else "This removes every installed app and SBUA itself. Continue?")
+    if not confirm(question, args.ignore_warning):
         print("Nothing was removed.")
         return 1
 
-    apps = load_apps()["apps"]
-    installed = installed_names(apps)
-    chosen = [a for a in apps if a["name"] in installed]
-    chosen.sort(key=lambda a: a["name"] in REMOVE_LAST)
-    failed = [a["name"] for a in chosen if not remove_app(a, True)]
-    if failed:
-        print("These apps could not be removed: " + ", ".join(failed))
+    if not bua_here:
+        apps = load_apps()["apps"]
+        installed = installed_names(apps)
+        chosen = [a for a in apps if a["name"] in installed]
+        chosen.sort(key=lambda a: a["name"] in REMOVE_LAST)
+        failed = [a["name"] for a in chosen if not remove_app(a, True)]
+        if failed:
+            print("These apps could not be removed: " + ", ".join(failed))
 
-    print("==> Removing BUA")
+    print("==> Removing SBUA")
     code = run_command(f"curl -L {BUA_UNINSTALL_URL} | bash", ["--ignore-warning"])
     if code is None:
-        print("Could not download the BUA uninstall script.")
+        print("Could not download the SBUA uninstall script.")
         return 1
     if code != 0:
-        print(f"The BUA uninstall script failed (exit code {code}).")
+        print(f"The SBUA uninstall script failed (exit code {code}).")
         return 1
     return 0
 
@@ -324,14 +331,14 @@ def report(failed: list, verb: str) -> int:
 
 EPILOG = """\
 App names are matched exactly, ignoring case. Quote names that have spaces:
-  bua add "Java Runtime" firefox
-  bua remove VLC "Arch KDE (Webtop)" --ignore-warning
+  sbua add "Java Runtime" firefox
+  sbua remove VLC "Arch KDE (Webtop)" --ignore-warning
 """
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="bua",
+        prog="sbua",
         description="Install and remove Batocera Unofficial Add-ons from the command line.",
         epilog=EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -355,10 +362,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="answer yes to every question")
     p.set_defaults(func=cmd_remove)
 
-    p = sub.add_parser("update", help="update BUA and show what's new")
+    p = sub.add_parser("update", help="update SBUA and show what's new")
     p.set_defaults(func=cmd_update)
 
-    p = sub.add_parser("uninstall", help="remove every app and BUA itself (asks once)")
+    p = sub.add_parser("uninstall", help="remove SBUA, and every app too when BUA isn't installed (asks once)")
     p.add_argument("--ignore-warning", action="store_true",
                    help="don't ask before starting")
     p.set_defaults(func=cmd_uninstall)
@@ -379,7 +386,7 @@ def main() -> int:
     try:
         return args.func(args)
     except BuaError as e:
-        print(f"bua: {e}", file=sys.stderr)
+        print(f"sbua: {e}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         print()
