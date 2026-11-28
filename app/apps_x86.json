@@ -8,7 +8,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/7zip/7zip.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/7zip/7zip_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/7zip/7zip_uninstall.sh | bash",
+      "added": "2025-01-08"
     },
     {
       "name": "Alpine XFCE (Webtop)",
@@ -17,7 +18,8 @@
         "Docker Menu"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/alpinexfce.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/alpinexfce_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/alpinexfce_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "Amazon Luna",
@@ -26,7 +28,8 @@
         "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/amazonluna/amazonluna.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/amazonluna/amazonluna_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/amazonluna/amazonluna_uninstall.sh | bash",
+      "added": "2024-12-30"
     },
     {
       "name": "Android",
@@ -35,7 +38,8 @@
         "Emulators"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/Android/Install_Android.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/Android/Install_Android_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/Android/Install_Android_uninstall.sh | bash",
+      "added": "2025-01-07"
     },
     {
       "name": "Arcade Manager",
@@ -44,7 +48,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/arcademanager/arcademanager.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/arcademanager/arcademanager_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/arcademanager/arcademanager_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "Arch KDE (Webtop)",
@@ -53,7 +58,8 @@
         "Docker Menu"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/archkde.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/archkde_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/archkde_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "Arr-In-One",
@@ -62,7 +68,8 @@
         "Docker Menu"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/arrinone.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/arrinone_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/arrinone_uninstall.sh | bash",
+      "added": "2025-03-25"
     },
     {
       "name": "Arr-In-One Downloaders",
@@ -71,7 +78,8 @@
         "Docker Menu"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/arrdownloaders.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/arrdownloaders_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/arrdownloaders_uninstall.sh | bash",
+      "added": "2025-03-25"
     },
     {
       "name": "AzaharPlus",
@@ -80,7 +88,8 @@
         "Emulators"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/azaharplus/azaharplus.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/azaharplus/azaharplus_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/azaharplus/azaharplus_uninstall.sh | bash",
+      "added": "2026-05-10"
     },
     {
       "name": "Riverhorse",
@@ -89,7 +98,8 @@
         "Emulators"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/riverhorse/riverhorse.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/riverhorse/riverhorse_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/riverhorse/riverhorse_uninstall.sh | bash",
+      "added": "2026-11-26"
     },
     {
       "name": "Bottles",
@@ -98,7 +108,8 @@
         "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/bottles/bottles.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/bottles/bottles_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/bottles/bottles_uninstall.sh | bash",
+      "added": "2025-03-27"
     },
     {
       "name": "Brave",
@@ -107,7 +118,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/brave/brave.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/brave/brave_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/brave/brave_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "CasaOS",
@@ -116,7 +128,8 @@
         "Docker Menu"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/casaos.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/casaos_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/casaos_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "chdress",
@@ -125,7 +138,8 @@
         "Utilities"
       ],
       "install": "curl -fsSL https://chdress.8101987.xyz/install.sh | sh",
-      "uninstall": "curl -Ls https://chdress.8101987.xyz/install_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://chdress.8101987.xyz/install_uninstall.sh | bash",
+      "added": "2026-09-28"
     },
     {
       "name": "Chiaki",
@@ -134,7 +148,8 @@
         "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/chiaki/chiaki.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/chiaki/chiaki_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/chiaki/chiaki_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "Chrome",
@@ -143,7 +158,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/chrome/chrome.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/chrome/chrome_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/chrome/chrome_uninstall.sh | bash",
+      "added": "2024-12-27"
     },
     {
       "name": "CLI Tools",
@@ -152,7 +168,8 @@
         "Developer Tools"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/cli.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/cli_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/cli_uninstall.sh | bash",
+      "added": "2024-12-31"
     },
     {
       "name": "Conty",
@@ -161,14 +178,16 @@
         "Developer Tools"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/conty/conty.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/conty/conty_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/conty/conty_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "Custom Wine",
       "description": "Download Wine/Proton versions",
       "categories": [],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/wine-custom/wine.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/wine-custom/wine_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/wine-custom/wine_uninstall.sh | bash",
+      "added": "2025-01-11"
     },
     {
       "name": "Dark Mode",
@@ -177,7 +196,8 @@
         "Developer Tools"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/dark/dark.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/dark/dark_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/dark/dark_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "Native Desktop",
@@ -186,7 +206,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/native-desktop/native-desktop.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/native-desktop/native-desktop_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/native-desktop/native-desktop_uninstall.sh | bash",
+      "added": "2026-11-26"
     },
     {
       "name": "Docker",
@@ -195,7 +216,8 @@
         "Developer Tools"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker_uninstall.sh | bash",
+      "added": "2024-12-31"
     },
     {
       "name": "Eglantine (Switch 2)",
@@ -204,7 +226,8 @@
         "Emulators"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/eglantine/eglantine.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/eglantine/eglantine_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/eglantine/eglantine_uninstall.sh | bash",
+      "added": "2026-11-28"
     },
     {
       "name": "Emby",
@@ -213,7 +236,8 @@
         "Docker Menu"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/emby.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/emby_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/emby_uninstall.sh | bash",
+      "added": "2025-03-25"
     },
     {
       "name": "Extras",
@@ -222,7 +246,8 @@
         "Developer Tools"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/extra/extra.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/extra/extra_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/extra/extra_uninstall.sh | bash",
+      "added": "2025-04-03"
     },
     {
       "name": "F1",
@@ -231,7 +256,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/f1/f1.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/f1/f1_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/f1/f1_uninstall.sh | bash",
+      "added": "2025-04-03"
     },
     {
       "name": "FileZilla",
@@ -240,7 +266,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/filezilla/filezilla.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/filezilla/filezilla_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/filezilla/filezilla_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "Firefox",
@@ -249,7 +276,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/firefox/firefox.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/firefox/firefox_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/firefox/firefox_uninstall.sh | bash",
+      "added": "2025-01-03"
     },
     {
       "name": "Flathub",
@@ -258,7 +286,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/flathub/flathub.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/flathub/flathub_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/flathub/flathub_uninstall.sh | bash",
+      "added": "2025-01-03"
     },
     {
       "name": "Freej2me",
@@ -267,7 +296,8 @@
         "Emulators"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/Freej2me/Install_j2me.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/Freej2me/Install_j2me_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/Freej2me/Install_j2me_uninstall.sh | bash",
+      "added": "2025-01-07"
     },
     {
       "name": "FreeTube",
@@ -276,7 +306,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/freetube/freetube.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/freetube/freetube_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/freetube/freetube_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "Gamescope",
@@ -285,7 +316,8 @@
         "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/gamescope/gamescope.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/gamescope/gamescope_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/gamescope/gamescope_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "GParted",
@@ -294,7 +326,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/gparted/gparted.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/gparted/gparted_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/gparted/gparted_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "Greenlight",
@@ -303,7 +336,8 @@
         "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/greenlight/greenlight.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/greenlight/greenlight_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/greenlight/greenlight_uninstall.sh | bash",
+      "added": "2024-12-30"
     },
     {
       "name": "Heroic",
@@ -312,7 +346,8 @@
         "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/heroic/heroic.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/heroic/heroic_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/heroic/heroic_uninstall.sh | bash",
+      "added": "2025-01-01"
     },
     {
       "name": "Input Leap",
@@ -321,7 +356,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/inputleap/inputleap.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/inputleap/inputleap_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/inputleap/inputleap_uninstall.sh | bash",
+      "added": "2025-08-26"
     },
     {
       "name": "IPTV Nator",
@@ -330,7 +366,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/iptvnator/iptvnator.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/iptvnator/iptvnator_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/iptvnator/iptvnator_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "iso2zar",
@@ -339,7 +376,8 @@
         "Utilities"
       ],
       "install": "curl -fsSL https://iso2zar.8101987.xyz | sh",
-      "uninstall": null
+      "uninstall": null,
+      "added": "2026-10-18"
     },
     {
       "name": "Itch.io",
@@ -348,7 +386,8 @@
         "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/itchio/itch.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/itchio/itch_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/itchio/itch_uninstall.sh | bash",
+      "added": "2025-06-05"
     },
     {
       "name": "Java Runtime",
@@ -357,7 +396,8 @@
         "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/java/java.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/java/java_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/java/java_uninstall.sh | bash",
+      "added": "2025-01-07"
     },
     {
       "name": "JDownloader",
@@ -366,7 +406,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/jdownloader/jdownloader.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/jdownloader/jdownloader_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/jdownloader/jdownloader_uninstall.sh | bash",
+      "added": "2025-08-01"
     },
     {
       "name": "Jellyfin",
@@ -375,7 +416,8 @@
         "Docker Menu"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/jellyfin.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/jellyfin_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/jellyfin_uninstall.sh | bash",
+      "added": "2025-03-25"
     },
     {
       "name": "Jellyfin Player",
@@ -384,7 +426,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/jellyfin-client/jellyfin-client.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/jellyfin-client/jellyfin-client_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/jellyfin-client/jellyfin-client_uninstall.sh | bash",
+      "added": "2026-04-20"
     },
     {
       "name": "KDE Plasma Desktop",
@@ -394,6 +437,7 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/kdeplasma/kdeplasma.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/kdeplasma/kdeplasma_uninstall.sh | bash",
+      "added": "2026-11-20",
       "logo": "https://github.com/KevoBato/sbua/raw/main/kdeplasma/extra/kdeplasma-logo.png"
     },
     {
@@ -403,7 +447,8 @@
         "Emulators"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/kytyps5/kytyps5.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/kytyps5/kytyps5_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/kytyps5/kytyps5_uninstall.sh | bash",
+      "added": "2026-10-28"
     },
     {
       "name": "Lutris",
@@ -412,7 +457,8 @@
         "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/lutris/lutris.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/lutris/lutris_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/lutris/lutris_uninstall.sh | bash",
+      "added": "2025-02-20"
     },
     {
       "name": "Modern Control Center",
@@ -422,6 +468,7 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/bcc-custom/bcc-custom.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/bcc-custom/bcc-custom_uninstall.sh | bash",
+      "added": "2026-11-28",
       "logo": "https://github.com/KevoBato/sbua/raw/main/bcc-custom/extra/bcc-custom-logo.png"
     },
     {
@@ -431,7 +478,8 @@
         "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/moonlight/moonlight.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/moonlight/moonlight_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/moonlight/moonlight_uninstall.sh | bash",
+      "added": "2024-12-19"
     },
     {
       "name": "Mubi",
@@ -440,7 +488,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/mubi/mubi.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/mubi/mubi_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/mubi/mubi_uninstall.sh | bash",
+      "added": "2025-01-03"
     },
     {
       "name": "NetWatch",
@@ -449,7 +498,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/netwatch/netwatch.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/netwatch/netwatch_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/netwatch/netwatch_uninstall.sh | bash",
+      "added": "2026-10-13"
     },
     {
       "name": "npsget",
@@ -458,7 +508,8 @@
         "Utilities"
       ],
       "install": "curl -fsSL https://npsget.8101987.xyz | sh",
-      "uninstall": null
+      "uninstall": null,
+      "added": "2026-07-02"
     },
     {
       "name": "NVIDIA Clocker",
@@ -467,7 +518,8 @@
         "Developer Tools"
       ],
       "install": "curl -Ls https://raw.githubusercontent.com/nicolai-6/batocera-nvidia-clocker/refs/heads/main/install.sh | bash",
-      "uninstall": "curl -Ls https://raw.githubusercontent.com/nicolai-6/batocera-nvidia-clocker/refs/heads/main/install_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://raw.githubusercontent.com/nicolai-6/batocera-nvidia-clocker/refs/heads/main/install_uninstall.sh | bash",
+      "added": "2025-11-20"
     },
     {
       "name": "NVIDIA Patcher",
@@ -476,7 +528,8 @@
         "Developer Tools"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/nvidiapatch/nvidiapatch.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/nvidiapatch/nvidiapatch_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/nvidiapatch/nvidiapatch_uninstall.sh | bash",
+      "added": "2024-12-19"
     },
     {
       "name": "OBS",
@@ -485,7 +538,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/obs/obs.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/obs/obs_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/obs/obs_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "OpenRGB",
@@ -494,7 +548,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/openrgb/openrgb.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/openrgb/openrgb_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/openrgb/openrgb_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "Overlay Remove",
@@ -503,7 +558,8 @@
         "Developer Tools"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/overlay-remove/overlay-remove.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/overlay-remove/overlay-remove_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/overlay-remove/overlay-remove_uninstall.sh | bash",
+      "added": "2026-05-04"
     },
     {
       "name": "Parsec",
@@ -512,7 +568,8 @@
         "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/parsec/parsec.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/parsec/parsec_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/parsec/parsec_uninstall.sh | bash",
+      "added": "2025-01-11"
     },
     {
       "name": "PeaZip",
@@ -521,7 +578,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/peazip/peazip.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/peazip/peazip_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/peazip/peazip_uninstall.sh | bash",
+      "added": "2025-01-05"
     },
     {
       "name": "Plex",
@@ -530,7 +588,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/plex/plex.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/plex/plex_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/plex/plex_uninstall.sh | bash",
+      "added": "2025-01-11"
     },
     {
       "name": "PortMaster",
@@ -539,7 +598,8 @@
         "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/portmaster/portmaster.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/portmaster/portmaster_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/portmaster/portmaster_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "ps3i",
@@ -548,7 +608,8 @@
         "Utilities"
       ],
       "install": "curl -fsSL https://ps3i.8101987.xyz/install.sh | sh",
-      "uninstall": "curl -Ls https://ps3i.8101987.xyz/install_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://ps3i.8101987.xyz/install_uninstall.sh | bash",
+      "added": "2026-07-02"
     },
     {
       "name": "qBittorrent",
@@ -557,7 +618,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/qbittorrent/qbittorrent.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/qbittorrent/qbittorrent_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/qbittorrent/qbittorrent_uninstall.sh | bash",
+      "added": "2025-01-08"
     },
     {
       "name": "QEMU GA",
@@ -566,7 +628,8 @@
         "Developer Tools"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/qga/qga.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/qga/qga_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/qga/qga_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "Quiver Launcher",
@@ -575,7 +638,8 @@
         "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/quiverlauncher/quiverlauncher.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/quiverlauncher/quiverlauncher_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/quiverlauncher/quiverlauncher_uninstall.sh | bash",
+      "added": "2026-10-27"
     },
     {
       "name": "Raspberry Pi Imager",
@@ -584,7 +648,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/rpi/rpi.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/rpi/rpi_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/rpi/rpi_uninstall.sh | bash",
+      "added": "2025-01-05"
     },
     {
       "name": "RGSX",
@@ -594,6 +659,7 @@
       ],
       "install": "curl -L bit.ly/rgsx-install | sh",
       "uninstall": null,
+      "added": "2025-11-11",
       "logo": "https://raw.githubusercontent.com/RetroGameSets/RGSX/main/ports/images/RGSX.png"
     },
     {
@@ -603,7 +669,8 @@
         "Emulators"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/shadps4plus/shadps4plus.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/shadps4plus/shadps4plus_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/shadps4plus/shadps4plus_uninstall.sh | bash",
+      "added": "2025-01-05"
     },
     {
       "name": "Soar",
@@ -612,7 +679,8 @@
         "Developer Tools"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/soar/soar.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/soar/soar_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/soar/soar_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "Steam",
@@ -621,7 +689,8 @@
         "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/steam/steam2.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/steam/steam2_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/steam/steam2_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "Stremio",
@@ -630,7 +699,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/stremio/stremio.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/stremio/stremio_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/stremio/stremio_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "Sunshine",
@@ -639,7 +709,8 @@
         "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/sunshine/sunshine.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/sunshine/sunshine_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/sunshine/sunshine_uninstall.sh | bash",
+      "added": "2024-12-19"
     },
     {
       "name": "Switch",
@@ -648,7 +719,8 @@
         "Emulators"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/switch/switch.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/switch/switch_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/switch/switch_uninstall.sh | bash",
+      "added": "2024-12-22"
     },
     {
       "name": "Tailscale",
@@ -657,7 +729,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/tailscale/tailscale.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/tailscale/tailscale_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/tailscale/tailscale_uninstall.sh | bash",
+      "added": "2024-12-19"
     },
     {
       "name": "Telegraf",
@@ -666,7 +739,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/telegraf/telegraf.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/telegraf/telegraf_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/telegraf/telegraf_uninstall.sh | bash",
+      "added": "2025-06-14"
     },
     {
       "name": "Ubuntu MATE (Webtop)",
@@ -675,7 +749,8 @@
         "Docker Menu"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/ubuntumate.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/ubuntumate_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/ubuntumate_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "UmbrelOS",
@@ -684,7 +759,8 @@
         "Docker Menu"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/umbrelos.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/umbrelos_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/umbrelos_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "VClean",
@@ -693,7 +769,8 @@
         "Developer Tools"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/vclean/vclean.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/vclean/vclean_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/vclean/vclean_uninstall.sh | bash",
+      "added": "2025-11-13"
     },
     {
       "name": "Vesktop",
@@ -702,7 +779,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/vesktop/vesktop.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/vesktop/vesktop_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/vesktop/vesktop_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "VLC",
@@ -711,7 +789,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/vlc/vlc.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/vlc/vlc_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/vlc/vlc_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "Winconfig (Windows Game Fix)",
@@ -720,7 +799,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/Winconfig_Windows_Game_Fix/Install_Winconfig.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/Winconfig_Windows_Game_Fix/Install_Winconfig_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/Winconfig_Windows_Game_Fix/Install_Winconfig_uninstall.sh | bash",
+      "added": "2025-01-07"
     },
     {
       "name": "Wine Dependencies x64",
@@ -729,7 +809,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/install_redist_dependencies64.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/install_redist_dependencies64_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/install_redist_dependencies64_uninstall.sh | bash",
+      "added": "2025-01-07"
     },
     {
       "name": "Wine Dependencies x86",
@@ -738,7 +819,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/install_redist_dependencies32.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/install_redist_dependencies32_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/install_redist_dependencies32_uninstall.sh | bash",
+      "added": "2025-01-07"
     },
     {
       "name": "Wine Manager",
@@ -747,7 +829,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/winemanager.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/winemanager_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/winemanager_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "X11VNC",
@@ -756,7 +839,8 @@
         "Developer Tools"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/x11vnc/x11vnc.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/x11vnc/x11vnc_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/x11vnc/x11vnc_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "WayVNC",
@@ -765,7 +849,8 @@
         "Developer Tools"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc/wayvnc.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc/wayvnc_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc/wayvnc_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "WayVNC Headless",
@@ -774,7 +859,8 @@
         "Developer Tools"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc_headless/wayvnc_headless.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc_headless/wayvnc_headless_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc_headless/wayvnc_headless_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "x86-64-v3 Migration",
@@ -783,7 +869,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/v3-migrate/v3-migrate.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/v3-migrate/v3-migrate_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/v3-migrate/v3-migrate_uninstall.sh | bash",
+      "added": "2026-11-24"
     },
     {
       "name": "YouTube",
@@ -792,7 +879,8 @@
         "System Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/youtubetv/youtubetv.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/youtubetv/youtubetv_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/youtubetv/youtubetv_uninstall.sh | bash",
+      "added": "2024-12-25"
     },
     {
       "name": "Game Content Manager (GCM)",
@@ -801,7 +889,8 @@
         "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/gcm/gcm.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/gcm/gcm_uninstall.sh | bash"
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/gcm/gcm_uninstall.sh | bash",
+      "added": "2026-11-17"
     }
   ]
 }

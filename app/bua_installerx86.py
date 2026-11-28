@@ -327,6 +327,9 @@ def t(key: str) -> str:
 
 # English for keys newer than the translation files on GitHub
 BUILTIN_STRINGS: Dict[str, str] = {
+    "whats_new": "What's New",
+    "whats_new_desc": "The newest add-ons",
+    "dash_added_on": "Added {date}",
     "emulators": "Emulators",
     "emulators_desc": "Install emulators that add systems to EmulationStation",
     "utilities": "Utilities",
@@ -619,6 +622,12 @@ LOGO_URLS: Dict[str, str] = {}
 # Heroes named in the app list ("hero": image URL): the larger picture shown
 # in the home screen's banner and the library's details panel
 HERO_URLS: Dict[str, str] = {}
+# The What's New tab: not a category in the app list, but the newest add-ons
+# by their "added" date (YYYY-MM-DD), newest first
+WHATS_NEW = "What's New"
+WHATS_NEW_COUNT = 12
+ADDED_DATES: Dict[str, str] = {}
+NEW_APPS: List[str] = []
 
 
 def load_app_tables():
@@ -638,6 +647,30 @@ def load_app_tables():
     HERO_URLS.update({e["name"]: e["hero"] for e in data.get("apps", [])
                       if isinstance(e, dict) and e.get("name") and e.get("hero")})
     CHANGELOG = str(data.get("changelog", "")).strip()
+    ADDED_DATES.clear()
+    ADDED_DATES.update({e["name"]: str(e["added"]) for e in data.get("apps", [])
+                        if isinstance(e, dict) and e.get("name") in APPS
+                        and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(e.get("added", "")))})
+    NEW_APPS[:] = sorted(ADDED_DATES, key=lambda a: (ADDED_DATES[a], a.lower()), reverse=True)[:WHATS_NEW_COUNT]
+
+
+def category_apps(cat: str) -> List[str]:
+    """The add-ons a tab shows: What's New newest first, the others A-Z."""
+    if cat == WHATS_NEW:
+        return list(NEW_APPS)
+    return sorted(CATEGORIES.get(cat, []), key=str.lower)
+
+
+def added_label(app: str) -> str:
+    """'Added Nov 28, 2026' for an add-on with an added date, else ''."""
+    date = ADDED_DATES.get(app)
+    if not date:
+        return ""
+    try:
+        d = time.strptime(date, "%Y-%m-%d")
+    except ValueError:
+        return ""
+    return t("dash_added_on").format(date=f"{time.strftime('%b', d)} {d.tm_mday}, {d.tm_year}")
 
 def get_top_level() -> List[Tuple[str, str]]:
     """Generate top-level menu items with current language translations"""
@@ -2009,6 +2042,7 @@ MONOGRAM_COLORS = [
 
 # Home tile icons by English category name
 HOME_ICONS = {
+    "What's New": "star",
     "Emulators": "games",
     "Utilities": "toolbox",
     "System Utilities": "monitor",
@@ -2567,6 +2601,15 @@ def _draw_icon_shape(surf, kind: str, center, size: int, color):
         pygame.draw.line(surf, color, (dx, dy - a), (dx, dy + a), w)
         for bx, by in ((0.36, -0.08), (0.52, 0.08)):
             pygame.draw.circle(surf, color, P(bx, by), max(2, int(size * 0.055)))
+    elif kind == "star":
+        pts = []
+        for k in range(10):
+            r = 0.82 if k % 2 == 0 else 0.36
+            a = math.radians(-90 + k * 36)
+            pts.append(P(r * math.cos(a), r * math.sin(a) + 0.06))
+        pygame.draw.polygon(surf, color, pts, w)
+        for q in pts:
+            pygame.draw.circle(surf, color, q, max(1, w // 2))
     elif kind == "windows":
         gap = max(2, int(size * 0.07))
         q = int(size * 0.34)
@@ -3452,6 +3495,7 @@ class MenuScreen(BaseScreen):
 
 # The categories the dashboard shows as tabs, in this order
 DASH_CATEGORIES = [
+    (WHATS_NEW, "whats_new"),
     ("Emulators", "emulators"),
     ("Utilities", "utilities"),
     ("System Utilities", "system_utilities"),
@@ -3639,7 +3683,7 @@ class DashboardScreen(MenuScreen):
         return tabs[self.tab][0]
 
     def apps(self) -> List[str]:
-        return sorted(CATEGORIES.get(self.category(), []), key=str.lower)
+        return category_apps(self.category())
 
     def focus_index(self) -> int:
         cat = self.category()
@@ -3869,7 +3913,7 @@ class DashboardScreen(MenuScreen):
         # Each tab is as wide as its label in the selected tab's bold font,
         # whichever tab is selected, so the row never changes width as the
         # selection moves. If six such tabs don't fit, a smaller bold is used.
-        totals = [stats.get(c, (0, len(CATEGORIES.get(c, []))))[1] for c, _l in tabs]
+        totals = [len(category_apps(c)) for c, _l in tabs]
 
         def slot(label: str, total: int, bold: str) -> int:
             name_w = max(f[bold].size(label)[0], f["body"].size(label)[0])
@@ -3951,7 +3995,8 @@ class DashboardScreen(MenuScreen):
             installed = installed_cached(key)
             is_queued = queued(key)
             lines = wrap(DESCRIPTIONS.get(key, ""), text_w, f["body"])[:2]
-            chips_h = f["small"].get_height() + S(6) if installed or is_queued else 0
+            added = added_label(key) if cat == WHATS_NEW else ""
+            chips_h = f["small"].get_height() + S(6) if installed or is_queued or added else 0
             block = chips_h + f["display"].get_height() + S(6) + line_h * len(lines)
             y = box.centery - block // 2 + S(4)
             cx = tx0
@@ -3959,7 +4004,10 @@ class DashboardScreen(MenuScreen):
                 chip = draw_chip(screen, t("installed"), f["small"], (cx, y - S(4)), BG, SUCCESS)
                 cx = chip.right + S(8)
             if is_queued:
-                draw_chip(screen, t("dash_in_queue"), f["small"], (cx, y - S(4)), ON_ACCENT, ACCENT)
+                chip = draw_chip(screen, t("dash_in_queue"), f["small"], (cx, y - S(4)), ON_ACCENT, ACCENT)
+                cx = chip.right + S(8)
+            if added:
+                draw_text(screen, added, f["small"], ACCENT, (cx, y - S(1)))
             y += chips_h
             draw_text(screen, fit_text(key, f["display"], text_w), f["display"], FG, (tx0, y))
             y += f["display"].get_height() + S(6)
@@ -4066,7 +4114,7 @@ class LibraryScreen(BaseScreen):
         return self.cats[self.cat_idx]
 
     def apps(self) -> List[str]:
-        apps = sorted(CATEGORIES.get(self.category(), []), key=str.lower)
+        apps = category_apps(self.category())
         mode = self.FILTERS[self.filter]
         if mode == "installed":
             apps = [a for a in apps if installed_cached(a)]
@@ -4246,7 +4294,7 @@ class LibraryScreen(BaseScreen):
                 pygame.draw.rect(screen, ACCENT, (rect.x, rect.y + S(8), S(4), rect.h - S(16)), border_radius=S(2))
                 if self.zone == "side":
                     pygame.draw.rect(screen, ACCENT, rect, width=max(2, S(2)), border_radius=S(10))
-            count = f["small"].render(str(len(CATEGORIES.get(c, []))), True, ACCENT if current else MUTED)
+            count = f["small"].render(str(len(category_apps(c))), True, ACCENT if current else MUTED)
             screen.blit(count, (rect.right - S(14) - count.get_width(), rect.centery - count.get_height() // 2))
             name = fit_text(labels.get(c, c), f["body"], rect.w - S(40) - count.get_width())
             draw_text(screen, name, f["body"], FG if current else TEXT_SOFT, (rect.x + S(16), rect.centery - f["body"].get_height() // 2))
@@ -4304,7 +4352,7 @@ class LibraryScreen(BaseScreen):
         gy = S(28)
         cat_label = labels.get(self.category(), self.category())
         title = f["hero"].render(cat_label, True, FG)
-        all_apps = CATEGORIES.get(self.category(), [])
+        all_apps = category_apps(self.category())
         inst = sum(1 for a in all_apps if installed_cached(a))
         sub = f["small"].render(t("dash_installed_of").format(installed=inst, total=len(all_apps)), True, MUTED)
         # The filter chips on the right; Y cycles them

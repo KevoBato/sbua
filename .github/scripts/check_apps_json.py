@@ -6,6 +6,7 @@ The files are edited by hand, so this catches mistakes before they reach
 devices. Every app needs an install command, an uninstaller, a description
 and a category; anything missing fails the check.
 """
+import datetime
 import json
 import os
 import re
@@ -128,6 +129,16 @@ def check(rel: str) -> tuple[list[str], list[str], int]:
             errors.append(f'{where}: "description" must be a string')
         elif not description.strip():
             errors.append(f"{where} has no description")
+
+        # The GUI's What's New tab lists the newest add-ons by this date
+        added = app.get("added")
+        if not isinstance(added, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", added):
+            errors.append(f'{where} needs an "added" date, the day it was added, as YYYY-MM-DD')
+        else:
+            try:
+                datetime.date.fromisoformat(added)
+            except ValueError:
+                errors.append(f'{where}: "added" is not a real date: {added}')
 
         categories = app.get("categories", [])
         if not isinstance(categories, list) or not all(isinstance(c, str) for c in categories):
