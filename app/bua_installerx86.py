@@ -359,6 +359,7 @@ BUILTIN_STRINGS: Dict[str, str] = {
     "dash_view_all": "View all",
     "dash_view_all_desc": "Open {category} as a library, with details and filters.",
     "dash_open": "Open",
+    "dash_empty_desc": "No add-ons here yet. New ones will show up here as they're added.",
     "lib_all": "All",
     "lib_not_installed": "Not installed",
     "lib_filter": "Filter",
@@ -3609,9 +3610,9 @@ class DashboardScreen(MenuScreen):
     # The data on screen
 
     def tabs(self) -> List[Tuple[str, str]]:
-        """(English category, label) for each category that has add-ons."""
-        tabs = [(cat, t(key)) for cat, key in DASH_CATEGORIES if CATEGORIES.get(cat)]
-        return tabs or [(cat, t(key)) for cat, key in DASH_CATEGORIES]
+        """(English category, label) for every category, including ones with
+        no add-ons yet: submitted add-ons fill them in later."""
+        return [(cat, t(key)) for cat, key in DASH_CATEGORIES]
 
     def category(self) -> str:
         tabs = self.tabs()
@@ -3690,7 +3691,8 @@ class DashboardScreen(MenuScreen):
             return
         key = self.focused()
         if key is None:
-            self.open_library()
+            if self.apps():
+                self.open_library()
         else:
             addon_install(self, key)
 
@@ -3910,11 +3912,16 @@ class DashboardScreen(MenuScreen):
             y += kicker.get_height() + S(6)
             draw_text(screen, fit_text(cat_label, f["display"], text_w), f["display"], FG, (tx0, y))
             y += f["display"].get_height() + S(6)
-            draw_text(screen, fit_text(t("dash_view_all_desc").format(category=cat_label), f["body"], text_w),
-                      f["body"], TEXT_SOFT, (tx0, y))
-            label = t("dash_view_all")
-            draw_action_button(pygame.Rect(tx0, by, action_button_width(label, "button", bh), bh), "A", label, True,
-                               font_key="button")
+            if apps:
+                draw_text(screen, fit_text(t("dash_view_all_desc").format(category=cat_label), f["body"], text_w),
+                          f["body"], TEXT_SOFT, (tx0, y))
+                label = t("dash_view_all")
+                draw_action_button(pygame.Rect(tx0, by, action_button_width(label, "button", bh), bh), "A", label, True,
+                                   font_key="button")
+            else:
+                for line in wrap(t("dash_empty_desc"), text_w, f["body"])[:2]:
+                    draw_text(screen, line, f["body"], TEXT_SOFT, (tx0, y))
+                    y += f["body"].get_height() + S(4)
         else:
             hero_img = app_hero(key, hero.size, S(24))
             if hero_img is not None:
@@ -3964,7 +3971,7 @@ class DashboardScreen(MenuScreen):
         cw = max(S(90), min(S(160), H - footer_h - S(14) - name_h - cards_top))
         gap = S(18)
         full = max(1, (W - 2 * m + gap) // (cw + gap))
-        count = len(apps) + 1  # the add-ons and View all
+        count = len(apps) + 1 if apps else 0  # the add-ons and View all; nothing when empty
         focus = self.focus_index()
         first = self.first.get(cat, 0)
         if focus < first:
@@ -4014,6 +4021,8 @@ class DashboardScreen(MenuScreen):
             hints = f"A={t('hint_open')} | B={t('hint_return')}"
         elif self.zone == "tabs":
             hints = f"A={t('dash_open')} | LB+RB={t('dash_category')} | B={t('hint_return')}"
+        elif key is None and not apps:
+            hints = f"LB+RB={t('dash_category')} | START={t('queue')}"
         elif key is None:
             hints = f"A={t('dash_open')} | LB+RB={t('dash_category')} | START={t('queue')}"
         else:
@@ -4034,7 +4043,7 @@ class LibraryScreen(BaseScreen):
     FILTERS = ("all", "installed", "not_installed")
 
     def __init__(self, category: str, dashboard=None, app: str | None = None):
-        self.cats = [c for c, _k in DASH_CATEGORIES if CATEGORIES.get(c)] or [c for c, _k in DASH_CATEGORIES]
+        self.cats = [c for c, _k in DASH_CATEGORIES]  # every category, empty ones too
         self.cat_idx = self.cats.index(category) if category in self.cats else 0
         self.dashboard = dashboard
         self.zone = "grid"       # "grid" or "side"

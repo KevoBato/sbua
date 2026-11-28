@@ -20,15 +20,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/alpinexfce_uninstall.sh | bash"
     },
     {
-      "name": "AM2R",
-      "description": "Another Metroid 2 Remake - Fan remake",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/am2r.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/am2r_uninstall.sh | bash"
-    },
-    {
       "name": "Amazon Luna",
       "description": "Amazon Luna game streaming client.",
       "categories": [
@@ -36,15 +27,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/amazonluna/amazonluna.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/amazonluna/amazonluna_uninstall.sh | bash"
-    },
-    {
-      "name": "Ambermoon",
-      "description": "Ambermoon.net, a port of the classic",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/ambermoon/ambermoon.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/ambermoon/ambermoon_uninstall.sh | bash"
     },
     {
       "name": "Android",
@@ -74,15 +56,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/archkde_uninstall.sh | bash"
     },
     {
-      "name": "Armagetron",
-      "description": "Tron-style light cycle game.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/armagetron/armagetron.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/armagetron/armagetron_uninstall.sh | bash"
-    },
-    {
       "name": "Arr-In-One",
       "description": "All-in-one media management stack",
       "categories": [
@@ -99,15 +72,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/arrdownloaders.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/arrdownloaders_uninstall.sh | bash"
-    },
-    {
-      "name": "Assault Cube",
-      "description": "Multiplayer first-person shooter game.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/assaultcube/assaultcube.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/assaultcube/assaultcube_uninstall.sh | bash"
     },
     {
       "name": "AzaharPlus",
@@ -164,24 +128,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/casaos_uninstall.sh | bash"
     },
     {
-      "name": "Celeste",
-      "description": "Indie platformer classic",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/celeste.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/celeste_uninstall.sh | bash"
-    },
-    {
-      "name": "Celeste 64",
-      "description": "Free 3D platformer (Celeste)",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/celeste64/celeste64.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/celeste64/celeste64_uninstall.sh | bash"
-    },
-    {
       "name": "chdress",
       "description": "GUI tool to convert any disc image to/from CHD format",
       "categories": [
@@ -218,15 +164,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/cli_uninstall.sh | bash"
     },
     {
-      "name": "Clone Hero",
-      "description": "Guitar Hero clone for Batocera.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/clonehero/clonehero.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/clonehero/clonehero_uninstall.sh | bash"
-    },
-    {
       "name": "Conty",
       "description": "Standalone Linux distro container.",
       "categories": [
@@ -236,15 +173,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/conty/conty_uninstall.sh | bash"
     },
     {
-      "name": "Crash Bandicoot - Back In Time",
-      "description": "Fan game",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/cbbit.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/cbbit_uninstall.sh | bash"
-    },
-    {
       "name": "Crunchyroll",
       "description": "Anime-focused streaming service",
       "categories": [
@@ -252,15 +180,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/crunchyroll/crunchyroll.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/crunchyroll/crunchyroll_uninstall.sh | bash"
-    },
-    {
-      "name": "CS Portable",
-      "description": "Fan-made portable Counter-Strike.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/csportable/csportable.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/csportable/csportable_uninstall.sh | bash"
     },
     {
       "name": "Custom Wine",
@@ -315,24 +234,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker_uninstall.sh | bash"
     },
     {
-      "name": "Donkey Kong Advanced",
-      "description": "Fan remake/port",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/dka.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/dka_uninstall.sh | bash"
-    },
-    {
-      "name": "EGGNOGG+",
-      "description": "Award-winning 2-player sword fighting game.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/eggnoggplus/eggnoggplus.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/eggnoggplus/eggnoggplus_uninstall.sh | bash"
-    },
-    {
       "name": "Emby",
       "description": "Media server and streaming",
       "categories": [
@@ -340,15 +241,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/emby.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/emby_uninstall.sh | bash"
-    },
-    {
-      "name": "Endless Sky",
-      "description": "Space exploration game.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/endlesssky/endlesssky.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/endlesssky/endlesssky_uninstall.sh | bash"
     },
     {
       "name": "Everest",
@@ -378,15 +270,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/f1/f1_uninstall.sh | bash"
     },
     {
-      "name": "Fightcade",
-      "description": "*UPDATED* Play classic arcade games online.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/fightcade/fightcade.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/fightcade/fightcade_uninstall.sh | bash"
-    },
-    {
       "name": "FileZilla",
       "description": "Cross-platform FTP client",
       "categories": [
@@ -412,15 +295,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/flathub/flathub.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/flathub/flathub_uninstall.sh | bash"
-    },
-    {
-      "name": "Free Droid RPG",
-      "description": "Open-source role-playing game for Batocera.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/freedroidrpg/freedroidrpg.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/freedroidrpg/freedroidrpg_uninstall.sh | bash"
     },
     {
       "name": "Freej2me",
@@ -522,15 +396,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/itchio/itch_uninstall.sh | bash"
     },
     {
-      "name": "ITGMania",
-      "description": "In The Groove-focused rhythm game, fork of StepMania with ITG improvements.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/itgmania/itgmania.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/itgmania/itgmania_uninstall.sh | bash"
-    },
-    {
       "name": "Java Runtime",
       "description": "Install the Java Runtime on your batocera.",
       "categories": [
@@ -586,15 +451,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/kytyps5/kytyps5_uninstall.sh | bash"
     },
     {
-      "name": "Luanti",
-      "description": "Voxel sandbox (Minecraft-like)",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/luanti/luanti.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/luanti/luanti_uninstall.sh | bash"
-    },
-    {
       "name": "Lutris",
       "description": "Open source game manager",
       "categories": [
@@ -602,33 +458,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/lutris/lutris.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/lutris/lutris_uninstall.sh | bash"
-    },
-    {
-      "name": "Maldita Castilla",
-      "description": "Arcade action platformer",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/castilla.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/castilla_uninstall.sh | bash"
-    },
-    {
-      "name": "Minecraft",
-      "description": "Minecraft: Java or Bedrock Edition.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/minecraft/minecraft.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/minecraft/minecraft_uninstall.sh | bash"
-    },
-    {
-      "name": "Modern Modern Chef",
-      "description": "Indie title",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/mmc.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/mmc_uninstall.sh | bash"
     },
     {
       "name": "Moonlight",
@@ -647,15 +476,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/mubi/mubi.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/mubi/mubi_uninstall.sh | bash"
-    },
-    {
-      "name": "Nazi Zombies Portable",
-      "description": "Classic Nazi Zombies on modern platforms",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/nzp/nzp.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/nzp/nzp_uninstall.sh | bash"
     },
     {
       "name": "Netflix",
@@ -712,15 +532,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/obs/obs_uninstall.sh | bash"
     },
     {
-      "name": "OpenRA",
-      "description": "Modernized RTS for Command & Conquer.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/openra/openra.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/openra/openra_uninstall.sh | bash"
-    },
-    {
       "name": "OpenRGB",
       "description": "Manage RGB lighting on devices.",
       "categories": [
@@ -728,15 +539,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/openrgb/openrgb.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/openrgb/openrgb_uninstall.sh | bash"
-    },
-    {
-      "name": "OpenTTD",
-      "description": "Open source clone of Transport Tycoon Deluxe",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/openttd/openttd.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/openttd/openttd_uninstall.sh | bash"
     },
     {
       "name": "Overlay Remove",
@@ -791,15 +593,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/prime/prime.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/prime/prime_uninstall.sh | bash"
-    },
-    {
-      "name": "Prism Launcher",
-      "description": "Open source Minecraft launcher with mod management and multi-instance support.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/prismlauncher/prismlauncher.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/prismlauncher/prismlauncher_uninstall.sh | bash"
     },
     {
       "name": "ps3i",
@@ -866,33 +659,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/desktop/ri-desktop_uninstall.sh | bash"
     },
     {
-      "name": "Sandtrix",
-      "description": "Falling sand physics puzzle game",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/sandtrix/sandtrix.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/sandtrix/sandtrix_uninstall.sh | bash"
-    },
-    {
-      "name": "SCP Containment Breach",
-      "description": "SCP Foundation horror survival game",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/scpcontainmentbreach.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/scpcontainmentbreach_uninstall.sh | bash"
-    },
-    {
-      "name": "Secret Maryo Chronicles",
-      "description": "Super Mario-inspired platformer",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/smc.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/smc_uninstall.sh | bash"
-    },
-    {
       "name": "ShadPS4",
       "description": "UPDATED 11/11 to ShadPS4Plus | Experimental PS4 streaming client.",
       "categories": [
@@ -902,15 +668,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/shadps4plus/shadps4plus_uninstall.sh | bash"
     },
     {
-      "name": "SHRUBNAUT",
-      "description": "Space exploration and mining game",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/shrubnaut.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/shrubnaut_uninstall.sh | bash"
-    },
-    {
       "name": "Soar",
       "description": "Soar package manager (integrated with BUA)",
       "categories": [
@@ -918,60 +675,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/soar/soar.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/soar/soar_uninstall.sh | bash"
-    },
-    {
-      "name": "Sonic 3D in 2D",
-      "description": "2D demake of Sonic 3D Blast",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/s3d2d.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/s3d2d_uninstall.sh | bash"
-    },
-    {
-      "name": "Sonic Robo Blast 2",
-      "description": "Doom-based Sonic fangame",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/srb2.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/srb2_uninstall.sh | bash"
-    },
-    {
-      "name": "Sonic Time Twisted",
-      "description": "Time-traveling Sonic fan game",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/sttw.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/sttw_uninstall.sh | bash"
-    },
-    {
-      "name": "Sonic Triple Trouble 16bit",
-      "description": "Fan remake",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/stt.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/stt_uninstall.sh | bash"
-    },
-    {
-      "name": "Space Quest 3D",
-      "description": "Fan project tribute",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/sq3d.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/sq3d_uninstall.sh | bash"
-    },
-    {
-      "name": "Spelunky",
-      "description": "Rogue-like platformer",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/spelunky.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/spelunky_uninstall.sh | bash"
     },
     {
       "name": "Spotify",
@@ -992,15 +695,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/steam/steam2_uninstall.sh | bash"
     },
     {
-      "name": "Streets of Rage Remake",
-      "description": "Enhanced beat 'em up remake",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/sorr.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/sorr_uninstall.sh | bash"
-    },
-    {
       "name": "Stremio",
       "description": "Stremio video streaming app for Batocera.",
       "categories": [
@@ -1017,60 +711,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/sunshine/sunshine.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/sunshine/sunshine_uninstall.sh | bash"
-    },
-    {
-      "name": "Super Crate Box",
-      "description": "Fast-paced arcade platformer",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/scb.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/scb_uninstall.sh | bash"
-    },
-    {
-      "name": "Super Mario X",
-      "description": "Fan-made Super Mario tribute",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/supermariox/supermariox.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/supermariox/supermariox_uninstall.sh | bash"
-    },
-    {
-      "name": "Super Smash Bros CMC+",
-      "description": "Fan crossover",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/cmc+.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/cmc+_uninstall.sh | bash"
-    },
-    {
-      "name": "Super Smash Flash 2",
-      "description": "Fan fighting game",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/ssf2.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/ssf2_uninstall.sh | bash"
-    },
-    {
-      "name": "SuperTux",
-      "description": "2D platformer starring Tux the Linux mascot.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/supertux/supertux.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/supertux/supertux_uninstall.sh | bash"
-    },
-    {
-      "name": "SuperTuxKart",
-      "description": "Free and open-source kart racer.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/supertuxkart/supertuxkart.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/supertuxkart/supertuxkart_uninstall.sh | bash"
     },
     {
       "name": "Switch",
@@ -1109,15 +749,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/tidal/tidal_uninstall.sh | bash"
     },
     {
-      "name": "TMNT Rescue Palooza",
-      "description": "Beat 'em up fan game",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/tmntrp.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/tmntrp_uninstall.sh | bash"
-    },
-    {
       "name": "Twitch",
       "description": "Twitch streaming app for Batocera.",
       "categories": [
@@ -1136,15 +767,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/ubuntumate_uninstall.sh | bash"
     },
     {
-      "name": "UltraStar",
-      "description": "UltraStar Deluxe karaoke",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/usdeluxe/usdeluxe.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/usdeluxe/usdeluxe_uninstall.sh | bash"
-    },
-    {
       "name": "UmbrelOS",
       "description": "Self-hosted OS with app marketplace",
       "categories": [
@@ -1152,15 +774,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/umbrelos.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/umbrelos_uninstall.sh | bash"
-    },
-    {
-      "name": "Unreal Tournament",
-      "description": "Classic competitive first-person shooter",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/ut.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/ut_uninstall.sh | bash"
     },
     {
       "name": "VClean",
@@ -1188,15 +801,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/vlc/vlc.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/vlc/vlc_uninstall.sh | bash"
-    },
-    {
-      "name": "Warzone 2100",
-      "description": "Real-time strategy and tactics game.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/warzone2100/warzone2100.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/warzone2100/warzone2100_uninstall.sh | bash"
     },
     {
       "name": "Winconfig (Windows Game Fix)",
@@ -1271,24 +875,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/v3-migrate/v3-migrate_uninstall.sh | bash"
     },
     {
-      "name": "Xonotic",
-      "description": "Fast-paced open-source arena shooter.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/xonotic/xonotic.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/xonotic/xonotic_uninstall.sh | bash"
-    },
-    {
-      "name": "YARG",
-      "description": "Yet Another Rhythm Game",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/yarg/yarg.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/yarg/yarg_uninstall.sh | bash"
-    },
-    {
       "name": "YouTube",
       "description": "YouTube client for Batocera.",
       "categories": [
@@ -1296,33 +882,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/youtubetv/youtubetv.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/youtubetv/youtubetv_uninstall.sh | bash"
-    },
-    {
-      "name": "Zelda - Dungeons of Infinity",
-      "description": "Zelda-inspired project",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/zeldadoi.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/zeldadoi_uninstall.sh | bash"
-    },
-    {
-      "name": "Zelda 2 PC Remake",
-      "description": "Fan remake of Zelda II",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/zelda2.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/zelda2_uninstall.sh | bash"
-    },
-    {
-      "name": "Zero-K",
-      "description": "Free multiplayer real-time strategy game",
-      "categories": [
-        "Windows Freeware"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/zerok.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/windows/zerok_uninstall.sh | bash"
     },
     {
       "name": "Game Content Manager (GCM)",

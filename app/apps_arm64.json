@@ -56,15 +56,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/casaos_uninstall.sh | bash"
     },
     {
-      "name": "Celeste 64",
-      "description": "Free 3D platformer (requires OpenGL 3.2)",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/celeste64/celeste64.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/celeste64/celeste64_uninstall.sh | bash"
-    },
-    {
       "name": "chdress",
       "description": "GUI tool to convert any disc image to/from CHD format",
       "categories": [
@@ -200,33 +191,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/jellyfin-client/jellyfin-client_uninstall.sh | bash"
     },
     {
-      "name": "Luanti",
-      "description": "Voxel sandbox (Minecraft-like)",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/luanti/luanti.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/luanti/luanti_uninstall.sh | bash"
-    },
-    {
-      "name": "Minecraft",
-      "description": "Minecraft: Bedrock Edition.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/minecraft/bedrock.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/minecraft/bedrock_uninstall.sh | bash"
-    },
-    {
-      "name": "Nazi Zombies Portable",
-      "description": "Classic Nazi Zombies on modern platforms",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/nzp/nzp.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/nzp/nzp_uninstall.sh | bash"
-    },
-    {
       "name": "npsget",
       "description": "Helper to download games, DLCs, updates, themes and avatars from NoPayStation",
       "categories": [
@@ -252,15 +216,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/portmaster/portmaster.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/portmaster/portmaster_uninstall.sh | bash"
-    },
-    {
-      "name": "Prism Launcher",
-      "description": "Open source Minecraft launcher with mod management and multi-instance support.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/prismlauncher/prismlauncher.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/prismlauncher/prismlauncher_uninstall.sh | bash"
     },
     {
       "name": "Quiver Launcher",
@@ -334,24 +289,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/sunshine/sunshine-arm64.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/sunshine/sunshine-arm64_uninstall.sh | bash"
-    },
-    {
-      "name": "Super Mario X",
-      "description": "Fan-made Super Mario tribute",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/supermariox/supermariox.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/supermariox/supermariox_uninstall.sh | bash"
-    },
-    {
-      "name": "SuperTuxKart",
-      "description": "Free and open-source kart racer.",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/supertuxkart/supertuxkart.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/supertuxkart/supertuxkart_uninstall.sh | bash"
     },
     {
       "name": "Tailscale",
