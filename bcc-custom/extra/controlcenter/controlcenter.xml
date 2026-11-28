@@ -1,0 +1,219 @@
+<features>
+	<vgroup name="Top bar" role="header">
+		<feature>
+			<text display="${batocera-info --short}" refresh="2" />
+			<img display="/usr/share/batocera/controlcenter/bato-record.gif" if='${/usr/bin/batocera-record is_running | grep true}' refresh="2" height="3%" />
+		</feature>
+		<feature display="Batocera">
+			<text display="${batocera-version | cut -d' ' -f1}" />
+		</feature>
+		<feature display="Touch keyboard" if='${[ -n "$(getLocalWaylandDisplay)" ] &amp;&amp; [ -n "$(touchscreen-detect)" ] &amp;&amp;  echo 1}' refresh="10">
+			<button display="Toggle" action="onscreen-keyboard-toggle" afterclick="bcc_close"/>
+		</feature>
+	</vgroup>
+
+	<feature name="shortcuts_tabs" display="Quick Access">
+		<tab display="Game" target="Game" icon="input-gaming-symbolic" align="right" if="${curl http://127.0.0.1:1234/runningGame | jq -r '.systemName' | sed 's/^null$//'}" />
+		<tab display="Gun" target="Gun" icon="mark-location-symbolic" if="${curl -s http://127.0.0.1:1234/runningGame | jq -r '.name' | grep -qE '^null$' || ls /var/run/batocera-overlays/gun_help.png}" />
+		<tab display="Apps" target="Apps" icon="view-app-grid-symbolic" />
+		<tab display="System" target="System" icon="preferences-system-symbolic" align="right" />
+		<tab display="Outputs" target="Outputs" icon="video-display-symbolic" />
+		<tab display="Record" target="Record" icon="media-record-symbolic" />
+		<tab display="Theme" target="Theme" icon="preferences-color-symbolic" />
+	</feature>
+
+	<!-- RECORDING TAB -->
+	<hgroup name="Record" display="Record">
+		<!-- Main Controls Row -->
+		<feature display="Recording in progress">
+			<switch value='${batocera-record is_running | grep true}'
+				action_on="batocera-record start" action_off="batocera-record stop"
+				afterclick="bcc_close" refresh="2" />
+		</feature>
+
+		<!-- Quality Row: Clicking 'Select' will open the choice popup -->
+		<feature display="Quality">
+			<text display='${batocera-record get-quality}' refresh="1" />
+			<choice display="Ultra (60fps)" action="batocera-record set-quality ultra" afterclick="bcc_refresh" />
+			<choice display="High (60fps)"  action="batocera-record set-quality high" afterclick="bcc_refresh" />
+			<choice display="Mid (30fps)"   action="batocera-record set-quality mid" afterclick="bcc_refresh" />
+			<choice display="Low (30fps)"   action="batocera-record set-quality low" afterclick="bcc_refresh" />
+		</feature>
+
+		<!-- Audio Row -->
+		<feature display="Audio Source">
+			<text display='${batocera-record get-audio}' refresh="1" />
+			<choice display="System (Default)" action="batocera-record set-audio auto" afterclick="bcc_refresh" />
+			<choice display="Microphone"       action="batocera-record set-audio mic" afterclick="bcc_refresh" />
+			<choice display="No Audio"         action="batocera-record set-audio none" afterclick="bcc_refresh" />
+		</feature>
+
+		<!-- Multi-Screen Row -->
+		<feature display="Record All Screens">
+			<switch value='${[ "$(batocera-record get-all)" = "true" ] &amp;&amp; echo "true"}'
+					action_on="batocera-record set-all true"
+					action_off="batocera-record set-all false"
+					afterclick="bcc_refresh" refresh="1" />
+		</feature>
+                <!-- Screenshot -->
+                <feature display="Screenshot">
+                  <button display="Take screenshot" icon="camera-photo-symbolic"
+                     action='DELAY=$(cat /tmp/batocera-screenshot-delay 2>/dev/null || echo 2); (sleep "$DELAY"; batocera-screenshot) >/tmp/batocera-screenshot-from-bcc.log &amp;'
+                     afterclick="bcc_close" />
+                    <choice display="Immediately (with Control Center)" action="echo 0 >/tmp/batocera-screenshot-delay" afterclick="bcc_refresh" />
+                    <choice display="2 sec"  action="echo 2 >/tmp/batocera-screenshot-delay" afterclick="bcc_refresh" />
+                    <choice display="5 sec"  action="echo 5 >/tmp/batocera-screenshot-delay" afterclick="bcc_refresh" />
+                    <choice display="10 sec" action="echo 10 >/tmp/batocera-screenshot-delay" afterclick="bcc_refresh" />
+                    <text display='${printf "after %s sec" $(cat /tmp/batocera-screenshot-delay || echo 2)}' refresh="1" />
+        </feature>
+	</hgroup>
+
+	<hgroup name="Game" display="Game">
+		<hgroup>
+			<feature>
+				<img display='${IMG=$(curl http://127.0.0.1:1234/runningGame | jq -r ".marquee"); [ -n "$IMG" ] &amp;&amp; [ "$IMG" != "null" ] &amp;&amp; echo http://127.0.0.1:1234$IMG }' height="10%" refresh="3" align="left" id="gamemarquee" />
+				<text display="${curl http://127.0.0.1:1234/runningGame | jq -r '.name' | sed 's/null//'}" align="left" refresh="3" if="!id(gamemarquee)" />
+			</feature>
+			<feature>
+                            <text display="${/usr/bin/batocera-controlcenter-play-time}" align="left" refresh="1" id="playtime" />
+			</feature>
+		</hgroup>
+		<vgroup>
+			<feature>
+				<button_confirm display="Quit game" icon="application-exit-symbolic" action="hotkeygen --send exit" afterclick="bcc_close" />
+				<doc display="Manual" icon="x-office-document-symbolic" content='${IMG=$(curl http://127.0.0.1:1234/runningGame | jq -r .manual | sed "s/null//"); [ -n "$IMG" ] &amp;&amp; [ "$IMG" != "null" ] &amp;&amp; echo http://127.0.0.1:1234$IMG}' id="manual" refresh="3"/>
+				<doc display="Map" icon="find-location-symbolic" content='${IMG=$(curl http://127.0.0.1:1234/runningGame | jq -r .map | sed "s/null//"); [ -n "$IMG" ] &amp;&amp; [ "$IMG" != "null" ] &amp;&amp; echo http://127.0.0.1:1234$IMG}' id="map" refresh="3"/>
+			</feature>
+			<feature display="Mouse Pointer">
+				<switch value='${cat /var/run/bcc-mouse || echo 0}'
+					action_on="batocera-mouse show; echo 1 >/var/run/bcc-mouse" action_off="batocera-mouse hide; echo 0 >/var/run/bcc-mouse"
+					afterclick="bcc_close" refresh="2" />
+			</feature>
+		</vgroup>
+		<vgroup>
+                        <img display='${IMG=$(curl http://127.0.0.1:1234/runningGame | jq -r ".thumbnail"); [ -n "$IMG" ] &amp;&amp; [ "$IMG" != "null" ] &amp;&amp; echo http://127.0.0.1:1234$IMG || echo "/usr/share/emulationstation/resources/services/logo-tri.png"}' height="25%" refresh="3" />
+			<qrcode display='${IMG=$(curl http://127.0.0.1:1234/runningGame | jq -r ".cheevosId"); [ -n "$IMG" ] &amp;&amp; [ "$IMG" != "null" ] &amp;&amp; echo https://retroachievements.org/game/$IMG}' height="25%" refresh="2" id="cheevos" bg="#141821" style="card" logo="/usr/share/batocera/controlcenter/resources/ra-icon.png" font="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf" />
+			<img display="${curl http://127.0.0.1:1234/runningGame | jq -r '.systemName' | sed 's:\(.*\):/usr/share/batocera/controller-overlays/\1.png:'}" height="25%" refresh="5" align="center" />
+		</vgroup>
+	</hgroup>
+        <hgroup name="Gun" display="Gun">
+          <img display='${echo /var/run/batocera-overlays/gun_help.png}' height="50%" refresh="5" align="center" />
+        </hgroup>
+	<hgroup name="System" display="System">
+		<!-- Quick tiles -->
+		<feature>
+			<toggle style="tile" icon="audio-volume-muted-symbolic" display="Mute" value="${batocera-audio getSystemMute}"
+				action_on="batocera-audio setSystemVolume mute" action_off="batocera-audio setSystemVolume unmute" refresh="2" />
+			<toggle style="tile" icon="airplane-mode-symbolic" display="Plane mode" value="${batocera-planemode status}"
+				action_on="batocera-planemode enable" action_off="batocera-planemode disable" refresh="2" />
+			<toggle style="tile" icon="media-record-symbolic" display="Record" value='${batocera-record is_running | grep true}'
+				action_on="batocera-record start" action_off="batocera-record stop" afterclick="bcc_close" refresh="2" />
+		</feature>
+		<feature>
+				<button icon="list-remove-symbolic" action="batocera-audio setSystemVolume -5" updateids="volumebar" />
+				<progressbar id="volumebar" display="${batocera-audio getSystemVolume}" min="0" max="100" refresh="1" />
+				<button icon="list-add-symbolic" action="batocera-audio setSystemVolume +5" updateids="volumebar" />
+		</feature>
+		<feature if='${printf "%s" $(batocera-brightness 2&gt;/dev/null)}'>
+				<button icon="list-remove-symbolic" action="batocera-brightness - 10" updateids="brightnessbar" />
+				<progressbar id="brightnessbar" display="${batocera-brightness}" min="0" max="100" refresh="1" />
+				<button icon="list-add-symbolic" action="batocera-brightness + 10" updateids="brightnessbar" />
+		</feature>
+		<feature display="Stuck emulator?">
+			<button_confirm display="Kill it!" icon="process-stop-symbolic" action="curl http://127.0.0.1:1234/emukill" align="left" afterclick="bcc_close" />
+		</feature>
+		<feature name="PowerMode" display="Power Mode">
+			<choice display="Default"      action="batocera-power-mode default" />
+			<choice display="AC"           action="batocera-power-mode ac" />
+			<choice display="Battery"      action="batocera-power-mode battery" />
+			<choice display="High Perf"    action="batocera-power-mode highperformance" />
+			<choice display="Balanced"     action="batocera-power-mode balanced" />
+			<choice display="Saver"        action="batocera-power-mode Powersaver" />
+			<text display="${cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor}" refresh="1" />
+		</feature>
+                <feature name="Screen" display="BCC screen" if='${[ "$(batocera-settings-get controlcenter.screen)" ] || [ "$(batocera-resolution listOutputs | wc -l)" -gt 1 ] &amp;&amp; echo 1}' refresh="5">
+                        <choice display="Auto" action="batocera-settings-set controlcenter.screen &quot;&quot;" afterclick="bcc_rescreen" />
+                        <choice_cmd display="${batocera-resolution listOutputs}" action="batocera-settings-set controlcenter.screen" action_arg="${batocera-resolution listOutputs}" afterclick="bcc_rescreen" cache="5" />
+                        <text display="Now: ${[ -n &quot;$(batocera-settings-get controlcenter.screen | tr -d &apos;&quot;&apos;)&quot; ] &amp;&amp; batocera-settings-get controlcenter.screen | tr -d &apos;&quot;&apos; || echo auto}" refresh="1" />
+                </feature>
+		<vgroup>
+		  <feature display="Network IP address:">
+			<text display='${printf "%s " "$(ip -4 addr show | grep -oP "(?&lt;=inet\s)\d+(\.\d+){3}" | grep -v "127.0.0.1" | head -n1)" ; for d in /sys/class/net/*; do n=$(basename "$d"); if [ "$n" != lo ]; then printf "%s: %s, " "$n" "$(cat "$d/operstate")"; fi; done | sed "s/, $//"}' refresh="5" align="left" />
+		  </feature>
+		  <feature display="Free data storage:">
+			<text display="${df -h $(batocera-part share) | awk '/\/userdata$/ {print $4}'}" refresh="10" align="left" />
+		  </feature>
+		</vgroup>
+
+	</hgroup>
+
+	<hgroup name="Outputs" display="Outputs">
+	  <feature display="Audio Output">
+	    <choice_cmd display="${batocera-audio list | grep -vE '^auto' | cut -f 2}"
+			action="batocera-audio set"
+			action_arg="${batocera-audio list | grep -vE '^auto' | cut -f 1}"
+			cache="10" />
+	    <text display="${batocera-audio get | cut -f 2}" refresh="3" />
+	  </feature>
+	  <feature display="Audio Profile">
+	    <choice_cmd display="${batocera-audio list-profiles | grep -vE '^auto' | cut -f 2}"
+			action="batocera-audio set-profile"
+			action_arg="${batocera-audio list-profiles | grep -vE '^auto' | cut -f 1}"
+			cache="10" />
+	    <text display="${batocera-audio get-profile | cut -f 2}" refresh="3" />
+	  </feature>
+	  <feature display="Video Output" if="${curl http://127.0.0.1:1234/runningGame 2&gt;/dev/null | jq -r '.systemName' | grep -qE '^null$' &amp;&amp; batocera-resolution listOutputs | wc -l | grep -vE '^[01]$' }" refresh="5">
+	    <choice_cmd display="${batocera-switch-screen-checker --switch-list | cut -d ';' -f 2}"
+			action="batocera-switch-screen-checker --switch"
+			action_arg="${batocera-switch-screen-checker --switch-list | cut -d ';' -f 1}"
+			cache="10" />
+	    <text display="${batocera-switch-screen-checker --switch-get | cut -d ';' -f 2}" refresh="3" />
+	  </feature>
+	</hgroup>
+
+	<!-- Apps: start an app in its own window (the ones chosen in BCC Settings;
+	     before any choice, the ports, Flatpaks and AppImages found) -->
+	<hgroup name="Apps" display="Apps">
+		<apps columns="4" iconsize="96" />
+	</hgroup>
+
+	<!-- Theme: the Control Center's own colors (controlcenter.color, controlcenter.background) -->
+	<hgroup name="Theme" display="Theme">
+		<!-- Theme color: the color of the selected tab, buttons and bars (controlcenter.color) -->
+		<feature name="ThemeColor" display="Color">
+			<choice display="Blue (default)" action="batocera-settings-set controlcenter.color blue" afterclick="bcc_recolor" />
+			<choice display="Orange" action="batocera-settings-set controlcenter.color orange" afterclick="bcc_recolor" />
+			<choice display="Purple" action="batocera-settings-set controlcenter.color purple" afterclick="bcc_recolor" />
+			<choice display="Green" action="batocera-settings-set controlcenter.color green" afterclick="bcc_recolor" />
+			<choice display="Pink" action="batocera-settings-set controlcenter.color pink" afterclick="bcc_recolor" />
+			<choice display="Red" action="batocera-settings-set controlcenter.color red" afterclick="bcc_recolor" />
+			<choice display="Yellow" action="batocera-settings-set controlcenter.color yellow" afterclick="bcc_recolor" />
+			<text display="${case &quot;$(batocera-settings-get controlcenter.color)&quot; in orange) echo Orange;; purple) echo Purple;; green) echo Green;; pink) echo Pink;; red) echo Red;; yellow) echo Yellow;; *) echo Blue;; esac}" refresh="5" />
+		</feature>
+		<!-- Background: dark, or tinted with the theme color (controlcenter.background) -->
+		<feature name="ThemeBackground" display="Background">
+			<choice display="Dark (default)" action="batocera-settings-set controlcenter.background dark" afterclick="bcc_recolor" />
+			<choice display="Tinted with the theme color" action="batocera-settings-set controlcenter.background tinted" afterclick="bcc_recolor" />
+			<text display="${[ &quot;$(batocera-settings-get controlcenter.background)&quot; = tinted ] &amp;&amp; echo Tinted || echo Dark}" refresh="5" />
+		</feature>
+		<!-- Position: the usual centered window, or a narrower full-height
+		     side panel docked left or right (controlcenter.position) -->
+		<feature name="ThemePosition" display="Position">
+			<choice display="Center (default)" action="batocera-settings-set controlcenter.position center" afterclick="bcc_reposition" />
+			<choice display="Side panel, left" action="batocera-settings-set controlcenter.position left" afterclick="bcc_reposition" />
+			<choice display="Side panel, right" action="batocera-settings-set controlcenter.position right" afterclick="bcc_reposition" />
+			<text display="${case &quot;$(batocera-settings-get controlcenter.position)&quot; in left) echo Left;; right) echo Right;; *) echo Center;; esac}" refresh="5" />
+		</feature>
+	</hgroup>
+	<vgroup name="Bottom bar" role="footer">
+		<feature display="CPU:">
+			<progressbar display='${ read -r _ u2 n2 s2 i2 w2 r2 &lt; /proc/stat; F=/tmp/.bcc_cpu_prev; if [ -f "$F" ]; then read -r _ u1 n1 s1 i1 w1 r1 &lt; "$F"; else u1=$u2; s1=$s2; i1=$i2; w1=$w2; fi; echo "cpu $u2 $n2 $s2 $i2 $w2" &gt; "$F"; du=$((u2-u1)); ds=$((s2-s1)); di=$((i2-i1)); dw=$((w2-w1)); t=$((du+ds+di+dw)); if [ "$t" -gt 0 ]; then echo $(( (100*(du+ds+dw)+t/2)/t )); else echo 0; fi }' min="0" max="100" refresh="1" />
+		</feature>
+		<feature display="CPU Temp:">
+			<text display='${ if command -v batocera-temp &gt;/dev/null; then echo "$(batocera-temp --cpu)C"; else TEMPE=$(cat /sys/devices/virtual/thermal/thermal_zone*/temp /sys/class/hwmon/hwmon*/temp*_input 2&gt;/dev/null | sort -rn | head -1 | sed -e s+"[0-9][0-9][0-9]$"++); [ -n "$TEMPE" ] &amp;&amp; echo "$TEMPE"C || echo "N/A"; fi }' refresh="3" />
+		</feature>
+		<feature display="Resolution:">
+			<text display="${batocera-resolution currentResolution}" />
+		</feature>
+	</vgroup>
+</features>

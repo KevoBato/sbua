@@ -9,7 +9,7 @@ PORT_SCRIPT="/userdata/roms/ports/Mubi.sh"
 ICON_PATH="/userdata/roms/ports/images/mubi-logo.jpg"
 KEYS_PATH="/userdata/roms/ports/Mubi.sh.keys"
 LOGO_URL="https://github.com/KevoBato/sbua/raw/main/mubi/extra/mubi-logo.jpg"
-KEYS_URL="https://github.com/KevoBato/sbua/raw/refs/heads/main/netflix/extra/Netflix.sh.keys"
+KEYS_URL="https://github.com/KevoBato/sbua/raw/refs/heads/main/app/extra/web-app.sh.keys"
 GAMELIST="/userdata/roms/ports/gamelist.xml"
 
 # Step 1: Show dialog to confirm

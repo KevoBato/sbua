@@ -19,9 +19,8 @@ APP_LISTS = ["app/apps_x86.json"]  # SBUA is x86_64 only
 # The categories the menu has a screen for (get_top_level() in the menu files).
 # An app in any other category can't be reached from the menu.
 CATEGORIES = {
-    "Games",
-    "Windows Freeware",
-    "Game Utilities",
+    "Emulators",
+    "Utilities",
     "System Utilities",
     "Developer Tools",
     "Docker Menu",

@@ -65,7 +65,7 @@ fi
 EOF
 
 chmod +x /userdata/roms/ports/IPTVNator.sh
-KEYS_URL="https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/netflix/extra/Netflix.sh.keys"
+KEYS_URL="https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/app/extra/web-app.sh.keys"
 # Step 5: Download the key mapping file
 echo "Downloading key mapping file..."
 curl -L -o "/userdata/roms/ports/IPTVNator.sh.keys" "$KEYS_URL"

@@ -327,6 +327,10 @@ def t(key: str) -> str:
 
 # English for keys newer than the translation files on GitHub
 BUILTIN_STRINGS: Dict[str, str] = {
+    "emulators": "Emulators",
+    "emulators_desc": "Install emulators that add systems to EmulationStation",
+    "utilities": "Utilities",
+    "utilities_desc": "Install game related add-ons",
     "theme": "Theme",
     "theme_desc": "Change BUA's color palette",
     "theme_blue": "Blue",
@@ -638,9 +642,8 @@ def load_app_tables():
 def get_top_level() -> List[Tuple[str, str]]:
     """Generate top-level menu items with current language translations"""
     return [
-        (t("games"), t("games_desc")),
-        (t("windows_freeware"), t("windows_freeware_desc")),
-        (t("game_utilities"), t("game_utilities_desc")),
+        (t("emulators"), t("emulators_desc")),
+        (t("utilities"), t("utilities_desc")),
         (t("system_utilities"), t("system_utilities_desc")),
         (t("developer_tools"), t("developer_tools_desc")),
         (t("docker_menu"), t("docker_menu_desc")),
@@ -658,7 +661,7 @@ TOP_LEVEL = None
 DOCTOR_CMD = "curl -fsSL https://github.com/KevoBato/sbua/raw/refs/heads/main/bua-doctor/bua-doctor.sh | bash"
 
 SPECIAL_TOPLEVEL_RUN: Dict[str, str] = {
-    # "Windows Freeware" and "Docker Menu" integrated as categories in the UI
+    # "Docker Menu" is a category in the UI
 }
 
 # ------------------------------
@@ -2006,9 +2009,8 @@ MONOGRAM_COLORS = [
 
 # Home tile icons by English category name
 HOME_ICONS = {
-    "Games": "games",
-    "Windows Freeware": "windows",
-    "Game Utilities": "toolbox",
+    "Emulators": "games",
+    "Utilities": "toolbox",
     "System Utilities": "monitor",
     "Developer Tools": "code",
     "Docker Menu": "docker",
@@ -3293,9 +3295,8 @@ class MenuScreen(BaseScreen):
         name, _desc = self.items[self.idx]
         # Map translated names back to English category keys
         category_map = {
-            t("games"): "Games",
-            t("windows_freeware"): "Windows Freeware",
-            t("game_utilities"): "Game Utilities",
+            t("emulators"): "Emulators",
+            t("utilities"): "Utilities",
             t("system_utilities"): "System Utilities",
             t("developer_tools"): "Developer Tools",
             t("docker_menu"): "Docker Menu",
@@ -3360,9 +3361,8 @@ class MenuScreen(BaseScreen):
 
         # Create reverse mapping from translated to English category names
         category_map = {
-            t("games"): "Games",
-            t("windows_freeware"): "Windows Freeware",
-            t("game_utilities"): "Game Utilities",
+            t("emulators"): "Emulators",
+            t("utilities"): "Utilities",
             t("system_utilities"): "System Utilities",
             t("developer_tools"): "Developer Tools",
             t("docker_menu"): "Docker Menu",
@@ -3447,9 +3447,8 @@ class MenuScreen(BaseScreen):
 
 # The categories the dashboard shows as tabs, in this order
 DASH_CATEGORIES = [
-    ("Games", "games"),
-    ("Windows Freeware", "windows_freeware"),
-    ("Game Utilities", "game_utilities"),
+    ("Emulators", "emulators"),
+    ("Utilities", "utilities"),
     ("System Utilities", "system_utilities"),
     ("Developer Tools", "developer_tools"),
     ("Docker Menu", "docker_menu"),

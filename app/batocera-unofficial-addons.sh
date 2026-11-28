@@ -120,9 +120,7 @@ apps=(
   ["CHIAKI"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/chiaki/chiaki.sh | bash"
   ["CHROME"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/chrome/chrome.sh | bash"
   ["CONTY"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/conty/conty.sh | bash"
-  ["DISNEYPLUS"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/disneyplus/disneyplus.sh | bash"
   ["CLITOOLS"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/cli.sh | bash"
-  ["EVEREST"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/everest/everest.sh | bash"
   ["FIREFOX"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/firefox/firefox.sh | bash"
   ["FLATHUB"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/flathub/flathub.sh | bash"
   ["FREEJ2ME"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/Freej2me/Install_j2me.sh | bash"
@@ -136,20 +134,17 @@ apps=(
   ["JDOWNLOADER"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/jdownloader/jdownloader.sh | bash"
   ["JAVA-RUNTIME"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/java/java.sh | bash"
   ["MOONLIGHT"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/moonlight/moonlight.sh | bash"
-  ["NETFLIX"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/netflix/netflix.sh | bash"
   ["NVIDIAPATCHER"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/nvidiapatch/nvidiapatch.sh | bash"
   ["OBS"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/obs/obs.sh | bash"
   ["OPENRGB"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/openrgb/openrgb.sh | bash"
   ["PORTMASTER"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/portmaster/portmaster.sh | bash"
   ["QBITTORRENT"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/qbittorrent/qbittorrent.sh | bash"
   ["SHADPS4"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/shadps4plus/shadps4plus.sh | bash"
-  ["SPOTIFY"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/spotify/spotify.sh | bash"
   ["STREMIO"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/stremio/stremio.sh | bash"
   ["SUNSHINE"]="curl -Ls https://github.com/KevoBato/sbua/raw/main/sunshine/sunshine.sh | bash"
   ["SWITCH"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/switch/switch.sh | bash"
   ["TAILSCALE"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/tailscale/tailscale.sh | bash"
   ["TELEGRAF"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/telegraf/telegraf.sh | bash"
-  ["TWITCH"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/twitch/twitch.sh | bash"
   ["VESKTOP"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/vesktop/vesktop.sh | bash"
   ["WINE-DEPENDENCIES-x86"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/install_redist_dependencies32.sh | bash"
   ["WINE-DEPENDENCIES-x64"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/install_redist_dependencies64.sh | bash"
@@ -160,11 +155,7 @@ apps=(
   ["GPARTED"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/gparted/gparted.sh | bash"
   ["PLEX"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/plex/plex.sh | bash"
   ["PARSEC"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/parsec/parsec.sh | bash"
-  ["HBOMAX"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/hbomax/hbomax.sh | bash"
-  ["PRIMEVIDEO"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/prime/prime.sh | bash"
-  ["CRUNCHYROLL"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/crunchyroll/crunchyroll.sh | bash"
   ["MUBI"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/mubi/mubi.sh | bash"
-  ["TIDAL"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/tidal/tidal.sh | bash"
   ["FREETUBE"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/freetube/freetube.sh | bash"
   ["STEAM"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/steam/steam.sh | bash"
   ["LUTRIS"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/lutris/lutris.sh | bash"
@@ -175,10 +166,8 @@ apps=(
   ["BOTTLES"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/bottles/bottles.sh | bash"
   ["EXTRAS"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/extra/extra.sh | bash"
   ["F1"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/f1/f1.sh | bash"
-  ["DESKTOP"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/desktop/desktop.sh | bash"
   ["X11VNC"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/x11vnc/x11vnc.sh | bash"
   ["QEMU-GA"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/qga/qga.sh | bash"
-  ["BRIDGE"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/bridge/bridge.sh | bash"
   ["SOAR"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/soar/soar.sh | bash"
   ["DARK-MODE"]="curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/dark/dark.sh | bash"
   ["NPSGET"]="curl -fsSL https://npsget.8101987.xyz | sh"
@@ -207,13 +196,11 @@ descriptions=(
   ["GREENLIGHT"]="Client for xCloud and Xbox streaming."
   ["HEROIC"]="Epic, GOG, and Amazon Games launcher."
   ["YOUTUBE"]="YouTube client for Batocera."
-  ["NETFLIX"]="Netflix streaming app for Batocera."
   ["IPTVNATOR"]="IPTV client for watching live TV."
   ["INPUTLEAP"]="Share Keyboard and mouse with other OSes."
   ["FIREFOX"]="Mozilla Firefox browser."
   ["FLATHUB"]="Browse different Flatpak applications."
   ["JAVA-RUNTIME"]="Install the Java Runtime on your batocera."
-  ["SPOTIFY"]="Spotify music streaming client."
   ["CLITOOLS"]=">=V40! Various CLI tools including Docker, ZSH, Git etc."
   ["ARCADEMANAGER"]="Manage arcade ROMs and games."
   ["BRAVE"]="Privacy-focused Brave browser."
@@ -224,8 +211,6 @@ descriptions=(
   ["DESKTOP_FOR_BATOCERA"]="Native Desktop"
   ["WINCONFIG-WINDOWS-GAME-FIX"]="This tool was developed to simplify the installation of dependencies, configuration and management of Windows games on the Batocera system. by DRL Edition"
   ["OBS"]="Streaming and video recording software."
-  ["DISNEYPLUS"]="Disney+ streaming app for Batocera."
-  ["TWITCH"]="Twitch streaming app for Batocera."
   ["NVIDIACLOCKER"]="A cli and ports porgram to overclock Nviva GPUs"
   ["7ZIP"]="A free and open-source file archiver"
   ["QBITTORRENT"]="Free and open-source BitTorrent client"
@@ -234,12 +219,7 @@ descriptions=(
   ["JDOWNLOADER"]="NEEDS DESKTOP MODE ADDON TO WORK"
   ["PLEX"]="Plex Media Player for streaming movies, TV shows, and music."
   ["PARSEC"]="Remote desktop and game-streaming application"
-  ["HBOMAX"]="HBO Max streaming app"
-  ["PRIMEVIDEO"]="Amazon Prime Video streaming app"
-  ["CRUNCHYROLL"]="A streaming service focused on anime, manga, and Asian dramas"
   ["MUBI"]="A curated streaming platform that offers a selection of independent and classic films"
-  ["TIDAL"]="Tidal HiFi, a music streaming service"
-  ["EVEREST"]="Celeste Mod Laoder"
   ["FREETUBE"]="An Open Source Desktop YouTube Player For Privacy-minded People"
   ["STEAM"]="Steam big picture mode in Ports and desktop mode in F1 Applications"
   ["LUTRIS"]="Lutris is a free and open source game manager for Linux"
@@ -250,10 +230,8 @@ descriptions=(
   ["BOTTLES"]="Easily run Windows software on Linux with Bottles!"
   ["EXTRAS"]="Various scripts, including motion support."
   ["F1"]="Adds a shortcut in Ports to open the file manager."
-  #["DESKTOP"]="Adds desktop mode to Batocera access it via Ports."
   ["X11VNC"]="Remote control your Batocera desktop over VNC."
   ["QEMU-GA"]="For use with VM instances"
-  ["BRIDGE"]="Chart downloader for CloneHero/YARG"
   ["SOAR"]="Soar package manager integrated with BUA"
   ["DARK-MODE"]="Custom service to enable/disable F1 dark mode"
   ["NPSGET"]="Helper to download games, DLCs, updates, themes and avatars from NoPayStation"
@@ -264,19 +242,17 @@ descriptions=(
 # Define categories
 declare -A categories
 categories=(
-  ["Games"]=""
-  ["Windows Freeware"]=""
-  ["Game Utilities"]="ANDROID AMAZON-LUNA PORTMASTER GREENLIGHT SHADPS4 CHIAKI HEROIC SWITCH PARSEC JAVA-RUNTIME FREEJ2ME STEAM LUTRIS BOTTLES SUNSHINE MOONLIGHT BRIDGE ITCHIO EVEREST RGSX NPSGET PS3I"
-  ["System Utilities"]="DESKTOP_FOR_BATOCERA WINCONFIG-WINDOWS-GAME-FIX F1 TAILSCALE TELEGRAF WINEMANAGER VESKTOP CHROME YOUTUBE NETFLIX INPUTLEAP IPTVNATOR FIREFOX SPOTIFY ARCADEMANAGER BRAVE OPENRGB OBS STREMIO DISNEYPLUS TWITCH 7ZIP QBITTORRENT GPARTED CUSTOMWINE PLEX HBOMAX PRIMEVIDEO CRUNCHYROLL MUBI TIDAL FREETUBE FILEZILLA PEAZIP DESKTOP FLATHUB JDOWNLOADER"
+  ["Emulators"]="ANDROID SHADPS4 SWITCH FREEJ2ME"
+  ["Utilities"]="AMAZON-LUNA PORTMASTER GREENLIGHT CHIAKI HEROIC PARSEC JAVA-RUNTIME STEAM LUTRIS BOTTLES SUNSHINE MOONLIGHT ITCHIO RGSX NPSGET PS3I"
+  ["System Utilities"]="DESKTOP_FOR_BATOCERA WINCONFIG-WINDOWS-GAME-FIX F1 TAILSCALE TELEGRAF WINEMANAGER VESKTOP CHROME YOUTUBE INPUTLEAP IPTVNATOR FIREFOX ARCADEMANAGER BRAVE OPENRGB OBS STREMIO 7ZIP QBITTORRENT GPARTED CUSTOMWINE PLEX MUBI FREETUBE FILEZILLA PEAZIP FLATHUB JDOWNLOADER"
   ["Developer Tools"]="NVIDIAPATCHER CONTY CLITOOLS NVIDIACLOCKER DOCKER EXTRAS X11VNC QEMU-GA SOAR DARK-MODE"
 )
 
 while true; do
   # Show category menu
   category_choice=$(dialog --stdout --menu "Choose a category" 15 70 4 \
-    "Games" "Install Linux native games" \
-    "Windows Freeware" "Install Windows freeware games" \
-    "Game Utilities" "Install game related add-ons" \
+    "Emulators" "Install emulators" \
+    "Utilities" "Install game related add-ons" \
     "System Utilities" "Install utility apps" \
     "Developer Tools" "Install developer and patching tools" \
     "Docker Menu" "Install Docker containers" \
@@ -294,16 +270,11 @@ while true; do
   # Based on category, show the corresponding apps
   while true; do
     case "$category_choice" in
-    "Games")
-      selected_apps=$(echo "${categories["Games"]}" | tr ' ' '\n' | sort | tr '\n' ' ')
+    "Emulators")
+      selected_apps=$(echo "${categories["Emulators"]}" | tr ' ' '\n' | sort | tr '\n' ' ')
       ;;
-    "Windows Freeware")
-      selected_apps=$(echo "${categories["Windows Freeware"]}" | tr ' ' '
-' | sort | tr '
-' ' ')
-      ;;
-    "Game Utilities")
-      selected_apps=$(echo "${categories["Game Utilities"]}" | tr ' ' '\n' | sort | tr '\n' ' ')
+    "Utilities")
+      selected_apps=$(echo "${categories["Utilities"]}" | tr ' ' '\n' | sort | tr '\n' ' ')
       ;;
     "System Utilities")
       selected_apps=$(echo "${categories["System Utilities"]}" | tr ' ' '\n' | sort | tr '\n' ' ')

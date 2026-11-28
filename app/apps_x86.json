@@ -23,7 +23,7 @@
       "name": "Amazon Luna",
       "description": "Amazon Luna game streaming client.",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/amazonluna/amazonluna.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/amazonluna/amazonluna_uninstall.sh | bash"
@@ -32,7 +32,7 @@
       "name": "Android",
       "description": "Android System for Batocera (EXPERIMENTAL).",
       "categories": [
-        "Game Utilities"
+        "Emulators"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/Android/Install_Android.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/Android/Install_Android_uninstall.sh | bash"
@@ -77,7 +77,7 @@
       "name": "AzaharPlus",
       "description": "AzaharPlus 3DS emulator - selectable alongside Azahar in EmulationStation.",
       "categories": [
-        "Game Utilities"
+        "Emulators"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/azaharplus/azaharplus.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/azaharplus/azaharplus_uninstall.sh | bash"
@@ -86,7 +86,7 @@
       "name": "Riverhorse",
       "description": "Riverhorse PlayStation emulator - selectable alongside DuckStation in EmulationStation.",
       "categories": [
-        "Game Utilities"
+        "Emulators"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/riverhorse/riverhorse.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/riverhorse/riverhorse_uninstall.sh | bash"
@@ -95,7 +95,7 @@
       "name": "Bottles",
       "description": "Run Windows software on Linux",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/bottles/bottles.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/bottles/bottles_uninstall.sh | bash"
@@ -110,15 +110,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/brave/brave_uninstall.sh | bash"
     },
     {
-      "name": "Bridge",
-      "description": "Chart downloader for CloneHero/YARG",
-      "categories": [
-        "Game Utilities"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/bridge/bridge.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/bridge/bridge_uninstall.sh | bash"
-    },
-    {
       "name": "CasaOS",
       "description": "Simple home server UI and app store",
       "categories": [
@@ -131,7 +122,7 @@
       "name": "chdress",
       "description": "GUI tool to convert any disc image to/from CHD format",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -fsSL https://chdress.8101987.xyz/install.sh | sh",
       "uninstall": "curl -Ls https://chdress.8101987.xyz/install_uninstall.sh | bash"
@@ -140,7 +131,7 @@
       "name": "Chiaki",
       "description": "PS4/PS5 Remote Play client.",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/chiaki/chiaki.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/chiaki/chiaki_uninstall.sh | bash"
@@ -173,15 +164,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/conty/conty_uninstall.sh | bash"
     },
     {
-      "name": "Crunchyroll",
-      "description": "Anime-focused streaming service",
-      "categories": [
-        "System Utilities"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/crunchyroll/crunchyroll.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/crunchyroll/crunchyroll_uninstall.sh | bash"
-    },
-    {
       "name": "Custom Wine",
       "description": "Download Wine/Proton versions",
       "categories": [],
@@ -198,15 +180,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/dark/dark_uninstall.sh | bash"
     },
     {
-      "name": "Desktop",
-      "description": "Desktop mode (Ports)",
-      "categories": [
-        "System Utilities"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/desktop/desktop.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/desktop/desktop_uninstall.sh | bash"
-    },
-    {
       "name": "Native Desktop",
       "description": "Native desktop for Batocera. Auto-detects X11 vs Wayland and installs a taskbar, app menu, and desktop icons that open with F1.",
       "categories": [
@@ -214,15 +187,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/native-desktop/native-desktop.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/native-desktop/native-desktop_uninstall.sh | bash"
-    },
-    {
-      "name": "Disney Plus",
-      "description": "Disney+ streaming app for Batocera.",
-      "categories": [
-        "System Utilities"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/disneyplus/disneyplus.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/disneyplus/disneyplus_uninstall.sh | bash"
     },
     {
       "name": "Docker",
@@ -234,6 +198,15 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker_uninstall.sh | bash"
     },
     {
+      "name": "Eglantine (Switch 2)",
+      "description": "Experimental Switch 2 emulator - adds a Nintendo Switch 2 system to EmulationStation.",
+      "categories": [
+        "Emulators"
+      ],
+      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/eglantine/eglantine.sh | bash",
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/eglantine/eglantine_uninstall.sh | bash"
+    },
+    {
       "name": "Emby",
       "description": "Media server and streaming",
       "categories": [
@@ -241,15 +214,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/emby.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/emby_uninstall.sh | bash"
-    },
-    {
-      "name": "Everest",
-      "description": "Celeste Mod Loader",
-      "categories": [
-        "Game Utilities"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/everest/everest.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/everest/everest_uninstall.sh | bash"
     },
     {
       "name": "Extras",
@@ -300,7 +264,7 @@
       "name": "Freej2me",
       "description": "J2ME classic game emulator.",
       "categories": [
-        "Game Utilities"
+        "Emulators"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/Freej2me/Install_j2me.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/Freej2me/Install_j2me_uninstall.sh | bash"
@@ -318,7 +282,7 @@
       "name": "Gamescope",
       "description": "Full-screen gaming compositor with smoother performance, scaling & low-latency control.",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/gamescope/gamescope.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/gamescope/gamescope_uninstall.sh | bash"
@@ -336,25 +300,16 @@
       "name": "Greenlight",
       "description": "Client for xCloud and Xbox streaming.",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/greenlight/greenlight.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/greenlight/greenlight_uninstall.sh | bash"
     },
     {
-      "name": "HBO Max",
-      "description": "HBO Max streaming app",
-      "categories": [
-        "System Utilities"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/hbomax/hbomax.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/hbomax/hbomax_uninstall.sh | bash"
-    },
-    {
       "name": "Heroic",
       "description": "Epic, GOG, and Amazon Games launcher.",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/heroic/heroic.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/heroic/heroic_uninstall.sh | bash"
@@ -381,7 +336,7 @@
       "name": "iso2zar",
       "description": "GUI tool to convert Xbox[360] .iso files directly into .zar format",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -fsSL https://iso2zar.8101987.xyz | sh",
       "uninstall": null
@@ -390,7 +345,7 @@
       "name": "Itch.io",
       "description": "Indy Game Marketplace",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/itchio/itch.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/itchio/itch_uninstall.sh | bash"
@@ -399,7 +354,7 @@
       "name": "Java Runtime",
       "description": "Install the Java Runtime on your batocera.",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/java/java.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/java/java_uninstall.sh | bash"
@@ -445,7 +400,7 @@
       "name": "KytyPS5",
       "description": "Experimental PS5 emulator - adds a PlayStation 5 system to EmulationStation.",
       "categories": [
-        "Game Utilities"
+        "Emulators"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/kytyps5/kytyps5.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/kytyps5/kytyps5_uninstall.sh | bash"
@@ -454,16 +409,26 @@
       "name": "Lutris",
       "description": "Open source game manager",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/lutris/lutris.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/lutris/lutris_uninstall.sh | bash"
     },
     {
+      "name": "Modern Control Center",
+      "description": "A modern look for Batocera's Control Center (Hotkey + east face button): icons, quick-settings tiles, a translucent panel, a clear highlight for controllers and a choice of theme color (blue, orange, purple, green, pink, red, yellow) with an optional tinted background, a centered window or a side panel on the left or right, and an Apps tab that starts add-ons, Flatpaks and AppImages in their own window. BCC Settings (F1 > Applications) picks the apps, hides unused tabs and sets the theme. Batocera 43+.",
+      "categories": [
+        "System Utilities"
+      ],
+      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/bcc-custom/bcc-custom.sh | bash",
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/bcc-custom/bcc-custom_uninstall.sh | bash",
+      "logo": "https://github.com/KevoBato/sbua/raw/main/bcc-custom/extra/bcc-custom-logo.png"
+    },
+    {
       "name": "Moonlight",
       "description": "Stream PC games on Batocera.",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/moonlight/moonlight.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/moonlight/moonlight_uninstall.sh | bash"
@@ -478,15 +443,6 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/mubi/mubi_uninstall.sh | bash"
     },
     {
-      "name": "Netflix",
-      "description": "Netflix streaming app for Batocera.",
-      "categories": [
-        "System Utilities"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/netflix/netflix.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/netflix/netflix_uninstall.sh | bash"
-    },
-    {
       "name": "NetWatch",
       "description": "Shows which devices connect to Batocera, with on-screen alerts and a web dashboard.",
       "categories": [
@@ -499,7 +455,7 @@
       "name": "npsget",
       "description": "Helper to download games, DLCs, updates, themes and avatars from NoPayStation",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -fsSL https://npsget.8101987.xyz | sh",
       "uninstall": null
@@ -553,7 +509,7 @@
       "name": "Parsec",
       "description": "Remote desktop & game streaming",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/parsec/parsec.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/parsec/parsec_uninstall.sh | bash"
@@ -580,25 +536,16 @@
       "name": "PortMaster",
       "description": "Download and manage games on handhelds.",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/portmaster/portmaster.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/portmaster/portmaster_uninstall.sh | bash"
     },
     {
-      "name": "Prime Video",
-      "description": "Amazon Prime Video streaming app",
-      "categories": [
-        "System Utilities"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/prime/prime.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/prime/prime_uninstall.sh | bash"
-    },
-    {
       "name": "ps3i",
       "description": "Installer for .pkg PS3 games into RPCS3 with automatic shortcut creation",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -fsSL https://ps3i.8101987.xyz/install.sh | sh",
       "uninstall": "curl -Ls https://ps3i.8101987.xyz/install_uninstall.sh | bash"
@@ -625,7 +572,7 @@
       "name": "Quiver Launcher",
       "description": "Launcher that installs and runs Windows and Linux apps and games, adding each one to a Quiver system in EmulationStation.",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/quiverlauncher/quiverlauncher.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/quiverlauncher/quiverlauncher_uninstall.sh | bash"
@@ -643,26 +590,17 @@
       "name": "RGSX",
       "description": "Retro Game Sets Xtra. A free, user-friendly ROM downloader for Batocera",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L bit.ly/rgsx-install | sh",
       "uninstall": null,
       "logo": "https://raw.githubusercontent.com/RetroGameSets/RGSX/main/ports/images/RGSX.png"
     },
     {
-      "name": "RunImage Desktop",
-      "description": "RunImage-based desktop with overlay support",
-      "categories": [
-        "System Utilities"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/desktop/ri-desktop.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/desktop/ri-desktop_uninstall.sh | bash"
-    },
-    {
       "name": "ShadPS4",
       "description": "UPDATED 11/11 to ShadPS4Plus | Experimental PS4 streaming client.",
       "categories": [
-        "Game Utilities"
+        "Emulators"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/shadps4plus/shadps4plus.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/shadps4plus/shadps4plus_uninstall.sh | bash"
@@ -677,19 +615,10 @@
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/soar/soar_uninstall.sh | bash"
     },
     {
-      "name": "Spotify",
-      "description": "Spotify music streaming client.",
-      "categories": [
-        "System Utilities"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/spotify/spotify.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/spotify/spotify_uninstall.sh | bash"
-    },
-    {
       "name": "Steam",
       "description": "NEW BUILD DEC 25 - Steam Big Picture / Desktop",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/steam/steam2.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/steam/steam2_uninstall.sh | bash"
@@ -707,7 +636,7 @@
       "name": "Sunshine",
       "description": "Self-hosted game streaming server (host for Moonlight).",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/sunshine/sunshine.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/sunshine/sunshine_uninstall.sh | bash"
@@ -716,7 +645,7 @@
       "name": "Switch",
       "description": "Nintendo Switch emulator for Batocera.",
       "categories": [
-        "Game Utilities"
+        "Emulators"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/switch/switch.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/switch/switch_uninstall.sh | bash"
@@ -738,24 +667,6 @@
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/telegraf/telegraf.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/telegraf/telegraf_uninstall.sh | bash"
-    },
-    {
-      "name": "Tidal",
-      "description": "HiFi music streaming",
-      "categories": [
-        "System Utilities"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/tidal/tidal.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/tidal/tidal_uninstall.sh | bash"
-    },
-    {
-      "name": "Twitch",
-      "description": "Twitch streaming app for Batocera.",
-      "categories": [
-        "System Utilities"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/twitch/twitch.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/twitch/twitch_uninstall.sh | bash"
     },
     {
       "name": "Ubuntu MATE (Webtop)",
@@ -887,7 +798,7 @@
       "name": "Game Content Manager (GCM)",
       "description": "Developer preview: manage game updates and DLC (Switch, PS4 and more) from the game menu. Batocera 44 x86_64.",
       "categories": [
-        "Game Utilities"
+        "Utilities"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/gcm/gcm.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/gcm/gcm_uninstall.sh | bash"

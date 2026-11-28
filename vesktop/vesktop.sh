@@ -140,7 +140,7 @@ chmod +x "$custom_startup"
 echo "Refreshing Ports menu..."
 curl http://127.0.0.1:1234/reloadgames
 
-KEYS_URL="https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/netflix/extra/Netflix.sh.keys"
+KEYS_URL="https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/app/extra/web-app.sh.keys"
 # Step 5: Download the key mapping file
 echo "Downloading key mapping file..."
 curl -L -o "/userdata/roms/ports/Vesktop.sh.keys" "$KEYS_URL"
