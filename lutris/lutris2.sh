@@ -204,7 +204,7 @@ chmod +x "/userdata/roms/lutris/LutrisView.sh"
 
 echo "Downloading Lutris logo..."
 curl -L -o /userdata/roms/lutris/images/lutrislogo.jpg \
-    https://github.com/KevoBato/sbua/raw/main/lutris/extra/logo.jpg
+    https://github.com/KevoBato/sbua/raw/main/lutris/extra/lutris-hero.jpg
 
 echo "Adding LutrisView to gamelist.xml..."
 if [[ ! -f /userdata/roms/lutris/gamelist.xml ]]; then

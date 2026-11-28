@@ -3,7 +3,7 @@
 # Variables to update for different apps
 APP_NAME="VLC"
 AMD_SUFFIX="vlc.AppImage"
-LOGO_URL="https://raw.githubusercontent.com/KevoBato/sbua/main/vlc/extra/VLC-Logo.jpg"
+LOGO_URL="https://raw.githubusercontent.com/KevoBato/sbua/main/vlc/extra/vlc-hero.jpg"
 REPO_BASE_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages"
 
 # -----------------------------------------------------------------------------------------------------------------

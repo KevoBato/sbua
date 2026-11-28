@@ -8,7 +8,7 @@ CHROME_INSTALLER_URL="https://github.com/KevoBato/sbua/raw/refs/heads/main/chrom
 PORT_SCRIPT="/userdata/roms/ports/AmazonLuna.sh"
 ICON_PATH="/userdata/roms/ports/images/amazonluna.png"
 KEYS_PATH="/userdata/roms/ports/AmazonLuna.sh.keys"
-LOGO_URL="https://github.com/KevoBato/sbua/raw/main/amazonluna/extra/amazonluna.png"
+LOGO_URL="https://github.com/KevoBato/sbua/raw/main/amazonluna/extra/amazonluna-hero.png"
 KEYS_URL="https://github.com/KevoBato/sbua/raw/refs/heads/main/amazonluna/extra/AmazonLuna.sh.keys"
 GAMELIST="/userdata/roms/ports/gamelist.xml"
 

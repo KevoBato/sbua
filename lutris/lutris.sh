@@ -138,7 +138,7 @@ echo "Downloading key mapping file..."
 curl -L -o "/userdata/roms/ports/Lutris.sh.keys" "$KEYS_URL"
 # Download the image
 echo "Downloading Lutris logo..."
-curl -L -o /userdata/roms/ports/images/lutrislogo.jpg https://github.com/KevoBato/sbua/raw/main/lutris/extra/logo.jpg
+curl -L -o /userdata/roms/ports/images/lutrislogo.jpg https://github.com/KevoBato/sbua/raw/main/lutris/extra/lutris-hero.jpg
 
 echo "Adding logo to Lutris entry in gamelist.xml..."
 xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \

@@ -16,7 +16,7 @@ FLATPAK_GAMELIST="/userdata/roms/flatpak/gamelist.xml"
 
 # URLs
 MARQUEE_URL="https://github.com/KevoBato/sbua/raw/refs/heads/main/itchio/extra/itchio-marquee.png"
-THUMB_URL="https://github.com/KevoBato/sbua/raw/refs/heads/main/itchio/extra/itchio-thumb.png"
+THUMB_URL="https://github.com/KevoBato/sbua/raw/refs/heads/main/itchio/extra/itchio-hero.png"
 
 MARQUEE_IMG="${IMAGES_DIR}/${APP_EXEC}-marquee.png"
 THUMB_IMG="${IMAGES_DIR}/${APP_EXEC}-thumb.png"

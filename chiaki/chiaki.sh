@@ -121,7 +121,7 @@ if ! command -v xmlstarlet &> /dev/null; then
 fi
 
 echo "Adding Chiaki to Ports menu..."
-curl -L -o /userdata/roms/ports/images/chiakilogo.png https://github.com/KevoBato/sbua/raw/main/chiaki/extra/chiakilogo.png
+curl -L -o /userdata/roms/ports/images/chiakilogo.png https://github.com/KevoBato/sbua/raw/main/chiaki/extra/chiaki-hero.png
 xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./Chiaki.sh" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "Chiaki" \

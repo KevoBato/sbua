@@ -153,7 +153,7 @@ echo "Downloading key mapping file..."
 curl -L -o "/userdata/roms/steam/Steam_Big_Picture.sh.keys" "$KEYS_URL"
 # Download the image
 echo "Downloading Steam logo..."
-curl -L -o /userdata/roms/steam/images/steamlogo.jpg https://github.com/KevoBato/sbua/raw/main/steam/extra/logo.jpg
+curl -L -o /userdata/roms/steam/images/steamlogo.jpg https://github.com/KevoBato/sbua/raw/main/steam/extra/steam-hero.jpg
 
 echo "Adding logo to Steam entry in gamelist.xml..."
 xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
