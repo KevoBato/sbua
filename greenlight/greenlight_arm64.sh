@@ -9,7 +9,7 @@ PORTIMG="https://github.com/KevoBato/sbua/raw/main/greenlight/extra/greenlight.p
 
 # Check for Xwayland
 if ! pgrep -x "Xwayland" > /dev/null; then
-    echo "Xwayland is not running. Exiting."
+    dialog --title "Greenlight" --msgbox "Xwayland is not running. Exiting." 8 60
     exit 1
 fi
 

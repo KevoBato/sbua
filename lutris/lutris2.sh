@@ -8,7 +8,7 @@ if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
     appimage_url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/"
 else
-    echo "Unsupported architecture: $arch. Exiting."
+    dialog --title "Lutris" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1
 fi
 
@@ -103,7 +103,7 @@ rm -f "$lutris_file"
 wget -q --show-progress -O "$lutris_file" "$appimage_url/lutris.AppImage"
 
 if [ $? -ne 0 ]; then
-    echo "Failed to download Lutris."
+    dialog --title "Lutris" --msgbox "Failed to download Lutris." 8 60
     exit 1
 fi
 
@@ -132,6 +132,9 @@ BATOCERA_CONF="/userdata/system/batocera.conf"
 sed -i '/^lutris\.emulator=/d; /^lutris\.core=/d' "$BATOCERA_CONF" 2>/dev/null || true
 echo "lutris.emulator=sh" >> "$BATOCERA_CONF"
 echo "lutris.core=sh" >> "$BATOCERA_CONF"
+# No bezel by default: otherwise Batocera puts its default bezel around
+# Lutris and its games. A bezel setting already chosen in ES is kept.
+grep -q "^lutris\.bezel=" "$BATOCERA_CONF" 2>/dev/null || echo "lutris.bezel=none" >> "$BATOCERA_CONF"
 
 echo "Downloading EmulationStation config..."
 mkdir -p /userdata/system/configs/emulationstation

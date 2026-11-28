@@ -18,10 +18,12 @@ case "$arch" in
         echo "    Architecture: ARM64/aarch64 detected"
         OVERLAY_PACKAGE_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/ri-desktop-arm64.tar.xz"
         ;;
+    x86_64|amd64)
+        echo "    Architecture: x86_64 detected"
+        OVERLAY_PACKAGE_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/ri-desktop-x86_64.tar.xz"
+        ;;
     *)
-        echo "[!] Error: This installer currently only supports ARM64/aarch64 architecture"
-        echo "    Detected architecture: $arch"
-        echo "    Support for other architectures coming soon!"
+        dialog --title "RunImage Desktop" --msgbox "Error: Unsupported architecture: $arch\nSupported: x86_64, aarch64" 8 60
         exit 1
         ;;
 esac
@@ -36,7 +38,7 @@ if command -v wget >/dev/null 2>&1; then
 elif command -v curl >/dev/null 2>&1; then
     curl -L -o "${TEMP_PACKAGE}" "${OVERLAY_PACKAGE_URL}"
 else
-    echo "[!] Error: Neither wget nor curl found!"
+    dialog --title "RunImage Desktop" --msgbox "Error: Neither wget nor curl found!" 8 60
     exit 1
 fi
 
@@ -146,7 +148,10 @@ LaunchUnpacked() {
     echo "RUNTIME_DIR=${RUNTIME_DIR}"
     echo "-------------------------------------------------------------"
 
+    # uruntime >= 0.5 reads RUNIMAGE_*; older builds read URUNTIME_TARGET_DIR.
     env \
+      RUNIMAGE_TARGET_DIR="${RUNTIME_DIR}" \
+      RUNIMAGE_EXTRACT_AND_RUN=1 \
       URUNTIME_TARGET_DIR="${RUNTIME_DIR}" \
       TMPDIR="${RUNTIME_DIR}" \
       RUNTIME_EXTRACT_AND_RUN=1 \
