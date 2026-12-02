@@ -1853,6 +1853,7 @@ def draw_hints_line(surf, hint_text: str, font, color, pos, sep_text: str = " | 
     icon_label_gap = 8  # px between icon/keycap and label
     segment_gap_extra = 4  # extra px after separator
     for i, seg in enumerate(segments):
+        seg_x = x
         if "=" in seg:
             key, label = seg.split("=", 1)
             key = key.strip().upper()
@@ -1896,6 +1897,7 @@ def draw_hints_line(surf, hint_text: str, font, color, pos, sep_text: str = " | 
                         img = font.render(label, True, color)
                         surf.blit(img, (x, y))
                         x += img.get_width()
+                    _note_hint(surf, key, seg_x, x, y, font)
                     # done with this segment — draw separator here to keep spacing
                     if i < len(segments) - 1:
                         sep_img = font.render(sep_text, True, color)
@@ -1940,6 +1942,8 @@ def draw_hints_line(surf, hint_text: str, font, color, pos, sep_text: str = " | 
             img = font.render(seg, True, color)
             surf.blit(img, (x, y))
             x += img.get_width()
+        if "=" in seg:
+            _note_hint(surf, key, seg_x, x, y, font)
         if i < len(segments) - 1:
             sep_img = font.render(sep_text, True, color)
             surf.blit(sep_img, (x, y))
@@ -3665,6 +3669,7 @@ class DashboardScreen(MenuScreen):
         self.card = {}           # category -> focused card (len(apps) = View all)
         self.first = {}          # category -> first card on screen
         self.zone = "row"        # "row", "tabs" or "menu"
+        self.touch_swipe_x = True  # a sideways swipe scrolls the row of add-ons
         self.menu_idx = 0
         self.toast = ""
         self.toast_time = 0.0
@@ -3741,6 +3746,28 @@ class DashboardScreen(MenuScreen):
         self.tab = (self.tab + step) % len(self.tabs())
         if self.zone == "menu":
             self.zone = "row"
+
+    # Touch: a tap selects; installing stays a tap on the Install hint (A)
+
+    def touch_menu(self, i: int):
+        self.zone, self.menu_idx = "menu", i
+        self.open_menu_item()
+
+    def touch_tab(self, i: int):
+        self.tab, self.zone = i, "row"
+
+    def touch_card(self, i: int):
+        """First tap selects a card; a tap on the selected one opens its
+        details (or, on View all, the library)."""
+        cat = self.category()
+        if self.zone == "row" and self.focus_index() == i:
+            if i >= len(self.apps()):
+                self.open_library()
+            else:
+                addon_details(self.apps()[i])
+            return
+        self.zone = "row"
+        self.card[cat] = i
 
     def open_library(self):
         push_screen(LibraryScreen(self.category(), dashboard=self, app=self.focused()))
@@ -3888,6 +3915,7 @@ class DashboardScreen(MenuScreen):
         for i, (ident, label, icon) in enumerate(items):
             on = self.zone == "menu" and i == self.menu_idx
             rect = pygame.Rect(bx, top + (header_h - btn) // 2, widths[i], btn)
+            touch_action(self, rect, lambda i=i: self.touch_menu(i))
             if on:
                 pygame.draw.rect(screen, ACCENT, rect, border_radius=btn // 2)
                 color = ON_ACCENT
@@ -3943,6 +3971,7 @@ class DashboardScreen(MenuScreen):
         for i in range(start, end):
             name_img, count_img, w = labels[i]
             rect = pygame.Rect(tx, cy - tab_h // 2, w, tab_h)
+            touch_action(self, rect, lambda i=i: self.touch_tab(i))
             if i == self.tab:
                 pygame.draw.rect(screen, ACCENT, rect, border_radius=tab_h // 2)
                 if self.zone == "tabs":
@@ -4038,6 +4067,7 @@ class DashboardScreen(MenuScreen):
                 break
             on = self.zone == "row" and i == focus
             rect = pygame.Rect(cx, cards_top, cw, cw)
+            touch_action(self, rect, lambda i=i: self.touch_card(i))
             draw_tile(screen, rect, on, radius=S(18))
             if i == len(apps):
                 draw_icon(screen, HOME_ICONS.get(cat, "games"), (rect.centerx, rect.centery - S(10)), int(cw * 0.34),
@@ -4195,6 +4225,23 @@ class LibraryScreen(BaseScreen):
         self.idx = 0
         self.scroll_row = 0
 
+    # Touch: a tap selects; installing is a tap on the Install button
+
+    def touch_category(self, i: int):
+        if i != self.cat_idx:
+            self.set_category(i)
+        self.zone = "grid"
+
+    def touch_card(self, i: int):
+        self.zone, self.idx = "grid", i
+
+    def touch_filter(self, i: int):
+        self.filter, self.idx, self.scroll_row = i, 0, 0
+
+    def touch_grid_then(self, button: int) -> list:
+        self.zone = "grid"
+        return [TOUCH.press(button)]
+
     def handle(self, events):
         analog_v, analog_h = process_analog_navigation(events)
         if analog_v or analog_h:
@@ -4288,6 +4335,7 @@ class LibraryScreen(BaseScreen):
         row_h, pitch = S(44), S(50)
         for i, c in enumerate(self.cats):
             rect = pygame.Rect(S(14), y, side.w - S(28), row_h)
+            touch_action(self, rect, lambda i=i: self.touch_category(i))
             current = i == self.cat_idx
             if current:
                 pygame.draw.rect(screen, CARD_HI, rect, border_radius=S(10))
@@ -4346,6 +4394,8 @@ class LibraryScreen(BaseScreen):
             first = pygame.Rect(px, second.y - S(12) - bh, pw, bh)
             draw_action_button(first, "A", t("dash_reinstall") if installed else t("dash_install"), True, centered=True)
             draw_action_button(second, "X", t("dash_remove_queue") if queued(key) else t("dash_add_queue"), False, centered=True)
+            touch_action(self, first, lambda: [TOUCH.press(BTN_A)] if self.zone == "grid" else self.touch_grid_then(BTN_A))
+            touch_action(self, second, lambda: self.touch_grid_then(BTN_X))
 
         # Middle: the category name, the filter, and the grid
         gx0, gx1 = side.right + S(28), panel.x - S(24)
@@ -4369,6 +4419,7 @@ class LibraryScreen(BaseScreen):
         y_w = draw_button_glyph(pygame.Surface((1, 1), pygame.SRCALPHA), "Y", (0, 0), S(24))
         draw_button_glyph(screen, "Y", (cx - y_w // 2 - S(2), gy + title.get_height() // 2), S(24))
         for i, (rect, img) in enumerate(zip(chip_rects, chip_imgs)):
+            touch_action(self, rect, lambda i=i: self.touch_filter(i))
             if i == self.filter:
                 pygame.draw.rect(screen, FG, rect, border_radius=rect.h // 2)
             else:
@@ -4402,6 +4453,7 @@ class LibraryScreen(BaseScreen):
             for i in range(first_i, min(len(apps), first_i + rows_visible * cols)):
                 r, c = divmod(i - first_i, cols)
                 rect = pygame.Rect(gx0 + c * (card_w + gap), grid_top + r * (card_h + gap), card_w, card_h)
+                touch_action(self, rect, lambda i=i: self.touch_card(i))
                 app = apps[i]
                 on = self.zone == "grid" and i == self.idx
                 draw_tile(screen, rect, on, radius=S(16))
@@ -4521,6 +4573,7 @@ class ConfirmDialog(BaseScreen):
         for n, (label, color) in enumerate(((t("yes"), ACCENT), (t("no"), (220, 90, 90)))):
             rect = pygame.Rect(0, button_y, button_w, button_h)
             rect.centerx = dialog_x + dialog_w // 2 + (2 * n - 1) * (button_w // 2 + S(12))
+            touch_item(self, n, rect, "selected")
             pygame.draw.rect(screen, color if self.selected == n else CARD_HI, rect, border_radius=button_h // 2)
             img = f["tile"].render(label, True, ON_ACCENT if n == 0 and self.selected == n else FG)
             screen.blit(img, img.get_rect(center=rect.center))
@@ -5027,6 +5080,7 @@ class WineTypeMenu(BaseScreen):
         for i in range(first, min(len(self.options), first + rows)):
             _wine_type, label = self.options[i]
             rect = pygame.Rect(S(48), top + (i - first) * pitch, W - 2 * S(48), row_h)
+            touch_item(self, i, rect)
             draw_list_row(rect, i == self.idx, label, icon="wine")
 
 
@@ -5217,6 +5271,7 @@ fi'''
         for i in range(first, min(len(self.versions), first + rows)):
             version = self.versions[i]
             rect = pygame.Rect(S(48), top + (i - first) * pitch, W - 2 * S(48), row_h)
+            touch_item(self, i, rect)
             draw_list_row(rect, i == self.idx, version["name"], f"Tag: {version['tag']}", icon="wine")
 
 
@@ -5493,6 +5548,7 @@ class ChecklistScreen(BaseScreen):
             r, c = divmod(i - first, cols)
             rect = pygame.Rect(margin + c * (tile_w + gap), grid_top + r * (tile_h + gap), tile_w, tile_h)
             key = self.items[i]
+            touch_item(self, i, rect)
             draw_app_tile(screen, rect, key, i == self.idx, SELECTED_APPS.get(key, False), is_installed(key))
 
         # Scroll bar when not every row fits
@@ -5696,6 +5752,7 @@ class GlobalSearchScreen(BaseScreen):
                 continue
             key = item[1]
             rect = pygame.Rect(margin, y, W - 2 * margin, row_h)
+            touch_item(self, i, rect)
             draw_app_row(rect, key, selected, SELECTED_APPS.get(key, False), is_installed(key))
 
 
@@ -5844,6 +5901,7 @@ class QueueScreen(BaseScreen):
         first, rows = list_window(total_rows, self.idx, top, pitch)
         for i in range(first, min(total_rows, first + rows)):
             rect = pygame.Rect(margin, top + (i - first) * pitch, W - 2 * margin, row_h)
+            touch_item(self, i, rect)
             if i < len(INSTALL_QUEUE):
                 name, _cmd = INSTALL_QUEUE[i]
                 draw_app_row(rect, name, i == self.idx, installed=is_installed(name), right_text=f"#{i + 1}")
@@ -7005,6 +7063,7 @@ class UpdaterScreen(BaseScreen):
             app, status, needs, detail = self.items[i]
             rect = pygame.Rect(margin, top + (i - first) * pitch, W - 2 * margin, row_h)
             suffix = f" - {detail}" if detail else ""
+            touch_item(self, i, rect)
             draw_app_row(rect, app, i == self.idx, checked=needs and self.selected.get(app, False),
                          subtitle=status + suffix, subtitle_color=ACCENT if needs else MUTED)
 
@@ -7164,6 +7223,124 @@ class OnScreenKeyboard:
 
 
 # ------------------------------
+# Touchscreen and mouse
+# ------------------------------
+# Taps and swipes become the input the screens already handle. Screens note
+# where they drew things during draw(), and a tap is matched against the last
+# frame drawn, which is what is on screen when the finger lands:
+# - touch_item(): a list row or menu item; a tap selects it and presses A.
+# - touch_action(): anything else; a tap runs a function (the dashboard and
+#   library use this so a tap on an add-on selects it rather than installing).
+# - button hints in the button bar (HINT_HITS): a tap presses that button.
+# A vertical swipe or the mouse wheel moves up and down; screens that set
+# touch_swipe_x also take a horizontal swipe as left and right.
+
+HINT_HITS: List[Tuple[pygame.Rect, str]] = []
+
+
+def _note_hint(surf, key: str, x0: int, x1: int, y: int, font):
+    """Remember where a button hint was drawn on screen, so it can be tapped."""
+    if surf is screen:
+        pad = S(10)
+        HINT_HITS.append((pygame.Rect(x0 - pad, y - pad, x1 - x0 + 2 * pad, font.get_height() + 2 * pad), key))
+
+
+def touch_item(owner, index: int, rect, attr: str = "idx"):
+    """Remember where a screen drew an item; a tap sets owner.<attr> = index
+    and presses A."""
+    owner.__dict__.setdefault("touch_rects", {})[index] = (pygame.Rect(rect), attr)
+
+
+def touch_action(owner, rect, action):
+    """Remember a tappable area; a tap calls action(), which may return a list
+    of events to add (such as a button press)."""
+    owner.__dict__.setdefault("touch_actions", []).append((pygame.Rect(rect), action))
+
+
+class TouchInput:
+    def __init__(self):
+        self.down = None      # where the finger (or mouse button) went down
+        self.last = None      # where the last swipe step was counted from
+        self.swiped = False
+
+    @staticmethod
+    def press(button: int):
+        return pygame.event.Event(pygame.JOYBUTTONDOWN, button=button, joy=0, instance_id=0)
+
+    @staticmethod
+    def _hat(x: int, y: int):
+        return pygame.event.Event(pygame.JOYHATMOTION, value=(x, y), joy=0, instance_id=0, hat=0)
+
+    def translate(self, events, top) -> list:
+        """The controller events that this frame's taps, swipes and wheel mean."""
+        out = []
+        step = S(60)
+        sideways = bool(getattr(top, "touch_swipe_x", False))
+        for e in events:
+            if e.type == pygame.MOUSEMOTION and not getattr(e, "touch", False):
+                pygame.mouse.set_visible(True)  # a real mouse: show its pointer
+            if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+                self.down = self.last = e.pos
+                self.swiped = False
+            elif e.type == pygame.MOUSEMOTION and self.down is not None:
+                dx = e.pos[0] - self.last[0]
+                dy = e.pos[1] - self.last[1]
+                if sideways and abs(dx) > abs(dy):
+                    while abs(dx) >= step:
+                        # Finger moving left brings later cards in: focus moves right
+                        out.append(self._hat(-1 if dx > 0 else 1, 0))
+                        self.last = (self.last[0] + (step if dx > 0 else -step), self.last[1])
+                        dx = e.pos[0] - self.last[0]
+                        self.swiped = True
+                else:
+                    while abs(dy) >= step:
+                        # Finger moving up scrolls the list on: the selection goes down
+                        out.append(self._hat(0, 1 if dy > 0 else -1))
+                        self.last = (self.last[0], self.last[1] + (step if dy > 0 else -step))
+                        dy = e.pos[1] - self.last[1]
+                        self.swiped = True
+            elif e.type == pygame.MOUSEBUTTONUP and e.button == 1 and self.down is not None:
+                moved = abs(e.pos[0] - self.down[0]) + abs(e.pos[1] - self.down[1])
+                if not self.swiped and moved <= S(24):
+                    out += self.tap(e.pos, top)
+                self.down = None
+            elif e.type == pygame.MOUSEWHEEL and e.y:
+                out += [self._hat(0, 1 if e.y > 0 else -1)] * min(5, abs(e.y))
+        return out
+
+    def tap(self, pos, top) -> list:
+        buttons = {"A": BTN_A, "B": BTN_B, "X": BTN_X, "Y": BTN_Y, "START": BTN_START,
+                   "BACK": BTN_BACK, "SELECT": BTN_BACK, "LB": BTN_LB, "RB": BTN_RB}
+        for rect, key in HINT_HITS:
+            if rect.collidepoint(pos) and key in buttons:
+                return [self.press(buttons[key])]
+        if top is None:
+            return []
+        # The search keyboard over the home screen: a tap types that key
+        if isinstance(top, MenuScreen) and top.search_mode:
+            for i, rect in enumerate(top.keyboard.rects):
+                if rect.collidepoint(pos):
+                    top.keyboard.selected = i
+                    return [self.press(BTN_A)]
+            return []
+        for rect, action in reversed(getattr(top, "touch_actions", [])):
+            if rect.collidepoint(pos):
+                return action() or []
+        items = dict(getattr(top, "touch_rects", {}))
+        for i, rect in enumerate(getattr(top, "rects", None) or []):
+            if rect is not None:
+                items.setdefault(i, (rect, "idx"))
+        for i, (rect, attr) in items.items():
+            if rect.collidepoint(pos):
+                setattr(top, attr, i)
+                return [self.press(BTN_A)]
+        return []
+
+
+TOUCH = TouchInput()
+
+
+# ------------------------------
 # Screen stack helpers and queue
 # ------------------------------
 
@@ -7255,6 +7432,7 @@ class SettingsScreen(BaseScreen):
             name, desc = self.items[i]
             danger = name == t("uninstall_bua")
             rect = pygame.Rect(S(48), top + (i - first) * pitch, W - 2 * S(48), row_h)
+            touch_item(self, i, rect)
             draw_list_row(rect, i == self.idx, name, desc, icon=icons.get(name, ""),
                           accent=BUA_UNINSTALL_RED if danger else None)
 
@@ -7319,6 +7497,7 @@ class ControllerLayoutScreen(BaseScreen):
         for i in range(first, min(len(self.options), first + rows)):
             label, _val = self.options[i]
             rect = pygame.Rect(S(48), top + (i - first) * pitch, W - 2 * S(48), row_h)
+            touch_item(self, i, rect)
             draw_list_row(rect, i == self.idx, label)
 
 
@@ -7417,6 +7596,7 @@ class LanguageScreen(BaseScreen):
         for i in range(first, min(len(self.options), first + rows)):
             _name, code, native = self.options[i]
             rect = pygame.Rect(S(48), top + (i - first) * pitch, W - 2 * S(48), row_h)
+            touch_item(self, i, rect)
             draw_list_row(rect, i == self.idx, native, current=code == CURRENT_LANGUAGE)
 
 
@@ -7491,6 +7671,7 @@ class CardsPerPageScreen(BaseScreen):
         for i in range(first, min(len(self.options), first + rows)):
             label, value = self.options[i]
             rect = pygame.Rect(S(48), top + (i - first) * pitch, W - 2 * S(48), row_h)
+            touch_item(self, i, rect)
             draw_list_row(rect, i == self.idx, label, current=value == CARDS_PER_PAGE)
 
 
@@ -7658,6 +7839,7 @@ class ResolutionScreen(BaseScreen):
             else:
                 current = not res_w
             rect = pygame.Rect(S(48), top + (i - first) * pitch, W - 2 * S(48), row_h)
+            touch_item(self, i, rect)
             draw_list_row(rect, i == self.idx, label, current=current)
 
 
@@ -7687,6 +7869,7 @@ def main():
 
     while True:
         events = pygame.event.get()
+        events += TOUCH.translate(events, SCREENS[-1] if SCREENS else None)
         # Handle window resize for windowed mode
         # React to device add/remove and resizing
         global PAD_STYLE, JOYS, LAST_JOY_COUNT
@@ -7757,6 +7940,10 @@ def main():
         curr = SCREENS[-1]
         curr.handle(events)
         curr.update()
+        HINT_HITS.clear()
+        for s in SCREENS:
+            s.__dict__.pop("touch_rects", None)
+            s.__dict__.pop("touch_actions", None)
         curr.draw()
         # Persistent hints overlay across all screens
         draw_persistent_hints(screen)
