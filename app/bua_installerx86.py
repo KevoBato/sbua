@@ -6060,7 +6060,7 @@ export -f desktop
         # Uninstall jobs end with the uninstaller's exit code, so a cancelled
         # or failed uninstall is shown as failed and stays in the history
         exit_rc = "; exit $bua_rc" if "(Uninstall)" in name else ""
-        # Optional updater package: may add shell setup or swap the command
+        # Optional updater package: may add shell setup (never a different command)
         cmd, hook_wrap = run_wrap_install_hooks(name, cmd)
 
         # Special handling for curl | bash commands - inject wrappers into the piped script
@@ -8255,12 +8255,22 @@ def run_hooks(event: str, *args):
 
 
 def run_wrap_install_hooks(name: str, cmd: str):
-    """Returns (cmd, extra shell setup) after the wrap_install hooks."""
+    """Returns (cmd, extra shell setup) after the wrap_install hooks.
+
+    Hooks may add shell setup (the updater package's bua_register helper and
+    registration file), but the install command itself is always the add-on's
+    own, from the app list. The updater package would otherwise swap it for
+    an old copy of the installer bundled in the package ("source <copy>"),
+    so SBUA would run BUA's frozen scripts instead of SBUA's current ones.
+    The package still records the installed version afterwards from its
+    registration snapshot."""
     extra = ""
     for hook in BUA_HOOKS.get("wrap_install", []):
         try:
-            cmd, setup = hook(name, cmd)
+            wrapped, setup = hook(name, cmd)
             extra += setup or ""
+            if wrapped != cmd:
+                print(f"[BUA] Kept {name}'s own installer; a hook wanted: {wrapped[:120]}")
         except Exception as exc:
             print(f"[BUA] wrap_install hook failed: {exc}")
     return cmd, extra
