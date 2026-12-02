@@ -1,0 +1,143 @@
+WonderFitter Lightgun for Batocera  (SBUA add-on: wflightgun)
+================================================================
+
+Makes the WonderFitter M17 pistol and M416 rifle (Gen2, with the USB
+"Vision Tracker" camera) work as lightguns on Batocera. WonderFitter only
+ships a Windows app (WonderFitter AIM). This add-on replaces it.
+
+Tested on Batocera 43 (x86_64, X11) with an M17 (firmware V2.1.5) and an
+M416 (firmware V1.5.1), in House of the Dead 2 (Naomi / Flycast).
+
+
+HOW TO USE
+----------
+1. Plug the Vision Tracker into USB and aim it so it sees the WHOLE screen,
+   with a little wall visible around it.
+2. Switch a gun on. It connects by itself within a few seconds. There is no
+   Bluetooth pairing in Batocera's menu, and none is needed.
+3. Run  Ports > WonderFitter Calibration  and shoot the 4 red targets.
+   A live crosshair test follows. Any key or pad button exits.
+4. Launch a lightgun game. Batocera sees "WonderFitter Lightgun 1"
+   (M17) or "WonderFitter Lightgun 2" (M416) as a lightgun.
+
+Controls
+  Trigger                       = shoot (left click)
+  Pull the magazine out         = reload (right click)
+  2 quick magazine flicks       = insert coin (Select)
+  3 quick magazine flicks       = Start
+  4 quick magazine flicks       = exit the game
+  (A flick = magazine out and back in. Each flick has to follow the last
+  within about 1 second. The guns send nothing for the trigger while the
+  magazine is out, which is why the gestures use flicks.)
+
+If a gun will not connect (light blinking, no crosshair): switch the gun
+off and on. If that does not fix it, reboot Batocera.
+
+
+FILES
+-----
+/userdata/system/add-ons/wflightgun/        the driver
+    wflightgun.py            main driver (BLE + IR tracking + virtual gun)
+    v4l2cap.py               camera capture
+    wflightgun_calibrate.py  the calibration screen
+    pylib/                   bleak + dbus-fast (Bluetooth LE library)
+    wflightgun.log           log (rotated at 1 MB)
+/userdata/system/services/wflightgun        Batocera service (starts at boot)
+/userdata/system/configs/wflightgun/config.json   settings + calibration
+/userdata/roms/ports/WonderFitter Calibration.sh  Ports launcher
+
+Settings you can change in config.json (then restart the service):
+  "guns"          BLE names to connect, default ["Pistol M17", "Rifle M416"]
+  "smoothing"     0 = raw, 0.9 = very smooth (default 0.5)
+  "detector"      IR dot threshold / size limits
+  "gestures"      flick count -> "coin" / "start" / "exit"
+  "gesture_window_ms"  time allowed between flicks (default 1000)
+  "buttons"       which mouse button the trigger / reload send
+Create an empty file named "debug" in that folder to log every raw packet.
+
+Service:  batocera-services start|stop|status wflightgun
+
+
+WHAT WAS DONE (how this was worked out)
+---------------------------------------
+The Windows app "WonderFitter AIM v1.1.4" (a Unity / Mono program) was
+installed inside a throwaway Wine container (never on a real PC) and its C#
+code was decompiled with ILSpy. Everything below comes from that code, and
+was then confirmed on real hardware.
+
+1) The gun: Bluetooth Low Energy, not normal pairing
+   - The guns advertise as "Pistol M17" / "Rifle M416". The app does NOT
+     pair them through the OS. It connects straight to a GATT service:
+        service 0000fff0-0000-1000-8000-00805f9b34fb
+        notify  0000fff1-...   (gun -> PC)
+        write   0000fff2-...   (PC -> gun, ASCII commands)
+   - After connecting, send "I","M","V","b","b","1" (0.3 s apart), then
+     "b" every second (battery request / keepalive).
+   - Auth challenge (the "special pairing"): the gun may send
+     [5A c1 c2 c3 c4 ..]. The answer is each byte rotated right 1 bit and
+     XORed with the key "qingfengluan", for each key byte last to first,
+     sent back as [5A d1 d2 d3 d4 checksum 5D].
+   - Packets from the gun:
+        5B id t1 t2 sum   trigger shot (reply "I"; new id = new shot)
+        5C 00 / 5C 01     magazine out / in
+        60 00 / 60 01     chamber empty / loaded
+        5E type platform  device info (type 5 = M17, 6 = M416)
+        xx 0A             battery percent
+        "f1" / "f2"       function key short / long press
+        {V2.1.5} {MAC}    firmware version / MAC as text
+
+2) The Vision Tracker: two ordinary USB webcams (UVC)
+   - 1871:2a49 "WF IR"  - sees the gun's infrared dot on the screen
+   - 1871:1a49 "WF RGB" - normal camera, only used by the Windows app's
+     automatic screen calibration (not needed here)
+   - The dot is found like the Windows app does it: blur, threshold 180,
+     open/close, then the centre of the brightest blob.
+   - The gun's IR beam is on all the time while aiming, so the cursor
+     follows it smoothly. (The M17 turns its beam off while reloading. The
+     M416 keeps it on.)
+
+3) Batocera quirks that had to be worked around
+   - Batocera sets uvcvideo bandwidth_cap=1000
+     (/etc/modprobe.d/uvcvideo.conf). This cuts the tracker's frames into
+     useless pieces. The service sets it to 0 at runtime (reset at reboot,
+     re-applied each time the service starts). This also restores the
+     normal kernel behaviour for any other webcam.
+   - Batocera's OpenCV has no V4L2 and no JPEG support. Frames are read with
+     a small ctypes V4L2 reader (v4l2cap.py) and decoded with PIL.
+   - Batocera has no pip. bleak / dbus-fast are downloaded from PyPI by the
+     installer, and dbus-fast's compiled parts are removed so it runs on any
+     Python version (tested on 3.12 and 3.14).
+   - BlueZ allows one scan at a time, so one shared scanner serves all guns.
+     If the service is killed without disconnecting, a gun (and the adapter)
+     can refuse connections until it is power-cycled. The service now
+     disconnects cleanly when it stops.
+
+4) Making Batocera see a lightgun
+   - Each connected gun becomes a virtual absolute mouse through uinput
+     ("WonderFitter Lightgun N"). A udev rule (99-wflightgun.rules, copied
+     to /etc/udev/rules.d at each service start) tags it ID_INPUT_GUN=1 and
+     ID_INPUT_GUN_NEED_CROSS=1, so Batocera's configgen sets it up as a
+     lightgun with a crosshair.
+   - Buttons follow Batocera's RetroArch gun mapping: left = trigger,
+     right = reload / offscreen, middle = Start, side (mouse 4) = Select/Coin.
+     Coin also presses BTN_1 for emulators that use Batocera's gun buttons.
+
+5) Calibration
+   - Shoot 4 targets placed at 10% / 90% of the screen. The IR-camera
+     positions of the dot are mapped onto the screen with a perspective
+     transform. This works with any camera angle and with rotated/portrait
+     screens, because the targets are drawn on the screen as Batocera
+     shows it.
+
+
+KNOWN LIMITS / TODO
+-------------------
+- One gun at a time. Both guns can be connected, but they share one
+  tracked dot. Two-player plan: track 2 dots, then tell which gun is which
+  by blinking a gun's IR with the "s"/"w" commands, by the M17's dot
+  vanishing on reload, or by the shot timing.
+- One calibration is shared by all guns. Re-calibrate if you switch guns and
+  the aim is off.
+- x86_64 only tested. Batocera 44 (Wayland) not tested yet.
+- Not affiliated with WonderFitter. "WonderFitter", "M17" and "M416" are
+  used only to name the hardware this works with.
