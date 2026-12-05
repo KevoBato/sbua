@@ -703,6 +703,16 @@
       "added": "2024-12-25"
     },
     {
+      "name": "Stremio Menu Entry",
+      "description": "Puts Stremio in the EmulationStation main menu: the Kodi Media Center entry reads Stremio and opens Stremio full screen. Installs Stremio if needed.",
+      "categories": [
+        "System Utilities"
+      ],
+      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/stremiomenu/stremiomenu.sh | bash",
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/stremiomenu/stremiomenu_uninstall.sh | bash",
+      "added": "2026-12-05"
+    },
+    {
       "name": "Sunshine",
       "description": "Self-hosted game streaming server (host for Moonlight).",
       "categories": [

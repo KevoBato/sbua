@@ -25,6 +25,8 @@ vlc                     maximize
 freetube                maximize
 Moonlight               fullscreen
 stremio                 fullscreen
+# Stremio's window when started from Ports (through batocera-launch)
+com.stremio.Stremio     fullscreen
 heroic                  fullscreen
 # Not yet seen past its first-run terms dialog
 google-chrome*          maximize

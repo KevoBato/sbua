@@ -1,0 +1,38 @@
+#!/bin/bash
+# Stremio menu add-on: ES runs this for its KODI MEDIA CENTER entry (shown as STREMIO), in place of
+# Batocera's batocera-kodi, and for "Launch Kodi at boot". ES passes its controller arguments.
+
+PORT=/userdata/roms/ports/stremio.sh
+
+# On Batocera's Wayland desktop (labwc) Stremio opens as a window: make it full screen once its
+# window is up. BUA's window rule does the same, but labwc loses it whenever ES restarts. On X11,
+# Openbox already makes every window full screen.
+fullscreen_when_open() {
+    command -v wlrctl >/dev/null 2>&1 && [ -n "$WAYLAND_DISPLAY" ] || return 0
+    local id
+    for _ in $(seq 120); do
+        # Stremio's window is com.stremio.Stremio when started through batocera-launch, and
+        # stremio when started directly.
+        for id in com.stremio.Stremio stremio; do
+            if wlrctl toplevel find "app_id:$id" >/dev/null 2>&1; then
+                sleep 0.5
+                wlrctl toplevel fullscreen "app_id:$id" >/dev/null 2>&1
+                return 0
+            fi
+        done
+        sleep 0.5
+    done
+}
+fullscreen_when_open &
+watcher=$!
+
+if [ -f "$PORT" ]; then
+    # As from Ports: the controller mapping in stremio.sh.keys and the hotkey exit apply.
+    batocera-launch -system ports -rom "$PORT" "$@"
+else
+    QTWEBENGINE_DISABLE_SANDBOX=1 flatpak run com.stremio.Stremio
+fi
+kill "$watcher" 2>/dev/null
+
+# ES reads 10 and 11 from its Kodi entry as "reboot" and "shutdown"; Stremio's exit code is no request.
+exit 0

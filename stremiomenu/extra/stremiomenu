@@ -1,0 +1,42 @@
+#!/bin/bash
+# Batocera service of the Stremio menu add-on: ES's KODI MEDIA CENTER entry reads STREMIO and opens
+# Stremio. Both changes are in memory only (bind mounts and a file under /var/run and
+# /usr/share/locale); stop puts Kodi back.
+#
+#   start                ES's Kodi entry opens Stremio; menu text set; ES restarted if it is
+#                        already showing the old text
+#   start --no-restart   the same without the ES restart (the text shows from ES's next start)
+#   stop                 Kodi again (menu text from ES's next start)
+
+DIR=/userdata/system/add-ons/stremiomenu
+KODI=/usr/bin/batocera-kodi
+LOG=/userdata/system/logs/stremiomenu.log
+
+bound() {
+    awk -v p="$KODI" '$5 == p { found = 1 } END { exit !found }' /proc/self/mountinfo
+}
+
+case "$1" in
+start)
+    if [ ! -x "$DIR/launch" ] || [ ! -f "$DIR/stremiomenu.py" ]; then
+        echo "$(date '+%F %T') $DIR is incomplete; reinstall the add-on" >>"$LOG"
+        exit 1
+    fi
+    bound || mount --bind "$DIR/launch" "$KODI"
+    python3 -B "$DIR/stremiomenu.py" labels >>"$LOG" 2>&1
+    # In the background: it waits for ES to come back, and the boot need not wait for that.
+    [ "$2" = "--no-restart" ] || setsid python3 -B "$DIR/stremiomenu.py" restart-es >>"$LOG" 2>&1 </dev/null &
+    ;;
+stop)
+    [ -f "$DIR/stremiomenu.py" ] && python3 -B "$DIR/stremiomenu.py" remove >>"$LOG" 2>&1
+    while bound; do
+        umount "$KODI" || break
+    done
+    ;;
+status)
+    if bound; then echo "on: ES's Kodi entry opens Stremio"; else echo "off"; fi
+    ;;
+*)
+    :
+    ;;
+esac
