@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Menu text and ES restart for the Stremio menu add-on (stremiomenu).
+"""Menu text, menu icon and ES restart for the Stremio menu add-on (stremiomenu).
 
-  stremiomenu.py labels       ES's Kodi entries read STREMIO in the current language
+  stremiomenu.py labels       ES's Kodi entries read STREMIO in the current language, and the
+                              theme's Kodi menu icon shows Stremio's
   stremiomenu.py restart-es   restart ES if it started before the labels were in place
-  stremiomenu.py remove       ES's own menu text again (from ES's next start)
+  stremiomenu.py remove       ES's own menu text and the theme's icon again (from ES's next start)
+
+The menu icon comes from the theme (<iconKodi> in its menuIcons, e.g. es-theme-carbon's
+art/icons/Kodi.png). The add-on's icon (menuicon.png or .svg, the same type) is bind-mounted over
+that file; the theme itself is not changed.
 
 ES (Linux build) takes its menu text from gettext: /usr/share/locale/<lang>/LC_MESSAGES/
 emulationstation2.mo. The new catalog (ES's own translation for the language, if it has one, with
@@ -17,6 +22,7 @@ service starts at about the same moment as ES, hence `restart-es`.
 """
 import json
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -40,6 +46,11 @@ LABELS = {
     "LAUNCH KODI AT BOOT": "LAUNCH STREMIO AT BOOT",
 }
 HEADER = b"Content-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+
+HERE = Path(__file__).resolve().parent
+ES_SETTINGS = Path("/userdata/system/configs/emulationstation/es_settings.cfg")
+THEME_DIRS = (Path("/userdata/themes"), Path("/usr/share/emulationstation/themes"))
+ICON = re.compile(r"<iconKodi>\s*([^<]+?)\s*</iconKodi>")
 
 
 def log(message):
@@ -140,9 +151,56 @@ def labels():
         temporary.write_bytes(CATALOG.read_bytes())
         os.replace(temporary, target)
         state = {"mode": "file", "target": str(target), "created_dirs": created}
-    state.update(language=lang, written_at=written_at)
+    state.update(language=lang, written_at=written_at, icons=[])
     STATE.write_text(json.dumps(state, indent=1) + "\n")
     log("Menu text set for %s (%s %s)" % (lang, state["mode"], state["target"]))
+    # Recorded as each one is mounted, so remove() finds them even if a later one fails.
+    for icon in theme_icons():
+        source = HERE / ("menuicon" + icon.suffix.lower())
+        if subprocess.run(["mount", "--bind", str(source), str(icon)]).returncode == 0:
+            state["icons"].append(str(icon))
+            STATE.write_text(json.dumps(state, indent=1) + "\n")
+            log("Menu icon set (%s)" % icon)
+
+
+def theme_folder():
+    """The theme ES uses (es_settings.cfg's ThemeSet; Batocera's default when unset)."""
+    name = "es-theme-carbon"
+    try:
+        found = re.search(r'<string name="ThemeSet" value="([^"]+)"', ES_SETTINGS.read_text(errors="replace"))
+        if found:
+            name = found.group(1)
+    except OSError:
+        pass
+    for root in THEME_DIRS:
+        if (root / name).is_dir():
+            return root / name
+    return None
+
+
+def theme_icons():
+    """The theme's Kodi menu icons that the add-on has an icon of the same type for."""
+    theme = theme_folder()
+    if theme is None:
+        log("Theme folder not found; menu icon left as it is")
+        return []
+    icons = set()
+    for xml in theme.rglob("*.xml"):
+        try:
+            text = xml.read_text(errors="replace")
+        except OSError:
+            continue
+        for value in ICON.findall(text):
+            # Theme variables (${...}) and ES's built-in resources (:/) are not files to cover.
+            if "$" in value or value.startswith(":"):
+                continue
+            icon = Path(value) if value.startswith("/") else (xml.parent / value)
+            icon = Path(os.path.realpath(icon))
+            if icon.is_file() and (HERE / ("menuicon" + icon.suffix.lower())).is_file():
+                icons.add(icon)
+    if not icons:
+        log("No Kodi menu icon of a known type in %s; menu icon left as it is" % theme.name)
+    return sorted(icons)
 
 
 def remove(quiet=False):
@@ -151,6 +209,10 @@ def remove(quiet=False):
     except (OSError, ValueError):
         state = None
     if state:
+        for icon in state.get("icons", []):
+            while icon in mount_points():
+                if subprocess.run(["umount", icon]).returncode != 0:
+                    break
         target = Path(state["target"])
         if state["mode"] == "bind":
             while str(target) in mount_points():

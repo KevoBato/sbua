@@ -704,7 +704,7 @@
     },
     {
       "name": "Stremio Menu Entry",
-      "description": "Puts Stremio in the EmulationStation main menu: the Kodi Media Center entry reads Stremio and opens Stremio full screen. Installs Stremio if needed.",
+      "description": "Puts Stremio in the EmulationStation main menu: the Kodi Media Center entry reads Stremio, shows Stremio's icon and opens Stremio full screen. Installs Stremio if needed.",
       "categories": [
         "System Utilities"
       ],

@@ -1,17 +1,18 @@
 #!/bin/bash
 # Stremio in the EmulationStation main menu (x86_64).
 #
-# ES's KODI MEDIA CENTER entry reads STREMIO and opens Stremio instead of Kodi; so do "Launch Kodi
-# at boot" and the Kodi settings (shown as Stremio settings). Batocera's system files are not
-# changed: a boot service bind-mounts the add-on's launcher over batocera-kodi and its menu text
-# over ES's translation, both in memory. At boot the service restarts ES once if ES started before
+# ES's KODI MEDIA CENTER entry reads STREMIO, shows a Stremio icon and opens Stremio instead of
+# Kodi; so do "Launch Kodi at boot" and the Kodi settings (shown as Stremio settings). Batocera's
+# and the theme's files are not changed: a boot service bind-mounts the add-on's launcher over
+# batocera-kodi, its menu text over ES's translation and its icon over the theme's Kodi icon, all
+# in memory. At boot the service restarts ES once if ES started before
 # the new text was in place. Installs Stremio first if it isn't installed.
 
 APPNAME="Stremio Menu Entry"
 REPO_RAW="https://github.com/KevoBato/sbua/raw/refs/heads/main"
 DIR=/userdata/system/add-ons/stremiomenu
 SERVICE=/userdata/system/services/stremiomenu
-FILES="launch stremiomenu.py stremiomenu"
+FILES="launch stremiomenu.py stremiomenu menuicon.png menuicon.svg"
 
 fail() {
     dialog --title "$APPNAME" --msgbox "$1" 8 64
