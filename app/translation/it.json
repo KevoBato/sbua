@@ -31,7 +31,7 @@
   "updater": "Programma di aggiornamento",
   "updater_cannot_check": "Al momento non è possibile cercare aggiornamenti ({error}). Controlla la connessione a internet e riprova.",
   "updater_desc": "Aggiorna/Disinstalla componenti aggiuntivi installati",
-  "doctor": "BUA Doctor",
+  "doctor": "Supa Doc",
   "doctor_desc": "Trova e risolvi i problemi dei componenti aggiuntivi installati",
   "settings": "Impostazioni",
   "settings_desc": "Configura layout controller e opzioni",

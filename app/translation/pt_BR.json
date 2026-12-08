@@ -31,7 +31,7 @@
   "updater": "Atualizador",
   "updater_cannot_check": "Não é possível verificar atualizações agora ({error}). Verifique a conexão com a internet e tente novamente.",
   "updater_desc": "Atualizar/Desinstalar complementos instalados",
-  "doctor": "BUA Doctor",
+  "doctor": "Supa Doc",
   "doctor_desc": "Encontrar e corrigir problemas nos complementos instalados",
   "settings": "Configurações",
   "settings_desc": "Configurar mapeamento do controle e opções",

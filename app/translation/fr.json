@@ -31,7 +31,7 @@
   "updater": "Mise à Jour",
   "updater_cannot_check": "Impossible de vérifier les mises à jour pour le moment ({error}). Vérifiez la connexion Internet et réessayez.",
   "updater_desc": "Mettre à jour/Désinstaller les modules installés",
-  "doctor": "BUA Doctor",
+  "doctor": "Supa Doc",
   "doctor_desc": "Trouver et réparer les problèmes des modules installés",
   "settings": "Paramètres",
   "settings_desc": "Configurer la disposition du contrôleur et les options",
