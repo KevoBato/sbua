@@ -1,10 +1,10 @@
 {
  "apps": {
   "AM2R": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Amazon Luna": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Ambermoon": [
    "Pyrdacor/Ambermoon.net"
@@ -32,10 +32,10 @@
    "Geomitron/Bridge"
   ],
   "CLI Tools": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Celeste": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Celeste 64": [
    "ExOK/Celeste64"
@@ -53,22 +53,22 @@
    "Kron4ek/Conty"
   ],
   "Crash Bandicoot - Back In Time": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Desktop": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Desktop (Docker)": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Docker": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Donkey Kong Advanced": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "EGGNOGG+": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Endless Sky": [
    "endless-sky/endless-sky"
@@ -77,7 +77,7 @@
    "DRLEdition19/DRLEdition_Interface@files"
   ],
   "Fightcade": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Firefox": [
    "srevinsaju/Firefox-AppImage@firefox-nightly"
@@ -89,14 +89,14 @@
    "DRLEdition19/batocera-unofficial-addons.add@files"
   ],
   "GParted": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Game Content Manager (GCM)": [
    "klova5/Game-Content-Manager-GCM-for-Batocera",
    "klova5/Game-Content-Manager-GCM-for-Batocera@GCM-v4.2"
   ],
   "Greenlight": [
-   "KevoBato/sbua@AppImages",
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages",
    "unknownskl/greenlight"
   ],
   "Heroic": [
@@ -109,7 +109,7 @@
    "ITGmania/ITGmania"
   ],
   "Jellyfin Player": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "KytyPS5": [
    "KytyPS5/KytyPS5"
@@ -118,16 +118,16 @@
    "rollerozxa/luanti-appimage"
   ],
   "Lutris": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Maldita Castilla": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Minecraft": [
    "minecraft-linux/appimage-builder"
   ],
   "Modern Modern Chef": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Moonlight": [
    "moonlight-stream/moonlight-qt"
@@ -136,13 +136,13 @@
    "nzp-team/nzportable@nightly"
   ],
   "OBS": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "OpenRA": [
    "OpenRA/OpenRA"
   ],
   "PeaZip": [
-   "KevoBato/sbua@AppImages",
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages",
    "peazip/PeaZip",
    "peazip/PeaZip@11.4.0"
   ],
@@ -162,16 +162,16 @@
    "thenotoriousfox/riverhorse"
   ],
   "RunImage Desktop": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "SCP Containment Breach": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "SHRUBNAUT": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Secret Maryo Chronicles": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "ShadPS4": [
    "AzaharPlus/shadPS4Plus@SHAD_PS4_PLUS_0_12_0_A"
@@ -180,37 +180,37 @@
    "pkgforge/soar"
   ],
   "Sonic 3D in 2D": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Sonic Robo Blast 2": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Sonic Time Twisted": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Sonic Triple Trouble 16bit": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Space Quest 3D": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Spelunky": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Steam": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Streets of Rage Remake": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Sunshine": [
    "SunshineStream/Sunshine"
   ],
   "Super Crate Box": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Super Smash Flash 2": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "SuperTux": [
    "SuperTux/supertux"
@@ -219,7 +219,7 @@
    "supertuxkart/stk-code"
   ],
   "TMNT Rescue Palooza": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Telegraf": [
    "influxdata/telegraf"
@@ -232,16 +232,16 @@
    "UltraStar-Deluxe/USDX"
   ],
   "Unreal Tournament": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "VLC": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Vesktop": [
    "Vencord/Vesktop"
   ],
   "Warzone 2100": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Winconfig (Windows Game Fix)": [
    "DRLEdition19/DRLEdition_Interface@files"
@@ -250,13 +250,13 @@
    "YARC-Official/YARC-Launcher"
   ],
   "Zelda - Dungeons of Infinity": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Zelda 2 PC Remake": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "Zero-K": [
-   "KevoBato/sbua@AppImages"
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
   ],
   "qBittorrent": [
    "c0re100/qBittorrent-Enhanced-Edition"
@@ -501,7 +501,7 @@
    "published_at": "2022-03-25T07:49:30Z",
    "tag": "v1.3.0.2"
   },
-  "KevoBato/sbua@AppImages": {
+  "batocera-unofficial-addons/batocera-unofficial-addons@AppImages": {
    "assets": {
     "AM2R.wsquashfs": "2025-11-25T01:21:18Z",
     "Celeste.wsquashfs": "2025-04-10T16:51:06Z",
