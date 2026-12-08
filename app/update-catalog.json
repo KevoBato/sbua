@@ -512,7 +512,7 @@
         "move_replace",
         "service_changes"
       ],
-      "sha256": "a9c724c6f7bde23340e14ef83e73dbf8f9adf0c29b33fdaa3eda4449325589e5",
+      "sha256": "b52774dab759e5587a20dbab35dbb8f438a688b7e66a2040062872683dbe4850",
       "source_family": "github_release_api",
       "version_signals": [
         "browser_download_url",
@@ -1073,20 +1073,26 @@
         "eglantine"
       ],
       "all_urls": [
-        "https://git.eden-emu.dev/api/v1/repos/Franseven/PokeDinner-a-Eglantine-Fork/releases?limit=15",
+        "https://github.com$path",
+        "https://github.com/$repo/releases/expanded_assets/$tag",
+        "https://github.com/${REPO[$1",
         "https://github.com/KevoBato/sbua/raw/main/app",
-        "https://github.com/KevoBato/sbua/raw/main/eglantine"
+        "https://github.com/KevoBato/sbua/raw/main/eglantine",
+        "https://github.com/\\([^/"
       ],
       "app": "Eglantine (Switch 2)",
       "candidate_app_version_strategy": "existing_version_variable",
-      "candidate_update_identity_strategy": "provider_native_identity",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
       "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/eglantine/eglantine.sh | bash",
-      "conversion_status": "inspect_then_family_adapter",
+      "conversion_status": "family_adapter_candidate",
       "declared_payload_sha256": {},
       "external_urls": [
-        "https://git.eden-emu.dev/api/v1/repos/Franseven/PokeDinner-a-Eglantine-Fork/releases?limit=15",
+        "https://github.com$path",
+        "https://github.com/$repo/releases/expanded_assets/$tag",
+        "https://github.com/${REPO[$1",
         "https://github.com/KevoBato/sbua/raw/main/app",
-        "https://github.com/KevoBato/sbua/raw/main/eglantine"
+        "https://github.com/KevoBato/sbua/raw/main/eglantine",
+        "https://github.com/\\([^/"
       ],
       "fetch_error": null,
       "fetch_status": "ok",
@@ -1111,12 +1117,12 @@
         "recursive_copy",
         "move_replace"
       ],
-      "sha256": "c0635ca91e324cc985cca1fea99c4d8449f23b801cb4cb5563d014170169f220",
-      "source_family": "other_api",
+      "sha256": "bbf7ea9f80ebb8648a1c185224b092ab49b2a35376e7ae68f21780e866657bad",
+      "source_family": "github_release_download",
       "version_signals": [
-        "browser_download_url",
+        "github_release_id",
         "version_variable",
-        "json_parser"
+        "html_scrape"
       ]
     },
     {
@@ -1842,7 +1848,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "6cc8a1d447dbe6f2ad9064a91d65642e42a690eb36b659afc5dc30ec6020898d",
+      "sha256": "0de2c9fa6d72bdc2370560302276ed5402685c7dd70eb7d9b5489a3b540ec583",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -2476,7 +2482,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "4243605eb11707d2fbc490e7d2b5aadf1e64b98940f869351b9c7fa73fe175fb",
+      "sha256": "91896becee853e8829d47a88117e4f5857e76a8c0e400b2aab7bbaabef7ebf1b",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -4387,9 +4393,9 @@
     "conversion_status": {
       "already_registration_capable": 2,
       "custom_required": 4,
-      "family_adapter_candidate": 27,
+      "family_adapter_candidate": 28,
       "high_confidence_auto_candidate": 16,
-      "inspect_then_family_adapter": 43
+      "inspect_then_family_adapter": 42
     },
     "fetch_status": {
       "ok": 91,
@@ -4407,8 +4413,8 @@
       "flathub": 7,
       "github_raw": 2,
       "github_release_api": 16,
-      "github_release_download": 22,
-      "other_api": 3,
+      "github_release_download": 23,
+      "other_api": 2,
       "unknown": 4
     }
   },
