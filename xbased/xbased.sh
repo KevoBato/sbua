@@ -5,8 +5,11 @@
 # xbased is a batocera-launch emulator on Batocera 44 and later (launch/) and a
 # configgen generator on 43 and earlier (generator/). Games come from
 # /userdata/roms/xbox; xbased also plays CHD images, which xemu doesn't, so
-# .chd is added to the xbox system for xbased only. xbased keeps its settings,
-# saves and states in /userdata/system/configs/xbased (XDG_DATA_HOME/xbased).
+# .chd is added to the xbox system for xbased only. xbased keeps its settings
+# in /userdata/system/configs/xbased (XDG_DATA_HOME/xbased). As Batocera does
+# for xemu, its hard disk (the games' saves) and save states are in
+# /userdata/saves/xbox/xbased, its screenshots in /userdata/screenshots, and
+# each player gets the controller EmulationStation gives them.
 
 APPNAME="xbased"
 install_dir="/userdata/system/add-ons/xbased"
@@ -92,8 +95,11 @@ if [ -n "$release_tag" ] && declare -F bua_register >/dev/null 2>&1; then
     bua_register "$release_tag" "github_release" "crazyriddler" "xbased" "custom" "" "" "" "$release_tag"
 fi
 
-# Launcher (F1 and EmulationStation): xbased's settings, saves and states in
-# /userdata/system/configs/xbased, its game library in /userdata/roms/xbox.
+# Launcher (F1 and EmulationStation): xbased's settings in
+# /userdata/system/configs/xbased, its game library in /userdata/roms/xbox,
+# its hard disk (saves) and states in /userdata/saves/xbox/xbased, its
+# screenshots in /userdata/screenshots. Those already in its own folder are
+# moved there the first time (a hard disk set elsewhere in xbased stays).
 # xbased can hand a running game to a new process of its own (loading a save
 # state, a game restarting itself), so it waits until none is left, or
 # EmulationStation would come back while the game still runs.
@@ -103,8 +109,29 @@ cat <<'LAUNCHER' > "$install_dir/launcher"
 export XDG_DATA_HOME=/userdata/system/configs
 data_dir="$XDG_DATA_HOME/xbased"
 mkdir -p "$data_dir"
+saves_dir=/userdata/saves/xbox/xbased
 grep -qxF "gamedir=/userdata/roms/xbox" "$data_dir/xbased.ini" 2>/dev/null \
     || echo "gamedir=/userdata/roms/xbox" >> "$data_dir/xbased.ini"
+# move_to <xbased's folder> <Batocera's>: its files moved over (those already
+# there win), and a link left in its place
+move_to() {
+    mkdir -p "$2"
+    if [ -d "$1" ] && [ ! -L "$1" ]; then
+        cp -an "$1"/. "$2"/ && rm -rf "$1"
+    fi
+    [ -e "$1" ] || ln -sfn "$2" "$1"
+}
+if ! grep -q '^hdd=' "$data_dir/xbased.ini" 2>/dev/null; then
+    if [ -d "$data_dir/hdd" ] && [ ! -L "$data_dir/hdd" ] && [ ! -e "$saves_dir/hdd" ]; then
+        mkdir -p "$saves_dir" && mv "$data_dir/hdd" "$saves_dir/hdd"
+    fi
+    if [ ! -e "$data_dir/hdd" ]; then
+        mkdir -p "$saves_dir/hdd"
+        echo "hdd=$saves_dir/hdd" >> "$data_dir/xbased.ini"
+    fi
+fi
+move_to "$data_dir/states" "$saves_dir/states"
+move_to "$data_dir/screenshots" /userdata/screenshots
 # AppImages need FUSE; without it, run by extracting to /tmp instead
 if [ ! -e /dev/fuse ] || ! { command -v fusermount >/dev/null || command -v fusermount3 >/dev/null; }; then
     export APPIMAGE_EXTRACT_AND_RUN=1
@@ -315,6 +342,7 @@ echo ""
 echo "$APPNAME is installed."
 echo "Choose it for Xbox games in EmulationStation: the system's or a game's"
 echo "Advanced Settings > Emulator > xbased. Games: $roms_dir"
+echo "Saves and states: /userdata/saves/xbox/xbased"
 
 # EmulationStation reads es_systems/es_features only at start
 killall -9 emulationstation 2>/dev/null

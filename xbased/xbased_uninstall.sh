@@ -1,6 +1,7 @@
 #!/bin/bash
-# Uninstaller for xbased, installed by xbased.sh. Your xbased settings, saves
-# and states (/userdata/system/configs/xbased) and your games are kept.
+# Uninstaller for xbased, installed by xbased.sh. Your xbased settings
+# (/userdata/system/configs/xbased), saves and states (/userdata/saves/xbox/xbased)
+# and your games are kept.
 #   --ask    ask first, and whether to delete settings and saves too
 #   --purge  also delete settings and saves
 
@@ -102,7 +103,7 @@ rm -rf /userdata/system/.local/lib/python3*/site-packages/batocera_launch_xbased
 # unless --purge.
 if [ -f /userdata/system/batocera.conf ]; then
     sed -i -E '/^xbox(\["[^"]*"\])?\.(emulator|core)=xbased$/d' /userdata/system/batocera.conf
-    [ $purge = 1 ] && sed -i -E '/^xbox(\["[^"]*"\])?\.xbased_[a-z]+=/d' /userdata/system/batocera.conf
+    [ $purge = 1 ] && sed -i -E '/^xbox(\["[^"]*"\])?\.xbased_[a-z0-9_.]+=/d' /userdata/system/batocera.conf
 fi
 
 # Desktop entries and their boot-time restore
@@ -119,6 +120,10 @@ if [ -d "$install_dir" ]; then
     echo "Removing $install_dir"
     rm -rf "${install_dir:?}"
 fi
+if [ $purge = 1 ] && [ -d /userdata/saves/xbox/xbased ]; then
+    echo "Removing /userdata/saves/xbox/xbased"
+    rm -rf /userdata/saves/xbox/xbased
+fi
 if [ $purge = 1 ] && [ -d "$data_dir" ]; then
     echo "Removing $data_dir"
     rm -rf "${data_dir:?}"
@@ -127,7 +132,7 @@ fi
 echo ""
 echo "========================================="
 echo "Uninstallation complete: xbased"
-[ $purge = 1 ] || echo "Your settings and saves in $data_dir are kept."
+[ $purge = 1 ] || echo "Your settings in $data_dir and saves in /userdata/saves/xbox/xbased are kept."
 echo "========================================="
 
 [ $ask = 1 ] && sleep 3
