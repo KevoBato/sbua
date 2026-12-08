@@ -21,7 +21,7 @@ on:
       - ".github/workflows/repo-images.yml"
 
 permissions:
-  contents: read
+  contents: write  # commits app/repo-images.json with the built-in token
 
 concurrency:
   group: repo-images
@@ -33,8 +33,6 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.PUSH_TOKEN }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
