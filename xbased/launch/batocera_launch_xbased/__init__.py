@@ -41,7 +41,7 @@ def options(config) -> list[str]:
     in es_features_xbased.cfg, or set by hand) as xbased's <option>=<value>."""
     opts = es_options()
     for key in sorted(config):
-        if isinstance(key, str) and key.startswith('xbased_') and len(key) > 7:
+        if isinstance(key, str) and key.startswith('xbased_') and len(key) > 7 and key not in _ES_ONLY:
             value = str(config.get(key) or '').strip()
             if value:
                 opts.append(f'{key[7:]}={value}')
@@ -55,6 +55,66 @@ def game_ratio(get) -> float:
     if aspect in ('16:9', 'stretch') or (aspect == 'auto' and get('xbased_widescreen') == '1'):
         return 16 / 9
     return 4 / 3
+
+
+# The players' controllers, from EmulationStation (Batocera's xemu sets its
+# ports the same way): xbased.ini's pad.p1 to pad.p4, as xbased reads them
+# only from there. padK is the K-th controller plugged in, in SDL's order,
+# which is the controller index Batocera gives each player's pad. A port no
+# player has gets "auto" (a controller plugged in later), or "none" when
+# "auto" would give it a pad a player already has.
+# CONTROLLERS > PORTS FROM EMULATIONSTATION > Off leaves them to xbased's
+# own Controls screen.
+_INI = '/userdata/system/configs/xbased/xbased.ini'
+_ES_ONLY = ('xbased_es_controllers',)
+
+
+def player_ports(controllers) -> dict[str, str]:
+    if isinstance(controllers, dict):
+        controllers = list(controllers.values())
+    pads = [c for c in controllers or [] if getattr(c, 'type', 'joystick') != 'keyboard']
+    pads.sort(key=lambda c: int(getattr(c, 'player_number', None) or getattr(c, 'player', 0) or 0))
+    ports: dict[str, str] = {}
+    used: set[int] = set()
+    for n, pad in enumerate(pads[:4], start=1):
+        try:
+            index = int(pad.index)
+        except (AttributeError, TypeError, ValueError):
+            continue
+        if 0 <= index < 4:
+            ports[f'pad.p{n}'] = f'pad{index + 1}'
+            used.add(index)
+    for n in range(1, 5):
+        ports.setdefault(f'pad.p{n}', 'none' if n - 1 in used else 'auto')
+    return ports
+
+
+def set_ini(values: dict[str, str], path: str = _INI) -> None:
+    """Sets key=value lines in xbased.ini, keeping the rest as it is."""
+    try:
+        with open(path, encoding='utf-8', errors='replace') as f:
+            lines = f.read().splitlines()
+    except OSError:
+        lines = []
+    todo = dict(values)
+    new = []
+    for line in lines:
+        key = line.split('=', 1)[0].strip()
+        if key in todo:
+            new.append(f'{key}={todo.pop(key)}')
+        else:
+            new.append(line)
+    new += [f'{k}={v}' for k, v in todo.items()]
+    if new != lines:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path + '.tmp', 'w', encoding='utf-8') as f:
+            f.write('\n'.join(new) + '\n')
+        os.replace(path + '.tmp', path)
+
+
+def configure_ports(get, controllers) -> None:
+    if (get('xbased_es_controllers') or '1') not in ('0', 'false'):
+        set_ini(player_ports(controllers))
 
 
 # batocera-launch emulator for xbased (Batocera 44 and later).
@@ -84,6 +144,7 @@ class Xbased(Emulator):
         return game_ratio(lambda key: self.config.get_str(key))
 
     async def configure(self) -> Command:
+        configure_ports(lambda key: self.config.get_str(key), self.controllers)
         return Command(
             [_LAUNCHER, str(game_path(Path(self.rom))), *options(self.config)],
             env={'SDL_JOYSTICK_HIDAPI': '0'},
