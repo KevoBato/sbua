@@ -719,8 +719,8 @@ def get_top_level() -> List[Tuple[str, str]]:
 # TOP_LEVEL will be initialized after translations load in play_splash_and_load()
 TOP_LEVEL = None
 
-# BUA Doctor (main screen): downloads and runs the latest checks each time
-DOCTOR_CMD = "curl -fsSL https://github.com/KevoBato/sbua/raw/refs/heads/main/bua-doctor/bua-doctor.sh | bash"
+# Supa Doc (main screen): it has its own screens; this runs it as a script instead
+DOCTOR_CMD = "curl -fsSL https://github.com/KevoBato/sbua/raw/refs/heads/main/supa-doc/supa-doc.sh | bash"
 
 SPECIAL_TOPLEVEL_RUN: Dict[str, str] = {
     # "Docker Menu" is a category in the UI
@@ -3554,7 +3554,11 @@ class MenuScreen(BaseScreen):
             push_screen(UpdaterScreen())
             return
         if name == t("doctor"):
-            push_screen(RunListScreen([(name, DOCTOR_CMD)], title=name))
+            try:
+                push_screen(SupaDocScreen())
+            except Exception as e:
+                print(f"[BUA] Supa Doc screen failed, running it as a script: {e}")
+                push_screen(RunListScreen([(name, DOCTOR_CMD)], title=name))
             return
         # category -> check list screen
         english_name = category_map.get(name, name)
@@ -5074,18 +5078,17 @@ class InteractiveDialog(BaseScreen):
                 checkbox_y = opt_rect.y + (opt_rect.h - checkbox_size) // 2
                 checkbox_rect = pygame.Rect(checkbox_x, checkbox_y, checkbox_size, checkbox_size)
 
-                # Box outline
-                pygame.draw.rect(screen, FG, checkbox_rect, width=2, border_radius=3)
-
-                # Checkmark if checked
+                # A tick badge when checked, an empty circle when not. On the
+                # selected row (filled with the accent) the badge gets a light
+                # edge so it still shows.
+                centre = checkbox_rect.center
+                radius = checkbox_size // 2 + S(2)
                 if self.checked[i]:
-                    # Draw X mark
-                    pygame.draw.line(screen, ACCENT,
-                                   (checkbox_x + S(4), checkbox_y + S(4)),
-                                   (checkbox_x + checkbox_size - S(4), checkbox_y + checkbox_size - S(4)), 3)
-                    pygame.draw.line(screen, ACCENT,
-                                   (checkbox_x + checkbox_size - S(4), checkbox_y + S(4)),
-                                   (checkbox_x + S(4), checkbox_y + checkbox_size - S(4)), 3)
+                    if i == self.idx:
+                        pygame.draw.circle(screen, FG, centre, radius + S(2))
+                    draw_check_badge(screen, centre, radius, SUCCESS)
+                else:
+                    pygame.draw.circle(screen, FG if i == self.idx else MUTED, centre, radius, max(2, S(2)))
 
                 text_x = checkbox_x + checkbox_size + S(15)
 
@@ -6129,6 +6132,995 @@ def job_verb(name: str) -> str:
     return t("uninstalling") if name.endswith(UNINSTALL_SUFFIX) else t("installing")
 
 
+# ---------------------------------------------------------------- Supa Doc
+# Supa Doc checks the add-ons, services, desktops and drives for problems and
+# fixes the ones you tick. The checks live in supa_doc.py (in this repo, under
+# supa-doc/extra), which is downloaded and run with --json; each line it
+# prints that starts with "SUPADOC " is one JSON message for these screens.
+
+SUPADOC_URL = "https://raw.githubusercontent.com/KevoBato/sbua/main/supa-doc/extra/supa_doc.py"
+SUPADOC_DIR = "/userdata/system/add-ons/supa-doc"
+SUPADOC_PY = SUPADOC_DIR + "/supa_doc.py"
+SUPADOC_WARN = (240, 176, 64)
+SUPADOC_FETCHED = False     # downloaded once per SBUA run
+SUPADOC_SYSTEM: Dict[str, str] = {}   # Batocera version, display, free space, from the last checkup
+SUPADOC_AREA_ICONS = {
+    "Desktop & F1": "monitor", "Services & startup": "power", "Emulators & ES": "games",
+    "Ports & scripts": "code", "Add-ons": "toolbox", "Storage": "trash", "Network & clock": "globe",
+}
+SUPADOC_SECRET = re.compile(r"pass(word|wd)?|token|secret|api[_-]?key|wifi|retroachievements|psk", re.I)
+
+BUILTIN_STRINGS.update({
+    "supadoc_home_sub": "Finds and fixes problems with add-ons, services and desktops",
+    "supadoc_checkup": "Run a checkup",
+    "supadoc_checkup_desc": "Checks {n} areas. Nothing changes until you choose a fix.",
+    "supadoc_logs": "Grab logs",
+    "supadoc_logs_desc": "The logs the developers ask for, and one file with all of them",
+    "supadoc_undo": "Undo a fix",
+    "supadoc_undo_desc": "Puts back what an earlier fix changed",
+    "supadoc_checking": "Checking {name}",
+    "supadoc_checking_sub": "{i} of {n} checks done  ·  {p} problems so far  ·  nothing is changed until you choose",
+    "supadoc_checked": "Checked {n} areas at {time}",
+    "supadoc_checking_machine": "Checking this machine…",
+    "supadoc_nothing_changed": "Nothing has been changed",
+    "supadoc_starting": "Getting Supa Doc ready…",
+    "supadoc_found": "{n} problems found",
+    "supadoc_found_one": "1 problem found",
+    "supadoc_found_sub": "{ok} of {n} checks passed  ·  everything changed is backed up and can be undone",
+    "supadoc_safe": "Safe fix",
+    "supadoc_review": "Review",
+    "supadoc_info": "Info",
+    "supadoc_what_fix_does": "WHAT THE FIX DOES",
+    "supadoc_nothing_to_fix": "Nothing to fix automatically",
+    "supadoc_fix_ticked": "Fix {n} ticked",
+    "supadoc_tick_some": "Tick a problem to fix",
+    "supadoc_ticked_status": "{n} of {m} fixes ticked",
+    "supadoc_fix_confirm": "Fix {n} problems?",
+    "supadoc_fix_confirm_backup": "Supa Doc backs up everything it changes, so you can undo it.",
+    "supadoc_fix_confirm_es": "EmulationStation restarts when you close SBUA.",
+    "supadoc_fixing": "Fixing {title}",
+    "supadoc_fixing_sub": "{i} of {n} fixes done  ·  please wait",
+    "supadoc_preparing": "Checking again before fixing…",
+    "supadoc_fixed": "{n} fixed",
+    "supadoc_fixed_some": "{n} fixed, {f} failed",
+    "supadoc_fixed_sub": "Backed up to {dir}",
+    "supadoc_fixed_es": "EmulationStation restarts when you close SBUA.",
+    "supadoc_check_again": "Check again",
+    "supadoc_done": "Done",
+    "supadoc_healthy": "All healthy",
+    "supadoc_healthy_sub": "{ok} of {n} checks passed. Your add-ons, services and desktops look good.",
+    "supadoc_errors": "{n} checks could not run; see Supa Doc's log in Grab logs.",
+    "supadoc_failed": "Supa Doc could not start",
+    "supadoc_failed_body": "It could not be downloaded, and there is no copy on this machine yet. Check the network and try again.",
+    "supadoc_logs_sub": "Logs the developers may ask for. X saves them all in one file.",
+    "supadoc_save_all": "Save all for the developers",
+    "supadoc_saving": "Saving the logs…",
+    "supadoc_saved": "Logs saved",
+    "supadoc_saved_body": "Saved {size} to {path}",
+    "supadoc_saved_share": "On a PC, open {share}",
+    "supadoc_saved_note": "Send this file to the developers. Lines that may hold passwords, keys or Wi-Fi details were removed.",
+    "supadoc_no_logs": "No logs found",
+    "supadoc_view": "View",
+    "supadoc_ago_min": "{n} min ago",
+    "supadoc_ago_hour": "{n} h ago",
+    "supadoc_ago_day": "{n} d ago",
+    "supadoc_undo_sub": "Each run of fixes can be put back as it was",
+    "supadoc_no_undo": "Nothing to undo yet",
+    "supadoc_undo_confirm": "Undo this run of fixes?",
+    "supadoc_undone": "Undone",
+    "supadoc_fixes": "{n} fixes",
+    "hint_tick": "Tick",
+    "hint_fix": "Fix ticked",
+    "hint_page_up": "Page up",
+    "hint_page_down": "Page down",
+})
+
+
+def supadoc_fetch() -> str:
+    """Download the newest supa_doc.py (once per SBUA run). Returns an error,
+    or "" when there is a copy to run, even an older one when offline."""
+    global SUPADOC_FETCHED
+    if SUPADOC_FETCHED and os.path.isfile(SUPADOC_PY):
+        return ""   # tried already this run: use the copy there is
+    SUPADOC_FETCHED = True
+    try:
+        data = fetch_url_with_retry(SUPADOC_URL, {"User-Agent": "SBUA"}, timeout=10, retries=1)
+        compile(data, "supa_doc.py", "exec")   # never replace a good copy with a broken one
+        os.makedirs(SUPADOC_DIR, exist_ok=True)
+        with open(SUPADOC_PY + ".new", "wb") as f:
+            f.write(data)
+        os.replace(SUPADOC_PY + ".new", SUPADOC_PY)
+    except Exception as e:
+        if not os.path.isfile(SUPADOC_PY):
+            return str(e) or "download failed"
+    return ""
+
+
+def supadoc_run(args: List[str], sink: list):
+    """Run supa_doc.py --json <args> in the background. Its messages are
+    appended to sink as dicts; {"t": "exit"} comes last. Add-on reinstalls it
+    runs get a dialog that answers yes, so nothing waits for a reply."""
+    def worker():
+        err = supadoc_fetch()
+        if err:
+            sink.append({"t": "error", "error": err})
+            sink.append({"t": "exit"})
+            return
+        script = 'dialog(){ return 0; }; export -f dialog; exec python3 "$0" "$@"'
+        try:
+            p = subprocess.Popen(["bash", "-c", script, SUPADOC_PY, "--json", *args], stdout=subprocess.PIPE,
+                                 stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, text=True, errors="replace")
+            for line in p.stdout:
+                if line.startswith("SUPADOC "):
+                    try:
+                        sink.append(json.loads(line[8:]))
+                    except ValueError:
+                        pass
+            p.wait()
+        except Exception as e:
+            sink.append({"t": "error", "error": str(e)})
+        sink.append({"t": "exit"})
+    threading.Thread(target=worker, daemon=True).start()
+
+
+def supadoc_ring(center, r: int, frac: float, color, width: int):
+    """A smooth progress ring, drawn at 4x and scaled down."""
+    k = 4
+    big = r * k
+    surf = pygame.Surface((2 * big + 4, 2 * big + 4), pygame.SRCALPHA)
+    c = (big + 2, big + 2)
+    pygame.draw.circle(surf, TRACK, c, big)
+    pygame.draw.circle(surf, (0, 0, 0, 0), c, big - width * k)
+    frac = max(0.0, min(frac, 0.9999))
+    if frac > 0:
+        n = max(2, int(180 * frac))
+        ri = big - width * k
+        outer = [(c[0] + big * math.cos(-math.pi / 2 + 2 * math.pi * frac * i / n),
+                  c[1] + big * math.sin(-math.pi / 2 + 2 * math.pi * frac * i / n)) for i in range(n + 1)]
+        inner = [(c[0] + ri * math.cos(-math.pi / 2 + 2 * math.pi * frac * i / n),
+                  c[1] + ri * math.sin(-math.pi / 2 + 2 * math.pi * frac * i / n)) for i in range(n, -1, -1)]
+        pygame.draw.polygon(surf, color, outer + inner)
+    small = pygame.transform.smoothscale(surf, (2 * r + 1, 2 * r + 1))
+    screen.blit(small, small.get_rect(center=center))
+
+
+def supadoc_header(subtitle: str) -> int:
+    """Supa Doc's icon, name and subtitle, and the system's details on the
+    right. Returns where the content starts."""
+    f = UI_FONTS
+    x, y = S(48), S(30)
+    box = pygame.Rect(x, y, S(56), S(56))
+    pygame.draw.rect(screen, CARD, box, border_radius=S(14))
+    draw_icon(screen, "doctor", box.center, S(34), ACCENT)
+    draw_text(screen, "Supa Doc", f["hero"], FG, (box.right + S(16), y + S(2)))
+    draw_text(screen, fit_text(subtitle, f["small"], W // 2), f["small"], MUTED, (box.right + S(16), y + S(36)))
+    chips = [SUPADOC_SYSTEM.get(k, "") for k in ("version", "display", "board", "free")]
+    cx = W - S(48)
+    for c in reversed([c for c in chips if c]):
+        cx -= f["small"].size(c)[0] + S(20)
+        draw_chip(screen, c, f["small"], (cx, y + S(16)), TEXT_SOFT, CARD)
+        cx -= S(8)
+    return box.bottom + S(22)
+
+
+def supadoc_sev(sev: str):
+    """A finding's severity: its label and colour."""
+    return {"safe": (t("supadoc_safe"), SUCCESS), "review": (t("supadoc_review"), SUPADOC_WARN)}.get(
+        sev, (t("supadoc_info"), MUTED))
+
+
+def supadoc_texts(x: dict) -> Tuple[str, str]:
+    """A finding's description without its fix, and the fix without "Fix:"."""
+    fix = (x.get("fix_summary") or "").strip()
+    detail = (x.get("detail") or "").replace(fix, "").strip() if fix else (x.get("detail") or "").strip()
+    if fix.lower().startswith("fix:"):
+        fix = fix[4:].strip()
+    return detail, fix[:1].upper() + fix[1:]
+
+
+def supadoc_ago(mtime: float) -> str:
+    mins = max(0, int((time.time() - mtime) // 60))
+    if mins < 60:
+        return t("supadoc_ago_min").replace("{n}", str(mins))
+    if mins < 48 * 60:
+        return t("supadoc_ago_hour").replace("{n}", str(mins // 60))
+    return t("supadoc_ago_day").replace("{n}", str(mins // 1440))
+
+
+def supadoc_size(n: float) -> str:
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1024 or unit == "GB":
+            return f"{n:.0f} {unit}" if unit in ("B", "KB") else f"{n:.1f} {unit}"
+        n /= 1024
+    return ""
+
+
+def supadoc_nav(events):
+    """(dx, dy) from the d-pad, arrow keys and analog stick this frame."""
+    dx = dy = 0
+    av, ah = process_analog_navigation(events)
+    dx, dy = ah, av
+    for e in events:
+        if e.type == pygame.KEYDOWN:
+            dx += {pygame.K_LEFT: -1, pygame.K_RIGHT: 1}.get(e.key, 0)
+            dy += {pygame.K_UP: -1, pygame.K_DOWN: 1}.get(e.key, 0)
+        elif e.type == pygame.JOYHATMOTION:
+            dx += e.value[0]
+            dy -= e.value[1]
+    return max(-1, min(1, dx)), max(-1, min(1, dy))
+
+
+def supadoc_buttons(events) -> set:
+    """The buttons pressed this frame, by name; keys count as buttons too."""
+    out = set()
+    keys = {pygame.K_RETURN: "A", pygame.K_KP_ENTER: "A", pygame.K_ESCAPE: "B", pygame.K_BACKSPACE: "B",
+            pygame.K_x: "X", pygame.K_y: "Y", pygame.K_SPACE: "START", pygame.K_PAGEUP: "LB",
+            pygame.K_PAGEDOWN: "RB"}
+    pads = {BTN_A: "A", BTN_B: "B", BTN_X: "X", BTN_Y: "Y", BTN_START: "START", BTN_LB: "LB", BTN_RB: "RB"}
+    for e in events:
+        if e.type == pygame.QUIT:
+            clean_exit(0)
+        if e.type == pygame.KEYDOWN and e.key in keys:
+            out.add(keys[e.key])
+        if e.type == pygame.JOYBUTTONDOWN and e.button in pads:
+            out.add(pads[e.button])
+    return out
+
+
+class SupaDocScreen(BaseScreen):
+    """Home: a checkup, logs, undo. Then the checkup's progress, the problems
+    it found (or All healthy), and the fixes as they run."""
+
+    def __init__(self):
+        self.mode = "home"   # home, checking, results, healthy, fixing, fixed, failed
+        self.home_idx = 0
+        self.msgs: list = []
+        self.reset_scan()
+
+    def reset_scan(self):
+        self.total = 32
+        self.checks: List[dict] = []     # {"name", "status"}: waiting, running, ok, problem, error
+        self.findings: List[dict] = []
+        self.ticked: Dict[str, bool] = {}
+        self.idx = 0
+        self.fixes: List[dict] = []      # {"key", "title", "state": waiting/running/ok/failed, "result"}
+        self.backup = ""
+        self.restart_es = False
+        self.when = ""
+
+    # ---------------------------------------------------------------- running
+    def start_scan(self):
+        self.reset_scan()
+        self.mode = "checking"
+        self.msgs = []
+        supadoc_run([], self.msgs)
+
+    def start_fix(self):
+        keys = [f["key"] for f in self.findings if f["has_fix"] and self.ticked.get(f["key"])]
+        if not keys:
+            return
+        self.fixes = [{"key": f["key"], "title": f["title"], "state": "waiting", "result": ""}
+                      for f in self.findings if f["key"] in keys]
+        self.preparing = True
+        self.mode = "fixing"
+        self.msgs = []
+        supadoc_run(["--fix", *keys], self.msgs)
+
+    def update(self):
+        while self.msgs:
+            self.on_msg(self.msgs.pop(0))
+
+    def on_msg(self, m: dict):
+        kind = m.get("t")
+        if kind == "error":
+            self.error = m.get("error", "")
+            self.mode = "failed"
+        elif kind == "start":
+            self.total = m.get("total", self.total)
+            SUPADOC_SYSTEM.update({k: v for k, v in (m.get("system") or {}).items() if v})
+            self.checks = [{"name": "", "status": "waiting"} for _ in range(self.total)]
+        elif kind == "checking" and m.get("i", -1) < len(self.checks):
+            self.checks[m["i"]] = {"name": m.get("name", ""), "status": "running"}
+        elif kind == "check" and m.get("i", -1) < len(self.checks):
+            self.checks[m["i"]] = {"name": m.get("name", ""), "status": m.get("status", "ok")}
+            for f in m.get("findings", []):
+                self.findings.append(f)
+                self.ticked[f["key"]] = bool(f.get("has_fix") and f.get("on"))
+        elif kind == "done":
+            order = list(SUPADOC_AREA_ICONS)
+            self.findings.sort(key=lambda f: order.index(f["area"]) if f.get("area") in order else len(order))
+            self.when = time.strftime("%H:%M")
+            self.idx = 0
+            self.mode = "results" if self.findings else "healthy"
+        elif kind == "preparing":
+            self.preparing = True
+        elif kind in ("fixing", "fixed"):
+            self.preparing = False
+            for fx in self.fixes:
+                if fx["key"] == m.get("key"):
+                    if kind == "fixing":
+                        fx["state"] = "running"
+                    else:
+                        fx["state"] = "ok" if m.get("ok") else "failed"
+                        fx["result"] = m.get("result", "")
+        elif kind == "finish":
+            self.backup = m.get("backup", "")
+            self.restart_es = bool(m.get("restart_es"))
+            if self.restart_es:
+                try:
+                    open("/tmp/bua_killall_es_deferred", "a").close()
+                except OSError:
+                    pass
+            for fx in self.fixes:
+                if fx["state"] in ("waiting", "running"):
+                    fx["state"], fx["result"] = "ok", "already fixed"
+            self.mode = "fixed"
+        elif kind == "exit" and self.mode in ("checking", "fixing"):
+            self.error = ""
+            self.mode = "failed"
+
+    # ---------------------------------------------------------------- input
+    def handle(self, events):
+        dx, dy = supadoc_nav(events)
+        b = supadoc_buttons(events)
+        mode = self.mode
+        if mode == "home":
+            if dx or dy:
+                self.home_idx = (self.home_idx + (dx or dy)) % 3
+            if "A" in b:
+                [self.start_scan, lambda: push_screen(SupaDocLogsScreen()),
+                 lambda: push_screen(SupaDocUndoScreen())][self.home_idx]()
+            elif "B" in b:
+                pop_screen()
+        elif mode == "checking":
+            if "B" in b:   # checking only reads, so it can stop at any time
+                self.msgs = []
+                self.mode = "home"
+        elif mode == "results":
+            if dy and self.findings:
+                self.idx = max(0, min(len(self.findings) - 1, self.idx + dy))
+            f = self.findings[self.idx] if self.findings else None
+            if "A" in b and f and f.get("has_fix"):
+                self.ticked[f["key"]] = not self.ticked.get(f["key"])
+            if "START" in b or "X" in b:
+                self.confirm_fix()
+            if "Y" in b:
+                push_screen(SupaDocUndoScreen())
+            if "B" in b:
+                self.mode = "home"
+        elif mode == "healthy":
+            if "Y" in b:
+                push_screen(SupaDocUndoScreen())
+            elif "A" in b or "B" in b:
+                self.mode = "home"
+        elif mode == "fixed":
+            if "A" in b:
+                self.start_scan()
+            elif "B" in b:
+                self.mode = "home"
+        elif mode == "failed":
+            if "A" in b or "B" in b:
+                self.mode = "home"
+        # fixing: no way out until it finishes, so a fix is never cut off
+
+    def confirm_fix(self):
+        chosen = [f for f in self.findings if f.get("has_fix") and self.ticked.get(f["key"])]
+        if not chosen:
+            return
+        lines = ["- " + f["title"] for f in chosen[:8]]
+        if len(chosen) > 8:
+            lines.append(f"… +{len(chosen) - 8}")
+        lines += ["", t("supadoc_fix_confirm_backup")]
+        if any(f.get("restart_es") for f in chosen):
+            lines.append(t("supadoc_fix_confirm_es"))
+        push_screen(ConfirmDialog(t("supadoc_fix_confirm").replace("{n}", str(len(chosen))), lines,
+                                  self.start_fix, lambda: None))
+
+    # ---------------------------------------------------------------- drawing
+    def draw(self):
+        draw_background(screen)
+        getattr(self, "draw_" + self.mode)()
+
+    def hero(self, top: int) -> pygame.Rect:
+        rect = pygame.Rect(S(48), top, W - S(96), S(132))
+        draw_tile(screen, rect, radius=S(18))
+        return rect
+
+    def draw_home(self):
+        f = UI_FONTS
+        top = supadoc_header(t("supadoc_home_sub"))
+        items = [("doctor", t("supadoc_checkup"), t("supadoc_checkup_desc").replace("{n}", str(self.total))),
+                 ("search", t("supadoc_logs"), t("supadoc_logs_desc")),
+                 ("update", t("supadoc_undo"), t("supadoc_undo_desc"))]
+        gap = S(24)
+        tw = (W - S(96) - 2 * gap) // 3
+        th = min(S(340), H - top - S(54) - S(60))
+        y = top + max(0, (H - S(54) - top - th) // 2 - S(20))
+        for i, (icon, title, desc) in enumerate(items):
+            r = pygame.Rect(S(48) + i * (tw + gap), y, tw, th)
+            sel = i == self.home_idx
+            touch_item(self, i, r, "home_idx")
+            draw_tile(screen, r, sel, radius=S(22))
+            c = (r.centerx, r.y + S(96))
+            pygame.draw.circle(screen, PANEL_DARK, c, S(60))
+            draw_icon(screen, icon, c, S(64), ACCENT if sel else ICON_IDLE)
+            img = f["hero"].render(fit_text(title, f["hero"], r.w - S(40)), True, FG)
+            screen.blit(img, img.get_rect(midtop=(r.centerx, c[1] + S(80))))
+            yy = c[1] + S(80) + f["hero"].get_height() + S(10)
+            for ln in wrap(desc, r.w - S(56), f["body"])[:3]:
+                img = f["body"].render(ln, True, MUTED)
+                screen.blit(img, img.get_rect(midtop=(r.centerx, yy)))
+                yy += f["body"].get_height() + S(2)
+        draw_footer(screen, f"A={t('hint_select')}|B={t('hint_return')}")
+
+    def draw_checking(self):
+        f = UI_FONTS
+        top = supadoc_header(t("supadoc_checking_machine"))
+        hero = self.hero(top)
+        done = sum(1 for c in self.checks if c["status"] in ("ok", "problem", "error"))
+        n = max(1, len(self.checks) or self.total)
+        c = (hero.x + S(70), hero.centery)
+        supadoc_ring(c, S(44), done / n, ACCENT, S(8))
+        pct = f["tile"].render(f"{int(100 * done / n)}%", True, FG)
+        screen.blit(pct, pct.get_rect(center=c))
+        running = next((x["name"] for x in self.checks if x["status"] == "running"), "")
+        title = t("supadoc_checking").replace("{name}", running) if running else t("supadoc_starting")
+        tx = hero.x + S(140)
+        draw_text(screen, fit_text(title, f["hero"], hero.right - tx - S(24)), f["hero"], FG, (tx, hero.y + S(28)))
+        sub = (t("supadoc_checking_sub").replace("{i}", str(done)).replace("{n}", str(n))
+               .replace("{p}", str(len(self.findings))))
+        draw_text(screen, fit_text(sub, f["body"], hero.right - tx - S(24)), f["body"], MUTED, (tx, hero.y + S(76)))
+        # one tile per check
+        gy = hero.bottom + S(24)
+        avail = H - S(54) - S(16) - gy
+        cols = 3
+        pitch = S(52)
+        while cols < 6 and ((len(self.checks) + cols - 1) // cols) * pitch > avail:
+            cols += 1
+        rows = max(1, (len(self.checks) + cols - 1) // cols)
+        pitch = min(pitch, avail // rows)
+        gap = S(14)
+        cw = (W - S(96) - gap * (cols - 1)) // cols
+        th = pitch - S(8)
+        font = f["body"] if cols <= 3 else f["small"]
+        for i, ck in enumerate(self.checks):
+            r = pygame.Rect(S(48) + (i % cols) * (cw + gap), gy + (i // cols) * pitch, cw, th)
+            st = ck["status"]
+            draw_tile(screen, r, st == "running", radius=S(10))
+            br = max(S(8), min(S(12), th // 3))
+            cc = (r.x + S(14) + br, r.centery)
+            if st == "ok":
+                draw_check_badge(screen, cc, br, SUCCESS)
+            elif st in ("problem", "error"):
+                pygame.draw.circle(screen, SUPADOC_WARN if st == "problem" else MUTED, cc, br)
+                e = f["small"].render("!", True, (30, 20, 10))
+                screen.blit(e, e.get_rect(center=cc))
+            elif st == "running":
+                draw_spinner(screen, cc, br, ACCENT)
+            else:
+                pygame.draw.circle(screen, TRACK, cc, br, max(2, S(2)))
+            name = ck["name"] or "…"
+            draw_text(screen, fit_text(name, font, r.right - cc[0] - br - S(24)), font,
+                      MUTED if st == "waiting" else FG, (cc[0] + br + S(12), r.centery - font.get_height() // 2))
+        draw_footer(screen, f"B={t('hint_cancel')}", status=t("supadoc_nothing_changed"))
+
+    def counts(self):
+        out = {"safe": 0, "review": 0, "info": 0}
+        for x in self.findings:
+            out[x.get("severity", "info")] = out.get(x.get("severity", "info"), 0) + 1
+        return out
+
+    def draw_results(self):
+        f = UI_FONTS
+        n_checks = len(self.checks) or self.total
+        bad_checks = sum(1 for c in self.checks if c["status"] == "problem")
+        errors = sum(1 for c in self.checks if c["status"] == "error")
+        top = supadoc_header(t("supadoc_checked").replace("{n}", str(n_checks)).replace("{time}", self.when))
+        hero = self.hero(top)
+        nf = len(self.findings)
+        c = (hero.x + S(70), hero.centery)
+        supadoc_ring(c, S(44), (n_checks - bad_checks) / max(1, n_checks), ACCENT, S(8))
+        num = f["display"].render(str(nf), True, FG)
+        screen.blit(num, num.get_rect(center=c))
+        tx = hero.x + S(140)
+        counts = self.counts()
+        pills_w = 3 * S(96) + 2 * S(10) + S(24)
+        text_w = hero.right - pills_w - tx - S(16)
+        title = t("supadoc_found_one") if nf == 1 else t("supadoc_found").replace("{n}", str(nf))
+        draw_text(screen, fit_text(title, f["hero"], text_w), f["hero"], FG, (tx, hero.y + S(28)))
+        sub = t("supadoc_found_sub").replace("{ok}", str(n_checks - bad_checks - errors)).replace("{n}", str(n_checks))
+        draw_text(screen, fit_text(sub, f["body"], text_w), f["body"], MUTED, (tx, hero.y + S(76)))
+        px = hero.right - S(24)
+        for sev in ("info", "review", "safe"):
+            label, color = supadoc_sev(sev)
+            label = label.split()[0]
+            px -= S(96)
+            r = pygame.Rect(px, hero.y + S(30), S(96), S(72))
+            pygame.draw.rect(screen, PANEL_DARK, r, border_radius=S(12))
+            v = f["hero"].render(str(counts.get(sev, 0)), True, color)
+            screen.blit(v, v.get_rect(midtop=(r.centerx, r.y + S(6))))
+            lab = f["small"].render(label, True, MUTED)
+            screen.blit(lab, lab.get_rect(midbottom=(r.centerx, r.bottom - S(6))))
+            px -= S(10)
+
+        # the problems, grouped by area, on the left
+        ly = hero.bottom + S(22)
+        bottom = H - S(54) - S(16)
+        lw = int((W - S(96)) * 0.58)
+        row_h, gap, head_h = S(60), S(8), S(28)
+        layout, y, area = [], 0, None   # (kind, index or area, y)
+        for i, x in enumerate(self.findings):
+            if x.get("area") != area:
+                area = x.get("area")
+                layout.append(("head", area, y))
+                y += head_h
+            layout.append(("row", i, y))
+            y += row_h + gap
+        sel_y = next(yy for kind, i, yy in layout if kind == "row" and i == self.idx)
+        view = bottom - ly
+        scroll = max(0, min(sel_y - view // 2, y - view)) if y > view else 0
+        clip = screen.get_clip()
+        screen.set_clip(pygame.Rect(S(40), ly - S(4), lw + S(16), view + S(8)))
+        for kind, i, yy in layout:
+            yy = ly + yy - scroll
+            if yy + row_h < ly - S(4) or yy > bottom:
+                continue
+            if kind == "head":
+                draw_text(screen, (i or "").upper(), f["small"], ACCENT, (S(54), yy + S(2)))
+                continue
+            x = self.findings[i]
+            sel = i == self.idx
+            r = pygame.Rect(S(48), yy, lw, row_h)
+            touch_item(self, i, r)
+            draw_tile(screen, r, sel, radius=S(12))
+            icon = SUPADOC_AREA_ICONS.get(x.get("area"), "toolbox")
+            draw_icon(screen, icon, (r.x + S(32), r.centery), S(28), ACCENT if sel else ICON_IDLE)
+            label, color = supadoc_sev(x.get("severity", "info"))
+            chip_w = f["small"].size(label)[0] + S(20)
+            right = r.right - S(16) - S(26) - S(14)
+            draw_chip(screen, label, f["small"], (right - chip_w, r.centery - f["small"].get_height() // 2 - S(4)),
+                      color, PANEL_DARK)
+            bc = (r.right - S(16) - S(13), r.centery)
+            if x.get("has_fix"):
+                if self.ticked.get(x["key"]):
+                    draw_check_badge(screen, bc, S(13), SUCCESS if sel else ACCENT)
+                else:
+                    pygame.draw.circle(screen, FG if sel else MUTED, bc, S(13), max(2, S(2)))
+            tx = r.x + S(62)
+            tw = right - chip_w - S(12) - tx
+            detail = supadoc_texts(x)[0].splitlines()
+            sub = detail[0] if detail else ""
+            draw_text(screen, fit_text(x["title"], f["tile"], tw), f["tile"], FG, (tx, r.y + S(7)))
+            draw_text(screen, fit_text(sub, f["small"], tw), f["small"], MUTED, (tx, r.y + S(34)))
+        screen.set_clip(clip)
+
+        # the selected problem in full, on the right
+        x = self.findings[self.idx]
+        panel = pygame.Rect(S(48) + lw + S(24), ly, W - S(48) - (S(48) + lw + S(24)), bottom - ly)
+        pygame.draw.rect(screen, FIELD, panel, border_radius=S(18))
+        x0, y = panel.x + S(26), panel.y + S(22)
+        pw = panel.w - S(52)
+        draw_text(screen, (x.get("area") or "").upper(), f["small"], ACCENT, (x0, y))
+        y += S(24)
+        for ln in wrap(x["title"], pw, f["hero"])[:2]:
+            draw_text(screen, ln, f["hero"], FG, (x0, y))
+            y += f["hero"].get_height() + S(2)
+        label, color = supadoc_sev(x.get("severity", "info"))
+        draw_chip(screen, label, f["small"], (x0, y + S(4)), color, CARD)
+        y += f["small"].get_height() + S(22)
+        bh = S(48)
+        btn_top = panel.bottom - S(20) - bh
+        detail_text, fix_text = supadoc_texts(x)
+        fix_lines = wrap(fix_text or t("supadoc_nothing_to_fix"), pw - S(36), f["body"])[:4]
+        box_h = S(40) + len(fix_lines) * (f["body"].get_height() + S(2)) + S(12)
+        box_top = btn_top - S(14) - box_h
+        lh = f["body"].get_height() + S(2)
+        # the description, in the smaller font if the body font would not fit
+        for font in (f["body"], f["small"]):
+            dl = [ln for raw in detail_text.splitlines() for ln in (wrap(raw, pw, font) or [""])]
+            dlh = font.get_height() + S(2)
+            if y + dlh * len(dl) <= box_top - S(8):
+                break
+        for ln in dl:
+            if y + dlh > box_top - S(8):
+                break
+            draw_text(screen, ln, font, TEXT_SOFT, (x0, y))
+            y += dlh
+        box = pygame.Rect(x0, box_top, pw, box_h)
+        pygame.draw.rect(screen, CARD, box, border_radius=S(12))
+        draw_text(screen, t("supadoc_what_fix_does"), f["small"], SUCCESS if x.get("has_fix") else MUTED,
+                  (box.x + S(18), box.y + S(12)))
+        yy = box.y + S(38)
+        for ln in fix_lines:
+            draw_text(screen, ln, f["body"], FG, (box.x + S(18), yy))
+            yy += lh
+        n_ticked = sum(1 for q in self.findings if q.get("has_fix") and self.ticked.get(q["key"]))
+        n_fixable = sum(1 for q in self.findings if q.get("has_fix"))
+        btn = pygame.Rect(x0, btn_top, pw, bh)
+        if n_ticked:
+            touch_action(self, btn, lambda: [pygame.event.Event(pygame.JOYBUTTONDOWN, button=BTN_START, joy=0)])
+            draw_action_button(btn, "START", t("supadoc_fix_ticked").replace("{n}", str(n_ticked)), True, centered=True)
+        elif n_fixable:
+            draw_action_button(btn, "A", t("supadoc_tick_some"), False, centered=True)
+        status = t("supadoc_ticked_status").replace("{n}", str(n_ticked)).replace("{m}", str(n_fixable)) \
+            if n_fixable else ""
+        if errors:
+            status = t("supadoc_errors").replace("{n}", str(errors))
+        hints = f"A={t('hint_tick')}|START={t('hint_fix')}|Y={t('supadoc_undo')}|B={t('hint_return')}" \
+            if n_fixable else f"Y={t('supadoc_undo')}|B={t('hint_return')}"
+        draw_footer(screen, hints, status=status)
+
+    def draw_healthy(self):
+        f = UI_FONTS
+        n = len(self.checks) or self.total
+        errors = sum(1 for c in self.checks if c["status"] == "error")
+        top = supadoc_header(t("supadoc_checked").replace("{n}", str(n)).replace("{time}", self.when))
+        card = pygame.Rect(0, 0, min(W - S(96), S(780)), S(440))
+        card.center = (W // 2, (top + H - S(54)) // 2)
+        draw_tile(screen, card, radius=S(22))
+        c = (card.centerx, card.y + S(118))
+        pygame.draw.circle(screen, PANEL_DARK, c, S(70))
+        supadoc_ring(c, S(70), 1.0, SUCCESS, S(10))
+        draw_icon(screen, "doctor", c, S(64), SUCCESS)
+        t1 = f["display"].render(t("supadoc_healthy"), True, FG)
+        screen.blit(t1, t1.get_rect(midtop=(card.centerx, c[1] + S(88))))
+        sub = t("supadoc_healthy_sub").replace("{ok}", str(n - errors)).replace("{n}", str(n))
+        yy = c[1] + S(88) + t1.get_height() + S(8)
+        for ln in wrap(sub, card.w - S(80), f["body"])[:2] + (
+                wrap(t("supadoc_errors").replace("{n}", str(errors)), card.w - S(80), f["small"])[:2] if errors else []):
+            img = f["body"].render(ln, True, MUTED)
+            screen.blit(img, img.get_rect(midtop=(card.centerx, yy)))
+            yy += f["body"].get_height() + S(2)
+        bw = S(240)
+        b1 = pygame.Rect(card.centerx - bw - S(8), card.bottom - S(76), bw, S(48))
+        b2 = pygame.Rect(card.centerx + S(8), card.bottom - S(76), bw, S(48))
+        touch_action(self, b1, lambda: [pygame.event.Event(pygame.JOYBUTTONDOWN, button=BTN_A, joy=0)])
+        touch_action(self, b2, lambda: [pygame.event.Event(pygame.JOYBUTTONDOWN, button=BTN_Y, joy=0)])
+        draw_action_button(b1, "A", t("supadoc_done"), True, centered=True)
+        draw_action_button(b2, "Y", t("supadoc_undo"), False, centered=True)
+        draw_footer(screen, f"A={t('supadoc_done')}|Y={t('supadoc_undo')}|B={t('hint_return')}")
+
+    def draw_fix_list(self, top: int):
+        f = UI_FONTS
+        y = top
+        for fx in self.fixes:
+            if y + S(56) > H - S(70):
+                break
+            r = pygame.Rect(S(48), y, W - S(96), S(56))
+            draw_tile(screen, r, fx["state"] == "running", radius=S(12))
+            cc = (r.x + S(32), r.centery)
+            if fx["state"] == "ok":
+                draw_check_badge(screen, cc, S(13), SUCCESS)
+            elif fx["state"] == "failed":
+                draw_cross_badge(screen, cc, S(13), (220, 90, 90))
+            elif fx["state"] == "running":
+                draw_spinner(screen, cc, S(13), ACCENT)
+            else:
+                pygame.draw.circle(screen, TRACK, cc, S(13), max(2, S(2)))
+            tx = r.x + S(62)
+            res = fx["result"].splitlines()[0] if fx["result"] else ""
+            rw = f["small"].size(res)[0] if res else 0
+            rw = min(rw, r.w // 2)
+            draw_text(screen, fit_text(fx["title"], f["tile"], r.right - tx - rw - S(40)), f["tile"], FG,
+                      (tx, r.centery - f["tile"].get_height() // 2))
+            if res:
+                color = (220, 90, 90) if fx["state"] == "failed" else MUTED
+                img = f["small"].render(fit_text(res, f["small"], rw), True, color)
+                screen.blit(img, (r.right - S(20) - img.get_width(), r.centery - img.get_height() // 2))
+            y += S(64)
+
+    def draw_fixing(self):
+        f = UI_FONTS
+        top = supadoc_header(t("supadoc_preparing"))
+        hero = self.hero(top)
+        done = sum(1 for x in self.fixes if x["state"] in ("ok", "failed"))
+        n = max(1, len(self.fixes))
+        c = (hero.x + S(70), hero.centery)
+        supadoc_ring(c, S(44), done / n, ACCENT, S(8))
+        draw_spinner(screen, c, S(20), ACCENT)
+        running = next((x["title"] for x in self.fixes if x["state"] == "running"), "")
+        title = t("supadoc_fixing").replace("{title}", running) if running else t("supadoc_preparing")
+        tx = hero.x + S(140)
+        draw_text(screen, fit_text(title, f["hero"], hero.right - tx - S(24)), f["hero"], FG, (tx, hero.y + S(28)))
+        sub = t("supadoc_fixing_sub").replace("{i}", str(done)).replace("{n}", str(n))
+        draw_text(screen, sub, f["body"], MUTED, (tx, hero.y + S(76)))
+        self.draw_fix_list(hero.bottom + S(22))
+        draw_footer(screen, "", status=t("supadoc_fix_confirm_backup"))
+
+    def draw_fixed(self):
+        f = UI_FONTS
+        top = supadoc_header(t("supadoc_done"))
+        hero = self.hero(top)
+        ok = sum(1 for x in self.fixes if x["state"] == "ok")
+        bad = len(self.fixes) - ok
+        c = (hero.x + S(70), hero.centery)
+        supadoc_ring(c, S(44), 1.0, SUCCESS if not bad else SUPADOC_WARN, S(8))
+        if bad:
+            draw_cross_badge(screen, c, S(22), (220, 90, 90))
+        else:
+            draw_check_badge(screen, c, S(22), SUCCESS)
+        tx = hero.x + S(140)
+        title = (t("supadoc_fixed_some").replace("{n}", str(ok)).replace("{f}", str(bad)) if bad
+                 else t("supadoc_fixed").replace("{n}", str(ok)))
+        draw_text(screen, title, f["hero"], FG, (tx, hero.y + S(28)))
+        if self.backup:
+            sub = t("supadoc_fixed_sub").replace("{dir}", self.backup)
+            draw_text(screen, fit_text(sub, f["body"], hero.right - tx - S(24)), f["body"], MUTED, (tx, hero.y + S(76)))
+        self.draw_fix_list(hero.bottom + S(22))
+        draw_footer(screen, f"A={t('supadoc_check_again')}|B={t('hint_return')}",
+                    status=t("supadoc_fixed_es") if self.restart_es else "")
+
+    def draw_failed(self):
+        f = UI_FONTS
+        top = supadoc_header("")
+        card = pygame.Rect(0, 0, min(W - S(96), S(780)), S(320))
+        card.center = (W // 2, (top + H - S(54)) // 2)
+        draw_tile(screen, card, radius=S(22))
+        c = (card.centerx, card.y + S(80))
+        draw_cross_badge(screen, c, S(36), (220, 90, 90))
+        img = f["hero"].render(t("supadoc_failed"), True, FG)
+        screen.blit(img, img.get_rect(midtop=(card.centerx, c[1] + S(52))))
+        yy = c[1] + S(52) + img.get_height() + S(10)
+        body = t("supadoc_failed_body") + (f" ({self.error[:120]})" if getattr(self, "error", "") else "")
+        for ln in wrap(body, card.w - S(80), f["body"])[:4]:
+            img = f["body"].render(ln, True, MUTED)
+            screen.blit(img, img.get_rect(midtop=(card.centerx, yy)))
+            yy += f["body"].get_height() + S(2)
+        draw_footer(screen, f"A={t('ok')}|B={t('hint_return')}")
+
+
+def supadoc_read_tail(path: str, max_bytes: int = 96 * 1024) -> List[str]:
+    """The end of a log, with lines that may hold passwords or keys hidden."""
+    try:
+        with open(path, "rb") as fh:
+            fh.seek(0, os.SEEK_END)
+            size = fh.tell()
+            fh.seek(max(0, size - max_bytes))
+            text = fh.read().decode("utf-8", "replace")
+    except OSError as e:
+        return [str(e)]
+    lines = text.replace("\r", "").replace("\t", "    ").split("\n")
+    if size > max_bytes:
+        lines = lines[1:]   # the first line is cut part-way
+    return ["••••" if SUPADOC_SECRET.search(ln) else ln for ln in lines]
+
+
+class SupaDocLogsScreen(BaseScreen):
+    """Grab logs: the logs developers ask for, grouped, with the end of the
+    selected one; X saves all of them in one file for the developers."""
+
+    def __init__(self):
+        self.logs: List[dict] = []
+        self.idx = 0
+        self.loading = True
+        self.saving = False
+        self.msgs: list = []
+        self.preview: Tuple[str, List[str]] = ("", [])
+        supadoc_run(["--logs"], self.msgs)
+
+    def update(self):
+        while self.msgs:
+            m = self.msgs.pop(0)
+            if m.get("t") == "logs":
+                self.logs = m.get("logs", [])
+                self.loading = False
+            elif m.get("t") == "bundle":
+                self.saving = False
+                if m.get("ok"):
+                    push_screen(InfoDialog(t("supadoc_saved"), [
+                        t("supadoc_saved_body").replace("{size}", m.get("size", "")).replace("{path}", m.get("path", "")),
+                        "", t("supadoc_saved_share").replace("{share}", m.get("share", "")),
+                        "", t("supadoc_saved_note")]))
+                else:
+                    push_screen(InfoDialog(t("supadoc_logs"), [m.get("error", "")]))
+            elif m.get("t") == "error":
+                self.loading = self.saving = False
+                push_screen(InfoDialog(t("supadoc_failed"), [t("supadoc_failed_body"), m.get("error", "")]))
+            elif m.get("t") == "exit":
+                self.loading = self.saving = False
+
+    def handle(self, events):
+        dx, dy = supadoc_nav(events)
+        b = supadoc_buttons(events)
+        if self.logs and dy:
+            self.idx = max(0, min(len(self.logs) - 1, self.idx + dy))
+        if "A" in b and self.logs:
+            push_screen(SupaDocLogView(self.logs[self.idx]))
+        if "X" in b or "START" in b:
+            if not self.saving and not self.loading:
+                self.saving = True
+                supadoc_run(["--bundle"], self.msgs)
+        if "B" in b and not self.saving:
+            pop_screen()
+
+    def draw(self):
+        f = UI_FONTS
+        draw_background(screen)
+        top = supadoc_header(t("supadoc_logs_sub"))
+        bottom = H - S(54) - S(16)
+        lw = int((W - S(96)) * 0.46)
+        if self.loading:
+            draw_spinner(screen, (W // 2, H // 2), S(28), ACCENT)
+            draw_footer(screen, f"B={t('hint_return')}")
+            return
+        if not self.logs:
+            img = f["hero"].render(t("supadoc_no_logs"), True, MUTED)
+            screen.blit(img, img.get_rect(center=(W // 2, H // 2)))
+            draw_footer(screen, f"B={t('hint_return')}")
+            return
+        # big button first, then the list
+        bh = S(52)
+        btn = pygame.Rect(S(48), top, lw, bh)
+        touch_action(self, btn, lambda: [pygame.event.Event(pygame.JOYBUTTONDOWN, button=BTN_X, joy=0)])
+        draw_action_button(btn, "X", t("supadoc_saving") if self.saving else t("supadoc_save_all"), True, centered=True)
+        ly = btn.bottom + S(18)
+        row_h, gap, head_h = S(56), S(6), S(28)
+        layout, y, group = [], 0, None
+        for i, lg in enumerate(self.logs):
+            if lg["group"] != group:
+                group = lg["group"]
+                layout.append(("head", group, y))
+                y += head_h
+            layout.append(("row", i, y))
+            y += row_h + gap
+        sel_y = next(yy for kind, i, yy in layout if kind == "row" and i == self.idx)
+        view = bottom - ly
+        scroll = max(0, min(sel_y - view // 2, y - view)) if y > view else 0
+        clip = screen.get_clip()
+        screen.set_clip(pygame.Rect(S(40), ly - S(4), lw + S(16), view + S(8)))
+        for kind, i, yy in layout:
+            yy = ly + yy - scroll
+            if yy + row_h < ly - S(4) or yy > bottom:
+                continue
+            if kind == "head":
+                draw_text(screen, i.upper(), f["small"], ACCENT, (S(54), yy + S(2)))
+                continue
+            lg = self.logs[i]
+            r = pygame.Rect(S(48), yy, lw, row_h)
+            touch_item(self, i, r)
+            right = f"{supadoc_size(lg['size'])} · {supadoc_ago(lg['mtime'])}"
+            draw_list_row(r, i == self.idx, lg["desc"], lg["path"], right_text=right)
+        screen.set_clip(clip)
+        # the end of the selected log
+        lg = self.logs[self.idx]
+        if self.preview[0] != lg["path"]:
+            self.preview = (lg["path"], supadoc_read_tail(lg["path"], 24 * 1024))
+        panel = pygame.Rect(S(48) + lw + S(24), top, W - S(96) - lw - S(24), bottom - top)
+        pygame.draw.rect(screen, FIELD, panel, border_radius=S(18))
+        x0 = panel.x + S(22)
+        draw_text(screen, fit_text(lg["name"], f["tile"], panel.w - S(44)), f["tile"], FG, (x0, panel.y + S(16)))
+        draw_text(screen, fit_text(lg["path"], f["small"], panel.w - S(44)), f["small"], MUTED,
+                  (x0, panel.y + S(16) + f["tile"].get_height()))
+        font = f["small"]
+        lh = font.get_height() + S(1)
+        ytop = panel.y + S(24) + f["tile"].get_height() + font.get_height() + S(8)
+        rows = max(1, (panel.bottom - S(16) - ytop) // lh)
+        lines = [ln for ln in self.preview[1] if ln.strip()][-rows:]
+        y = ytop
+        for ln in lines:
+            draw_text(screen, fit_text(ln, font, panel.w - S(44)), font, TEXT_SOFT, (x0, y))
+            y += lh
+        draw_footer(screen, f"A={t('supadoc_view')}|X={t('supadoc_save_all')}|B={t('hint_return')}",
+                    status=f"{len(self.logs)} logs")
+
+
+class SupaDocLogView(BaseScreen):
+    """One log, full screen, from its end; up/down scroll, LB/RB a page."""
+
+    def __init__(self, entry: dict):
+        self.entry = entry
+        self.lines = supadoc_read_tail(entry["path"])
+        self.wrapped: List[str] = []
+        self.width = 0
+        self.top = None   # first shown line; None: the end
+
+    def handle(self, events):
+        dx, dy = supadoc_nav(events)
+        b = supadoc_buttons(events)
+        page = getattr(self, "rows", 20)
+        step = dy * 3 + ("RB" in b) * page - ("LB" in b) * page + dx * page
+        if step and self.wrapped:
+            last = max(0, len(self.wrapped) - page)
+            cur = last if self.top is None else self.top
+            self.top = max(0, min(last, cur + step))
+        if "B" in b or "A" in b:
+            pop_screen()
+
+    def draw(self):
+        f = UI_FONTS
+        draw_background(screen)
+        top = supadoc_header(self.entry["path"])
+        panel = pygame.Rect(S(48), top, W - S(96), H - S(54) - S(16) - top)
+        pygame.draw.rect(screen, FIELD, panel, border_radius=S(18))
+        font = f["small"]
+        width = panel.w - S(44)
+        if width != self.width:
+            self.width = width
+            self.wrapped = []
+            for ln in self.lines:
+                self.wrapped.extend(wrap(ln, width, font) or [""])
+        lh = font.get_height() + S(1)
+        self.rows = max(1, (panel.h - S(32)) // lh)
+        last = max(0, len(self.wrapped) - self.rows)
+        first = last if self.top is None else min(self.top, last)
+        y = panel.y + S(16)
+        for ln in self.wrapped[first:first + self.rows]:
+            draw_text(screen, ln, font, TEXT_SOFT, (panel.x + S(22), y))
+            y += lh
+        pos = f"{min(len(self.wrapped), first + self.rows)} / {len(self.wrapped)}"
+        draw_footer(screen, f"LB={t('hint_page_up')}|RB={t('hint_page_down')}|B={t('hint_return')}", status=pos)
+
+
+class SupaDocUndoScreen(BaseScreen):
+    """Earlier runs of fixes; A puts one back as it was."""
+
+    def __init__(self):
+        self.runs: List[dict] = []
+        self.idx = 0
+        self.loading = True
+        self.msgs: list = []
+        supadoc_run(["--list-undo"], self.msgs)
+
+    def update(self):
+        while self.msgs:
+            m = self.msgs.pop(0)
+            if m.get("t") == "runs":
+                self.runs = m.get("runs", [])
+                self.idx = min(self.idx, max(0, len(self.runs) - 1))
+            elif m.get("t") == "undone":
+                lines = list(m.get("lines", []))
+                if m.get("note"):
+                    lines += ["", m["note"]]
+                push_screen(InfoDialog(t("supadoc_undone") if m.get("ok") else t("supadoc_undo"), lines))
+                self.loading = True
+                supadoc_run(["--list-undo"], self.msgs)
+            elif m.get("t") == "error":
+                push_screen(InfoDialog(t("supadoc_failed"), [t("supadoc_failed_body"), m.get("error", "")]))
+            elif m.get("t") == "exit":
+                self.loading = False
+
+    def handle(self, events):
+        dx, dy = supadoc_nav(events)
+        b = supadoc_buttons(events)
+        if self.runs and dy:
+            self.idx = max(0, min(len(self.runs) - 1, self.idx + dy))
+        if "A" in b and self.runs and not self.loading:
+            run = self.runs[self.idx]
+            lines = [run.get("label", run.get("stamp", ""))] + ["- " + str(x) for x in run.get("fixes", [])[:8]]
+
+            def go(stamp=run.get("stamp", "")):
+                self.loading = True
+                supadoc_run(["--undo", stamp], self.msgs)
+            push_screen(ConfirmDialog(t("supadoc_undo_confirm"), lines, go, lambda: None))
+        if "B" in b and not self.loading:
+            pop_screen()
+
+    def draw(self):
+        f = UI_FONTS
+        draw_background(screen)
+        top = supadoc_header(t("supadoc_undo_sub"))
+        if self.loading and not self.runs:
+            draw_spinner(screen, (W // 2, H // 2), S(28), ACCENT)
+        elif not self.runs:
+            img = f["hero"].render(t("supadoc_no_undo"), True, MUTED)
+            screen.blit(img, img.get_rect(center=(W // 2, H // 2)))
+        else:
+            pitch = S(76)
+            first, rows = list_window(len(self.runs), self.idx, top, pitch)
+            for n, i in enumerate(range(first, first + rows)):
+                run = self.runs[i]
+                r = pygame.Rect(S(48), top + n * pitch, W - S(96), pitch - S(10))
+                touch_item(self, i, r)
+                fixes = [str(x) for x in run.get("fixes", [])]
+                right = t("supadoc_fixes").replace("{n}", str(len(fixes)))
+                draw_list_row(r, i == self.idx, run.get("label", run.get("stamp", "")), ", ".join(fixes),
+                              right_text=right, icon="update")
+            if self.loading:
+                draw_spinner(screen, (W // 2, H - S(54) - S(48)), S(20), ACCENT)
+        hints = f"A={t('supadoc_undo')}|B={t('hint_return')}" if self.runs else f"B={t('hint_return')}"
+        draw_footer(screen, hints)
+
+
 class RunListScreen(BaseScreen):
     def __init__(self, jobs: List[Tuple[str, str]], title: str = None):
         self.jobs = jobs
@@ -6444,7 +7436,7 @@ export -f desktop
                         app_name = job_name.replace(" (Uninstall)", "")
                         mark_uninstalled(app_name)
                 elif job_name != t("doctor"):
-                    # Regular install - mark as installed (BUA Doctor is a
+                    # Regular install - mark as installed (Supa Doc is a
                     # check-up run from the main screen, not an add-on)
                     mark_installed(job_name, success)
                 run_hooks("job_finished", job_name, success)

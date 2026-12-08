@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
-"""BUA Doctor: finds and fixes what breaks in BUA add-ons.
+"""Supa Doc: finds and fixes what breaks in SBUA and BUA add-ons.
 
-Run from the BUA menu (bua-doctor.sh), it scans the system, shows what it
-found as a checklist, and fixes what you tick. Every file it changes or
-removes is backed up first, to /userdata/system/backups/bua-doctor/<time>/.
+SBUA's menu runs it and draws its screens (the --json modes below). Run on
+its own (supa-doc.sh), it shows its checklist with dialog. Every file it
+changes or removes is backed up first, to
+/userdata/system/backups/supa-doc/<time>/.
 
-  bua_doctor.py              scan, choose fixes, fix (dialog)
-  bua_doctor.py --scan       print what it finds, change nothing
-  bua_doctor.py --fix-all    fix everything that is ticked by default
-  bua_doctor.py --list-undo  list the runs that can be undone
-  bua_doctor.py --undo RUN   put back the files a run changed
+  supa_doc.py                  scan, choose fixes, fix (dialog)
+  supa_doc.py --scan           print what it finds, change nothing
+  supa_doc.py --fix-all        fix everything that is ticked by default
+  supa_doc.py --list-undo      list the runs that can be undone
+  supa_doc.py --undo RUN       put back the files a run changed
+  supa_doc.py --logs           list the logs developers ask for
+  supa_doc.py --bundle         save those logs in one file for the developers
+
+For SBUA's menu (one JSON object per line, each starting "SUPADOC "):
+  --json                       scan, one line per check as it finishes
+  --json --fix KEY [KEY ...]   apply those fixes, one line per fix
+  --json --list-undo / --json --undo RUN / --json --logs / --json --bundle
 
 Dialogs go through bash, so inside the BUA menu its own controller-friendly
 dialog (an exported bash function) is used, and plain dialog elsewhere.
@@ -26,6 +34,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import urllib.error
 import urllib.request
@@ -33,9 +42,12 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from typing import Callable
 
-VERSION = "1.5"
+VERSION = "2.0"
+NAME = "Supa Doc"
 ROOT = os.environ.get("BUA_DOCTOR_ROOT", "")
 REPO = "https://github.com/KevoBato/sbua/raw/main"
+# Add-ons SBUA doesn't carry are reinstalled from BUA
+BUA_REPO = "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main"
 
 
 def P(path: str) -> str:
@@ -56,8 +68,9 @@ ES_SYSTEMS = "/usr/share/emulationstation/es_systems.cfg"
 APPLICATIONS = "/usr/share/applications"
 PORTS = "/userdata/roms/ports"
 F1 = "/usr/bin/filemanagerlauncher"
-BACKUPS = "/userdata/system/backups/bua-doctor"
-LOG = "/userdata/system/logs/bua-doctor.log"
+BACKUPS = "/userdata/system/backups/supa-doc"
+LOG = "/userdata/system/logs/supa-doc.log"
+SAVES = "/userdata/saves"
 
 VALID_SERVICE = re.compile(r"^[_A-Za-z][_A-Za-z0-9]*$")
 ADDON_REF = re.compile(r"/userdata/system/add-ons/([^/\s\"']+)")
@@ -275,9 +288,21 @@ class Finding:
     on: bool = True     # ticked by default
     restart_es: bool = False
     reload_games: bool = False
+    area: str = ""      # set by scan() from CHECK_INFO
 
     def __post_init__(self) -> None:
         self.title = self.title.replace("|", "/")[:70]
+
+    @property
+    def severity(self) -> str:
+        """safe: ticked by default; review: has a fix you choose; info: nothing to fix."""
+        return "info" if not self.fix else "safe" if self.on else "review"
+
+    def as_dict(self) -> dict:
+        return {"key": self.key, "title": self.title, "detail": self.detail,
+                "fix_summary": fix_summary(self) if self.fix else "", "has_fix": bool(self.fix),
+                "on": self.on, "severity": self.severity, "area": self.area,
+                "restart_es": self.restart_es}
 
 
 CHECKS: list[Callable[[], list[Finding]]] = []
@@ -518,38 +543,40 @@ def check_orphan_services() -> list[Finding]:
 
 # ---------------------------------------------------------------- launchers
 
-_APPS: list[dict] | None = None
+_APPS: dict[str, list[dict]] = {}
 
 
-def bua_apps() -> list[dict]:
-    global _APPS
-    if _APPS is not None:
-        return _APPS
-    _APPS = _fetch_apps()
-    return _APPS
+def bua_apps(repo: str = REPO) -> list[dict]:
+    """The app list of SBUA (REPO) or BUA (BUA_REPO), fetched once."""
+    if repo not in _APPS:
+        _APPS[repo] = _fetch_apps(repo)
+    return _APPS[repo]
 
 
-def _fetch_apps() -> list[dict]:
-    if ROOT and exists("/run/test-apps.json"):
-        return json.loads(read("/run/test-apps.json")).get("apps", [])
+def _fetch_apps(repo: str) -> list[dict]:
+    if ROOT:
+        test = "/run/test-apps.json" if repo == REPO else "/run/test-bua-apps.json"
+        return json.loads(read(test)).get("apps", []) if exists(test) else []
     arch = "arm64" if os.uname().machine == "aarch64" else "x86"
     try:
-        with urllib.request.urlopen(f"{REPO}/app/apps_{arch}.json", timeout=20) as r:
+        with urllib.request.urlopen(f"{repo}/app/apps_{arch}.json", timeout=20) as r:
             return json.load(r).get("apps", [])
     except (OSError, ValueError):
         return []
 
 
 def install_command_for(addon: str) -> str | None:
-    """The BUA install command of an add-on folder: its own <dir>/<dir>.sh
-    first, else any script in that folder."""
-    apps = bua_apps()
-    for app in apps:
-        if f"/main/{addon}/{addon}.sh" in app.get("install", ""):
-            return app["install"]
-    for app in apps:
-        if f"/main/{addon}/" in app.get("install", ""):
-            return app["install"]
+    """The install command of an add-on folder: its own <dir>/<dir>.sh first,
+    else any script in that folder. SBUA's list first, then BUA's, since
+    SBUA shares BUA's install history but carries fewer add-ons."""
+    for repo in (REPO, BUA_REPO):
+        apps = bua_apps(repo)
+        for app in apps:
+            if f"/main/{addon}/{addon}.sh" in app.get("install", ""):
+                return app["install"]
+        for app in apps:
+            if f"/main/{addon}/" in app.get("install", ""):
+                return app["install"]
     return None
 
 
@@ -567,7 +594,7 @@ def reinstall(addon: str) -> str:
 def _reinstall(addon: str) -> str:
     cmd = install_command_for(addon)
     if not cmd:
-        return f"FAILED: {addon} is not in the BUA app list; reinstall it by hand"
+        return f"FAILED: {addon} is in neither the SBUA nor the BUA app list; reinstall it by hand"
     log(f"reinstalling {addon}: {cmd}")
     if ROOT:
         return f"reinstalled {addon} (test, not run)"
@@ -1295,7 +1322,8 @@ def check_installed_missing() -> list[Finding]:
         return []
     installed = [n for n, entries in history.items()
                  if isinstance(entries, list) and any(e.get("success") for e in entries if isinstance(e, dict))]
-    apps = {a.get("name"): a for a in bua_apps()}
+    # SBUA shares BUA's install history: look names up in both lists (SBUA wins)
+    apps = {a.get("name"): a for a in bua_apps(BUA_REPO) + bua_apps()}
     todo = [(n, apps[n]["install"]) for n in installed if n in apps and apps[n].get("install")]
     if not todo:
         return []
@@ -1315,7 +1343,7 @@ def check_installed_missing() -> list[Finding]:
             return f"reinstalled {name}" if rc == 0 else f"FAILED: reinstalling {name} exited {rc}"
 
         found.append(Finding(f"missing-{name}", f"Installed, but its files are gone: {name}",
-                             f"BUA lists {name} as installed, but {', '.join(ds)} in add-ons is missing. "
+                             f"Your add-on history lists {name} as installed, but {', '.join(ds)} in add-ons is missing. "
                              "Fix: reinstall it (ticked only if you choose; it downloads it again). "
                              "If you do not want it, uninstall it in the Updater instead.",
                              fix, on=False))
@@ -1506,7 +1534,7 @@ def check_connection() -> list[Finding]:
     return [Finding("network", "GitHub can't be reached: add-ons can't install or update",
                     "BUA downloads every add-on from GitHub, but these did not answer: " + ", ".join(bad)
                     + ". Check the network (and the date and time: a wrong clock breaks secure "
-                    "connections), then run BUA Doctor again. Nothing to fix automatically.", None, on=False)]
+                    "connections), then run Supa Doc again. Nothing to fix automatically.", None, on=False)]
 
 
 DOCKER_CONTAINERS = "/userdata/system/var/lib/containers/docker/containers"
@@ -1543,6 +1571,433 @@ def check_docker() -> list[Finding]:
                         "Fix: start it.", fix)]
     return []
 
+
+# ---------------------------------------------------------------- Supa Doc's extra checks
+
+@check
+def check_emulatorlauncher() -> list[Finding]:
+    """Batocera 44 replaced emulatorlauncher with batocera-launch."""
+    if batocera_major() < 44 or (not ROOT and shutil.which("emulatorlauncher")):
+        return []
+    found = []
+    try:
+        files = sorted(f for f in os.listdir(P(ES_USER)) if f.startswith("es_systems_") and f.endswith(".cfg"))
+    except OSError:
+        return found
+    for f in files:
+        path = f"{ES_USER}/{f}"
+        if not re.search(r"<command>[^<]*\bemulatorlauncher\b", read(path)):
+            continue
+
+        def fix(b: Backup, path=path) -> str:
+            b.write(path, re.sub(r"\bemulatorlauncher\b", "batocera-launch", read(path)))
+            return f"{os.path.basename(path)} now starts games with batocera-launch"
+
+        found.append(Finding(f"launcher44-{f}", f"{f} still starts games with emulatorlauncher",
+                             f"Batocera 44 replaced emulatorlauncher with batocera-launch (same options), "
+                             f"but {f} still calls emulatorlauncher, so its games don't start. "
+                             "Fix: switch it to batocera-launch.", fix, restart_es=True))
+    return found
+
+
+def crlf_files() -> list[str]:
+    """Ports scripts, services and custom.sh saved with Windows line endings."""
+    paths = []
+    for d, only_sh in ((PORTS, True), (SERVICES, False)):
+        try:
+            names = sorted(os.listdir(P(d)))
+        except OSError:
+            continue
+        paths += [f"{d}/{n}" for n in names if n.endswith(".sh") or not only_sh]
+    paths.append(CUSTOM_SH)
+    found = []
+    for path in paths:
+        p = P(path)
+        if os.path.islink(p) or not os.path.isfile(p):
+            continue
+        try:
+            with open(p, "rb") as f:
+                data = f.read(1 << 20)
+        except OSError:
+            continue
+        if b"\r\n" in data and b"\0" not in data:
+            found.append(path)
+    return found
+
+
+@check
+def check_crlf() -> list[Finding]:
+    bad = crlf_files()
+    if not bad:
+        return []
+
+    def fix(b: Backup) -> str:
+        for path in bad:
+            b.save(path)
+            with open(P(path), "rb") as f:
+                data = f.read()
+            with open(P(path), "wb") as f:
+                f.write(data.replace(b"\r\n", b"\n"))
+            log(f"changed {path} (Windows line endings)")
+        return f"fixed the line endings of {len(bad)} script(s)"
+
+    names = [os.path.basename(p) for p in bad]
+    return [Finding("crlf", f"{len(bad)} script(s) saved with Windows line endings",
+                    "Edited on Windows (over the network share), so bash fails on them with \"$'\\r': "
+                    "command not found\": " + ", ".join(names[:6]) + (" ..." if len(names) > 6 else "")
+                    + ". Fix: convert them to Linux line endings.", fix)]
+
+
+@check
+def check_clock() -> list[Finding]:
+    m = re.search(r"(\d{4})/(\d{2})/(\d{2})", read("/usr/share/batocera/batocera.version"))
+    if not m:
+        return []
+    built = datetime.datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    now = datetime.datetime.now()
+    if ROOT and exists("/run/test-now"):
+        now = datetime.datetime.strptime(read("/run/test-now").strip(), "%Y-%m-%d")
+    if now >= built - datetime.timedelta(days=2):
+        return []
+    return [Finding("clock", f"The clock says {now:%Y-%m-%d}, before this Batocera was made",
+                    f"This Batocera was built on {built:%Y-%m-%d}, so the date is wrong. Secure downloads "
+                    "(every add-on install and update) fail when the clock is wrong. Nothing to fix "
+                    "automatically: check the network (the clock is set from the internet) and the time zone "
+                    "in System Settings.", None, on=False)]
+
+
+@check
+def check_memory_space() -> list[Finding]:
+    """/tmp and the system overlay live in memory; installs fail when they fill up."""
+    found = []
+    for path, what, why in (
+            ("/tmp", "/tmp is almost full", "Add-ons download and unpack there while they install."),
+            ("/", "The system overlay is almost full",
+             "Changes to /usr (links to add-ons, packages) are kept there until the next restart.")):
+        try:
+            st = os.statvfs(P(path))
+        except OSError:
+            continue
+        total = st.f_blocks * st.f_frsize
+        free = st.f_bavail * st.f_frsize
+        if not total or (path == "/tmp" and free >= 300 * 1024 ** 2) or (path == "/" and free / total >= 0.1):
+            continue
+        found.append(Finding(f"mem-{path.strip('/') or 'root'}", f"{what}: {human(free)} free",
+                             f"{why} Both are kept in memory and cleared when Batocera restarts. Nothing to fix "
+                             "automatically: restart Batocera.", None, on=False))
+    return found
+
+
+@check
+def check_storage_errors() -> list[Finding]:
+    found = []
+    mounts = read("/run/test-mounts") if ROOT else read("/proc/mounts")
+    for line in mounts.splitlines():
+        f = line.split()
+        if len(f) > 3 and f[1] == "/userdata" and "ro" in f[3].split(","):
+            found.append(Finding("userdata-ro", "/userdata is read-only: nothing can be saved",
+                                 "Linux switched your games and settings drive to read-only, which it does "
+                                 "after errors on the drive. Nothing to fix automatically: restart Batocera; "
+                                 "if it happens again, check the drive (a failing SD card or USB drive).",
+                                 None, on=False))
+    text = read("/run/test-dmesg") if ROOT else run(["dmesg"])[1]
+    errors = [l for l in text.splitlines()
+              if re.search(r"EXT4-fs error|BTRFS error|FAT-fs \(.*\): error|I/O error|exfat.*error", l, re.I)]
+    if errors:
+        found.append(Finding("disk-errors", f"{len(errors)} storage error(s) since Batocera started",
+                             "The kernel reported errors reading or writing a drive, for example: "
+                             + errors[-1].strip()[:160] + ". Nothing to fix automatically: back up your "
+                             "saves; the drive or its cable may be failing.", None, on=False))
+    return found
+
+
+BIG_LOG = 50 * 1024 ** 2
+
+
+@check
+def check_big_logs() -> list[Finding]:
+    logs = []
+    for d in ("/userdata/system/logs", ES_USER):
+        try:
+            logs += [f"{d}/{n}" for n in os.listdir(P(d)) if n.endswith((".log", ".txt"))]
+        except OSError:
+            pass
+    big = [(p, os.path.getsize(P(p))) for p in logs if os.path.isfile(P(p)) and os.path.getsize(P(p)) > BIG_LOG]
+    if not big:
+        return []
+    total = sum(n for _p, n in big)
+
+    def fix(_b: Backup) -> str:
+        for p, _n in big:
+            with open(P(p), "rb") as f:
+                f.seek(-1024 * 1024, os.SEEK_END)
+                tail = f.read()
+            with open(P(p), "wb") as f:
+                f.write(tail)
+            log(f"cut {p} to its last 1 MB")
+        return f"cut {len(big)} log(s) to their last 1 MB, {human(total - len(big) * 1024 ** 2)} freed"
+
+    return [Finding("big-logs", f"{human(total)} of oversized logs",
+                    "These logs keep growing: " + ", ".join(f"{os.path.basename(p)} ({human(n)})" for p, n in big[:5])
+                    + ". Fix: keep only the last 1 MB of each (the rest is not backed up). Grab logs first "
+                    "if a developer asked for them.", fix, on=False)]
+
+
+@check
+def check_sbua_shortcut() -> list[Finding]:
+    if not os.path.isdir(P(f"{ADDONS}/sbua")) or exists(f"{PORTS}/SBUA.sh"):
+        return []
+
+    def fix(b: Backup) -> str:
+        dst = f"{PORTS}/SBUA.sh"
+        try:
+            if ROOT:
+                with open(P(dst), "w", encoding="utf-8") as f:
+                    f.write("#!/bin/bash\n")
+            else:
+                urllib.request.urlretrieve(f"{REPO}/app/SBUA.sh", P(dst))
+        except OSError as e:
+            return f"FAILED: could not download it ({e})"
+        os.chmod(P(dst), 0o755)
+        b.created(dst)
+        return "SBUA is back in Ports"
+
+    return [Finding("sbua-port", "SBUA is missing from Ports",
+                    "SBUA is installed, but its Ports entry (SBUA.sh) is gone, so you can't open it from "
+                    "EmulationStation. Fix: put it back.", fix, reload_games=True)]
+
+
+# Each check's name on the checkup screen and the area its problems are listed under
+CHECK_INFO = {
+    "check_f1_stale": ("F1 desktop leftovers", "Desktop & F1"),
+    "check_f1_conflict": ("Desktops sharing F1", "Desktop & F1"),
+    "check_f1_wrong_display": ("Desktop for the other display", "Desktop & F1"),
+    "check_old_desktops": ("Old desktop add-ons", "Desktop & F1"),
+    "check_desktop_entries": ("Desktop shortcuts", "Desktop & F1"),
+    "check_service_names": ("Service names", "Services & startup"),
+    "check_enabled_missing": ("Switched-on services", "Services & startup"),
+    "check_orphan_services": ("Orphan services", "Services & startup"),
+    "check_custom_sh": ("custom.sh lines", "Services & startup"),
+    "check_custom_sh_runs": ("custom.sh at boot", "Services & startup"),
+    "check_bua_services": ("SBUA services", "Services & startup"),
+    "check_duplicates": ("Duplicate settings", "Services & startup"),
+    "check_launcher_type": ("Emulator launchers", "Emulators & ES"),
+    "check_dead_entry_points": ("Dead emulator entries", "Emulators & ES"),
+    "check_es_configs": ("ES system configs", "Emulators & ES"),
+    "check_old_python": ("Old Python add-on code", "Emulators & ES"),
+    "check_broken_es_xml": ("Broken ES files", "Emulators & ES"),
+    "check_emulatorlauncher": ("Batocera 44 launchers", "Emulators & ES"),
+    "check_ports": ("Ports entries", "Ports & scripts"),
+    "check_broken_keys": ("Controller mappings", "Ports & scripts"),
+    "check_crlf": ("Windows line endings", "Ports & scripts"),
+    "check_installed_missing": ("Installed add-ons", "Add-ons"),
+    "check_dangling_links": ("Broken system links", "Add-ons"),
+    "check_docker": ("Docker", "Add-ons"),
+    "check_sbua_shortcut": ("SBUA shortcut", "Add-ons"),
+    "check_disk_space": ("Disk space", "Storage"),
+    "check_temp_leftovers": ("Leftover downloads", "Storage"),
+    "check_memory_space": ("Memory-backed space", "Storage"),
+    "check_storage_errors": ("Drive health", "Storage"),
+    "check_big_logs": ("Log sizes", "Storage"),
+    "check_connection": ("GitHub connection", "Network & clock"),
+    "check_clock": ("Date and time", "Network & clock"),
+}
+
+
+def check_info(fn: Callable) -> tuple[str, str]:
+    return CHECK_INFO.get(fn.__name__, (fn.__name__.replace("check_", "").replace("_", " ").capitalize(), "Other"))
+
+
+# ---------------------------------------------------------------- Grab logs
+
+# (group, path, what it is). Other logs in /userdata/system/logs are added
+# under "Add-ons and apps".
+LOG_SOURCES = [
+    ("System", "/var/log/messages", "System messages (kernel and services)"),
+    ("System", "/var/run/boot.log", "This boot"),
+    ("System", "/userdata/system/logs/batocera-upgrade.log", "Batocera updates"),
+    ("System", "/var/log/batocera-storage.log", "Drives and storage"),
+    ("System", "/userdata/system/logs/udev.log", "Devices (controllers, drives)"),
+    ("Display", "/userdata/system/logs/display.log", "Screens and resolution"),
+    ("Display", "/var/log/labwc.log", "Wayland desktop (labwc)"),
+    ("Display", "/var/log/Xorg.0.log", "X11 server"),
+    ("Display", "/var/log/splash.log", "Boot splash"),
+    ("EmulationStation", "/userdata/system/configs/emulationstation/es_log.txt", "EmulationStation"),
+    ("EmulationStation", "/userdata/system/logs/es_launch_stdout.log", "EmulationStation start output"),
+    ("EmulationStation", "/userdata/system/logs/es_launch_stderr.log", "EmulationStation start errors"),
+    ("Games", "/userdata/system/logs/batocera-launch.log", "Game launches"),
+    ("Games", "/userdata/system/logs/batocera-launch-emulator.log", "The last emulator's output"),
+    ("Add-ons and apps", "/userdata/system/add-ons/bua_history.json", "Add-on install history"),
+    ("Supa Doc", "/userdata/system/logs/supa-doc.log", "Supa Doc's own log"),
+]
+
+
+def log_list() -> list[dict]:
+    seen, out = set(), []
+
+    def add(group: str, path: str, desc: str) -> None:
+        p = P(path)
+        if path in seen or not os.path.isfile(p):
+            return
+        seen.add(path)
+        st = os.stat(p)
+        out.append({"group": group, "path": path, "name": os.path.basename(path), "desc": desc,
+                    "size": st.st_size, "mtime": int(st.st_mtime)})
+
+    for group, path, desc in LOG_SOURCES:
+        add(group, path, desc)
+    try:
+        extra = sorted(os.listdir(P("/userdata/system/logs")))
+    except OSError:
+        extra = []
+    for n in extra:
+        if n.endswith((".log", ".out", ".txt")):
+            add("Add-ons and apps", f"/userdata/system/logs/{n}", n.rsplit(".", 1)[0].replace("_", " "))
+    return out
+
+
+SECRET = re.compile(r"pass(word|wd)?|token|secret|api[_-]?key|wifi|retroachievements|psk", re.I)
+
+
+def redact(text: str) -> str:
+    """Drops lines that may hold passwords, keys or Wi-Fi details."""
+    return "\n".join("[line removed by Supa Doc: may hold a password or key]" if SECRET.search(l) else l
+                     for l in text.splitlines()) + "\n"
+
+
+def make_bundle() -> tuple[str, int]:
+    """All the logs, the system's details and batocera.conf (secrets removed)
+    in one .tar.gz in /userdata/saves, which shows on the network share."""
+    stamp = f"{datetime.datetime.now():%Y%m%d-%H%M%S}"
+    name = f"supa-doc-logs-{stamp}"
+    out = P(f"{SAVES}/{name}.tar.gz")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    info = [f"{NAME} {VERSION}, {datetime.datetime.now():%Y-%m-%d %H:%M:%S}",
+            "Batocera: " + read("/usr/share/batocera/batocera.version").strip(),
+            "Board: " + read("/boot/boot/batocera.board").strip(),
+            "Kernel: " + " ".join(os.uname())]
+    rc, text = run(["batocera-info"], timeout=20)
+    info += ["", "batocera-info:", text.strip()]
+    info += ["", "Enabled services: " + " ".join(enabled_services())]
+    try:
+        info += ["Add-on folders: " + " ".join(sorted(os.listdir(P(ADDONS))))]
+    except OSError:
+        pass
+    try:
+        info += ["ES configs: " + " ".join(sorted(f for f in os.listdir(P(ES_USER)) if f.endswith(".cfg")))]
+    except OSError:
+        pass
+
+    def add_text(tar: tarfile.TarFile, arc: str, text: str) -> None:
+        data = text.encode("utf-8", "replace")
+        ti = tarfile.TarInfo(f"{name}/{arc}")
+        ti.size = len(data)
+        ti.mtime = int(datetime.datetime.now().timestamp())
+        import io
+        tar.addfile(ti, io.BytesIO(data))
+
+    with tarfile.open(out, "w:gz") as tar:
+        add_text(tar, "info.txt", "\n".join(info) + "\n")
+        add_text(tar, "batocera.conf", redact(read(BATOCERA_CONF)))
+        add_text(tar, "dmesg.txt", run(["dmesg"], timeout=20)[1])
+        for entry in log_list():
+            with open(P(entry["path"]), "rb") as f:
+                if entry["size"] > 5 * 1024 ** 2:
+                    f.seek(-5 * 1024 ** 2, os.SEEK_END)   # the last 5 MB is plenty
+                text = f.read().decode("utf-8", "replace")
+            add_text(tar, "logs/" + entry["path"].lstrip("/").replace("/", "_"), redact(text))
+    log(f"saved logs to {out}")
+    return f"{SAVES}/{name}.tar.gz", os.path.getsize(out)
+
+
+# ---------------------------------------------------------------- SBUA's menu
+
+def emit(obj: dict) -> None:
+    """One line for SBUA's menu; install scripts' own output is ignored by it."""
+    print("SUPADOC " + json.dumps(obj), flush=True)
+
+
+def system_summary() -> dict:
+    try:
+        st = os.statvfs(P(USERDATA))
+        free = human(st.f_bavail * st.f_frsize) + " free"
+    except OSError:
+        free = ""
+    display = "Wayland · labwc" if pgrep("labwc") else "X11 · Openbox" if pgrep("openbox") else ""
+    major = batocera_major()
+    return {"version": f"Batocera {major}" if major else "", "board": read("/boot/boot/batocera.board").strip(),
+            "display": display, "free": free}
+
+
+def json_scan() -> None:
+    emit({"t": "start", "total": len(CHECKS), "system": system_summary(), "version": VERSION})
+    for i, c in enumerate(CHECKS):
+        name, area = check_info(c)
+        emit({"t": "checking", "i": i, "name": name})
+        try:
+            found = c()
+            status = "problem" if found else "ok"
+        except Exception as e:   # one broken check must not stop the others
+            log(f"check {c.__name__} failed: {e!r}")
+            found, status = [], "error"
+        for f in found:
+            f.area = area
+        emit({"t": "check", "i": i, "name": name, "area": area, "status": status,
+              "findings": [f.as_dict() for f in found]})
+    emit({"t": "done"})
+
+
+def json_fix(keys: list[str]) -> None:
+    emit({"t": "preparing"})
+    found = {f.key: f for f in scan()}
+    chosen = [found[k] for k in keys if k in found and found[k].fix]
+    missing = [k for k in keys if k not in found]
+    backup = Backup()
+    for f in chosen:
+        emit({"t": "fixing", "key": f.key, "title": f.title})
+        try:
+            r = f.fix(backup)
+        except Exception as e:
+            r = f"FAILED: {e!r}"
+        log(f"fix {f.key}: {r}")
+        backup.fixed(f.title, r)
+        emit({"t": "fixed", "key": f.key, "title": f.title, "result": r, "ok": not r.startswith("FAILED")})
+    for k in missing:
+        emit({"t": "fixed", "key": k, "title": k, "result": "already fixed (not found again)", "ok": True})
+    # SBUA restarts EmulationStation itself when it closes (killing it now
+    # would happen behind the menu); a game list reload is harmless now
+    restart = any(f.restart_es for f in chosen)
+    if not restart and any(f.reload_games for f in chosen):
+        run(["curl", "-s", "http://127.0.0.1:1234/reloadgames"])
+    emit({"t": "finish", "backup": backup.dir if backup.used else "", "restart_es": restart})
+
+
+def json_main(args: list[str]) -> int:
+    if "--fix" in args:
+        json_fix([a for a in args[args.index("--fix") + 1:] if not a.startswith("--")])
+    elif "--list-undo" in args:
+        emit({"t": "runs", "runs": [{"stamp": st, "label": run_label(st, m), "fixes": m.get("fixes", [])}
+                                    for st, m in undo_runs()]})
+    elif "--undo" in args:
+        i = args.index("--undo")
+        st = args[i + 1] if i + 1 < len(args) else ""
+        if st not in dict(undo_runs()):
+            emit({"t": "undone", "ok": False, "lines": [f"No run {st} to undo"], "note": ""})
+        else:
+            emit({"t": "undone", "ok": True, "lines": undo(st), "note": UNDO_NOTE})
+    elif "--logs" in args:
+        emit({"t": "logs", "logs": log_list()})
+    elif "--bundle" in args:
+        try:
+            path, size = make_bundle()
+            emit({"t": "bundle", "ok": True, "path": path, "size": human(size),
+                  "share": "\\\\BATOCERA\\share\\saves\\" + os.path.basename(path)})
+        except OSError as e:
+            emit({"t": "bundle", "ok": False, "error": str(e)})
+    else:
+        json_scan()
+    return 0
+
 # ---------------------------------------------------------------- UI
 
 def dialog(*args: str) -> tuple[int, str]:
@@ -1556,9 +2011,13 @@ def scan() -> list[Finding]:
     found = []
     for c in CHECKS:
         try:
-            found += c()
+            new = c()
         except Exception as e:   # one broken check must not stop the others
             log(f"check {c.__name__} failed: {e!r}")
+            continue
+        for f in new:
+            f.area = check_info(c)[1]
+        found += new
     return found
 
 
@@ -1657,18 +2116,18 @@ def ui_undo() -> int:
     items = []
     for st, m in runs:
         items += [st, run_label(st, m).replace("|", "/")]
-    rc, st = dialog("--title", "BUA Doctor: undo", "--menu", "Which run do you want to undo?",
+    rc, st = dialog("--title", "Supa Doc: undo", "--menu", "Which run do you want to undo?",
                     "18", "70", str(min(len(runs), 10)), *items)
     m = dict(runs).get(st)
     if rc != 0 or m is None:
         return 0
     fixes = "\n".join(f"* {f}" for f in m.get("fixes", [])) or "(no fixes recorded)"
-    rc, _ = dialog("--title", "BUA Doctor: undo", "--yesno",
+    rc, _ = dialog("--title", "Supa Doc: undo", "--yesno",
                    f"Undo the run of {run_label(st, m)}?\n\n{fixes}\n\n{UNDO_NOTE}", "22", "90")
     if rc != 0:
         return 0
     done = undo(st)
-    dialog("--title", "BUA Doctor: undone", "--msgbox",
+    dialog("--title", "Supa Doc: undone", "--msgbox",
            f"{len(done)} file(s) restored or removed.\n\n{UNDO_NOTE}\n\nLog: {LOG}", "14", "80")
     return 0
 
@@ -1676,7 +2135,17 @@ def ui_undo() -> int:
 # ---------------------------------------------------------------- main
 
 def main() -> int:
-    log(f"BUA Doctor {VERSION} started: {' '.join(sys.argv[1:])}")
+    log(f"{NAME} {VERSION} started: {' '.join(sys.argv[1:])}")
+    if "--json" in sys.argv:
+        return json_main(sys.argv[1:])
+    if "--logs" in sys.argv:
+        for e in log_list():
+            print(f"{e['group']:18} {human(e['size']):>8}  {e['path']}")
+        return 0
+    if "--bundle" in sys.argv:
+        path, size = make_bundle()
+        print(f"Saved {path} ({human(size)}). On another computer: \\\\BATOCERA\\share\\saves")
+        return 0
     if "--list-undo" in sys.argv:
         for st, m in undo_runs():
             print(f"{st}  {run_label(st, m)}")
@@ -1707,7 +2176,7 @@ def main() -> int:
         return 0
 
     if undo_runs():
-        rc, choice = dialog("--title", "BUA Doctor", "--menu", "What do you want to do?", "12", "70", "2",
+        rc, choice = dialog("--title", "Supa Doc", "--menu", "What do you want to do?", "12", "70", "2",
                             "check", "Check for problems and fix them",
                             "undo", "Undo a previous run")
         if rc != 0 or not choice:
@@ -1715,16 +2184,16 @@ def main() -> int:
         if choice == "undo":
             return ui_undo()
 
-    dialog("--title", "BUA Doctor", "--infobox", "Checking your add-ons...", "5", "50")
+    dialog("--title", "Supa Doc", "--infobox", "Checking your add-ons...", "5", "50")
     found = scan()
     if not found:
-        dialog("--title", "BUA Doctor", "--msgbox", "No problems found. Your add-ons look healthy.", "7", "55")
+        dialog("--title", "Supa Doc", "--msgbox", "No problems found. Your add-ons look healthy.", "7", "55")
         return 0
     fixable = [f for f in found if f.fix]
     info = [f for f in found if not f.fix]
     info_text = ("Also found (nothing to fix automatically):\n" + "\n".join(f"- {f.title}" for f in info) + "\n\n") if info else ""
     if not fixable:
-        dialog("--title", f"BUA Doctor: {len(found)} problem(s)", "--msgbox",
+        dialog("--title", f"Supa Doc: {len(found)} problem(s)", "--msgbox",
                "\n\n".join(f"{f.title}\n{f.detail}" for f in info), "20", "90")
         return 0
 
@@ -1735,7 +2204,7 @@ def main() -> int:
         items = []
         for i, f in enumerate(fixable):
             items += [str(i + 1), f.title, "on" if i in ticked else "off"]
-        rc, out = dialog("--title", f"BUA Doctor: {len(found)} problem(s)", "--checklist",
+        rc, out = dialog("--title", f"Supa Doc: {len(found)} problem(s)", "--checklist",
                          info_text + "Tick the fixes to apply (the ticked ones are safe to fix). "
                          "Everything changed is backed up and can be undone.",
                          "22", "90", str(len(fixable)), *items)
@@ -1743,19 +2212,19 @@ def main() -> int:
             return 0   # Cancel: nothing changed
         ticked = {int(t) - 1 for t in shlex.split(out) if t.isdigit() and 0 < int(t) <= len(fixable)}
         if not ticked:
-            dialog("--title", "BUA Doctor", "--msgbox", "Nothing was ticked, so nothing was changed.", "7", "55")
+            dialog("--title", "Supa Doc", "--msgbox", "Nothing was ticked, so nothing was changed.", "7", "55")
             return 0
         chosen = [fixable[i] for i in sorted(ticked)]
         what = "\n\n".join(f"* {f.title}\n  {fix_summary(f)}" for f in chosen)
-        rc, _ = dialog("--title", f"BUA Doctor: apply {len(chosen)} fix(es)?", "--yesno",
+        rc, _ = dialog("--title", f"Supa Doc: apply {len(chosen)} fix(es)?", "--yesno",
                        what + "\n\nYes applies them. No goes back to the list.", "24", "90")
         if rc == 0:
             break
 
-    dialog("--title", "BUA Doctor", "--infobox", f"Fixing {len(chosen)} problem(s)...", "5", "50")
+    dialog("--title", "Supa Doc", "--infobox", f"Fixing {len(chosen)} problem(s)...", "5", "50")
     results = apply(chosen)
-    dialog("--title", "BUA Doctor: done", "--msgbox",
-           "\n\n".join(results) + f"\n\nAny fix can be undone from BUA Doctor.\nLog: {LOG}", "24", "90")
+    dialog("--title", "Supa Doc: done", "--msgbox",
+           "\n\n".join(results) + f"\n\nAny fix can be undone from Supa Doc.\nLog: {LOG}", "24", "90")
     return 0
 
 

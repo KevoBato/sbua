@@ -29,7 +29,7 @@
   "updater": "Updater",
   "updater_cannot_check": "Updates können gerade nicht geprüft werden ({error}). Prüfe die Internetverbindung und versuche es erneut.",
   "updater_desc": "Aktualisieren/Deinstallieren installierter Add-ons",
-  "doctor": "BUA Doctor",
+  "doctor": "Supa Doc",
   "doctor_desc": "Probleme mit installierten Add-ons finden und beheben",
   "settings": "Einstellungen",
   "settings_desc": "Controller-Layout und Optionen konfigurieren",
