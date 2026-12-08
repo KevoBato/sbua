@@ -1,0 +1,10 @@
+{
+  "package_id": "prime-video",
+  "display_version": "rolling",
+  "artifacts": [
+    {
+      "kind": "small",
+      "url": "https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/netflix/extra/Netflix.sh.keys"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "package_id": "nvidia-patcher",
+  "display_version": "rolling",
+  "artifacts": [
+    {
+      "kind": "small",
+      "url": "https://raw.githubusercontent.com/KevoBato/sbua/main/nvidiapatch/patches.sh"
+    }
+  ]
+}

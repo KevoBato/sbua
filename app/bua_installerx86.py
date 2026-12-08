@@ -3,8 +3,34 @@
 
 import os
 import sys
+
+# Validate before importing GUI dependencies or performing startup work.
+def require_batocera():
+    markers = (
+        "/usr/share/batocera/batocera.version",
+        "/usr/share/batocera/batocera.arch",
+    )
+    utilities = (
+        "/usr/bin/batocera-settings-get",
+        "/usr/bin/batocera-save-overlay",
+    )
+    try:
+        supported = (
+            all(os.path.isfile(path) and os.path.getsize(path) > 0 for path in markers)
+            and all(os.path.isfile(path) and os.access(path, os.X_OK) for path in utilities)
+        )
+    except OSError:
+        supported = False
+    if not supported:
+        sys.exit("ERROR: SBUA is only supported on Batocera Linux.")
+
+
+if __name__ == "__main__":
+    require_batocera()
+
 import threading
 import subprocess
+import signal
 import pygame
 import json
 import math
@@ -22,6 +48,8 @@ import urllib.parse
 import time
 from typing import Dict, List, Tuple
 import hashlib
+import atexit
+import shutil
 
 # ------------------------------
 # Live Update Block
@@ -334,6 +362,7 @@ BUILTIN_STRINGS: Dict[str, str] = {
     "emulators_desc": "Install emulators that add systems to EmulationStation",
     "utilities": "Utilities",
     "utilities_desc": "Install game related add-ons",
+    "updater_cannot_check": "Can't check for updates right now ({error}). Check the internet connection and try again.",
     "theme": "Theme",
     "theme_desc": "Change BUA's color palette",
     "theme_blue": "Blue",
@@ -2107,15 +2136,14 @@ def draw_monogram(surf, rect, name: str, font):
 
 LOGO_DIR = "/userdata/system/add-ons/sbua_logos"  # SBUA's own: BUA's cache resolves against BUA's repo
 LOGO_INDEX_FILE = os.path.join(LOGO_DIR, "index.json")
-REPO_TREE_URL = "https://api.github.com/repos/KevoBato/sbua/git/trees/main?recursive=1"
-LOGO_INDEX_MAX_AGE = 7 * 24 * 3600  # guess again after a week, to pick up new logos
-# Raise when the lookup rules change, so add-ons cached as having no logo
-# are looked up again with the new rules (logos already found are kept)
-LOGO_RULES = 2
-# How long "no logo" is remembered. Short, because a logo added to the repo
-# can take hours to show up: the updater package caches GitHub API answers
-# (the repo listing among them) for up to 6 hours.
-LOGO_MISS_MAX_AGE = 6 * 3600
+# Every image in the SBUA repo with its git hash, written to main by a
+# workflow (.github/workflows/repo-images.yml). Read once per run, instead of
+# asking the GitHub API for the repo's file list, and used to notice a saved
+# logo that has changed in the repo (its hash changes).
+REPO_IMAGES_URL = f"{BUA_BASE_URL}/app/repo-images.json"
+# A logo from outside the SBUA repo can't be checked for changes: it is
+# downloaded again after a week
+LOGO_EXTERNAL_MAX_AGE = 7 * 24 * 3600
 # Images that are not logos: key maps, controller pictures, backgrounds
 LOGO_SKIP = re.compile(r"(key|joy|acima|abaixo|direita|esquerda|button|screenshot|controller|wallpaper|background|splash|(?<![a-z])hero(?![a-z]))", re.I)
 # "hero" as a word of its own in a file name: celeste-hero.jpg, hero.png;
@@ -2124,13 +2152,13 @@ HERO_WORD = re.compile(r"(?<![a-z])hero(?![a-z])", re.I)
 
 _logo_lock = threading.Lock()
 _logo_index: Dict[str, str] = {}      # app -> logo file, or "" when none was found
-_logo_index_time = 0.0
-_logo_misses: Dict[str, float] = {}   # app -> when it was found to have no logo
+_logo_meta: Dict[str, dict] = {}      # app -> {"url", "sha", "time"} of its saved logo
 _logo_loaded = False
+_logo_checked = False                 # saved logos checked against the repo this run
 _logo_pending: List[str] = []
 _logo_requested: set = set()
 _logo_surfaces: Dict[tuple, pygame.Surface | None] = {}
-_logo_tree: List[str] | None = None
+_repo_image_list: Dict[str, str] | None = None   # repo path -> git hash, once per run
 _logo_thread: threading.Thread | None = None
 
 
@@ -2139,33 +2167,39 @@ def _slug(text: str) -> str:
 
 
 def _load_logo_index():
-    global _logo_index, _logo_index_time, _logo_loaded, _logo_misses
+    """Saved logos. Only logos found and still on disk are kept: "no logo" is
+    never saved, so a logo added to the repo shows up the next time BUA
+    starts. Logos from the repo are checked against its image list each run
+    (_check_saved_logos); others are kept for a week."""
+    global _logo_loaded
     _logo_loaded = True
     try:
         with open(LOGO_INDEX_FILE, encoding="utf-8") as f:
             data = json.load(f)
+        if data.get("schema") != 2:
+            return  # an older index has no hashes: look every logo up again once
         now = time.time()
-        if now - data.get("time", 0) < LOGO_INDEX_MAX_AGE:
-            _logo_index_time = data["time"]
-            same_rules = data.get("rules") == LOGO_RULES
-            # A miss is kept only while recent (and found under these rules);
-            # older ones, or ones with no time, are looked up again
-            _logo_misses = {k: t for k, t in data.get("misses", {}).items()
-                            if same_rules and now - t < LOGO_MISS_MAX_AGE}
-            _logo_index = {k: v for k, v in data.get("apps", {}).items()
-                           if (v and os.path.exists(v)) or (not v and k in _logo_misses)}
+        for app, entry in data.get("apps", {}).items():
+            if not isinstance(entry, dict):
+                continue
+            path = entry.get("file")
+            if not path or not os.path.exists(path):
+                continue
+            if not entry.get("sha") and now - (entry.get("time") or 0) >= LOGO_EXTERNAL_MAX_AGE:
+                continue
+            _logo_index[app] = path
+            _logo_meta[app] = {k: entry.get(k) for k in ("url", "sha", "time")}
     except Exception:
         pass
 
 
 def _save_logo_index():
-    global _logo_index_time
     try:
         os.makedirs(LOGO_DIR, exist_ok=True)
-        _logo_index_time = _logo_index_time or time.time()
         with _logo_lock:
-            data = {"time": _logo_index_time, "rules": LOGO_RULES, "apps": dict(_logo_index),
-                    "misses": dict(_logo_misses)}
+            data = {"schema": 2,
+                    "apps": {k: dict(_logo_meta.get(k, {}), file=v)
+                             for k, v in _logo_index.items() if v}}
         tmp = LOGO_INDEX_FILE + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(data, f)
@@ -2274,14 +2308,70 @@ def _installer_logo_url(app: str, last_resort: bool = False) -> str | None:
     return best
 
 
+def _repo_image_hashes() -> Dict[str, str]:
+    """Every image in the BUA repo with its git hash (app/repo-images.json on
+    main), downloaded once per run. Raises when it can't be downloaded."""
+    global _repo_image_list
+    if _repo_image_list is None:
+        data = json.loads(fetch_url_with_retry(
+            REPO_IMAGES_URL, {"User-Agent": "BUA", "Cache-Control": "no-cache"}, timeout=10))
+        images = data.get("images") if isinstance(data, dict) else None
+        if not isinstance(images, dict):
+            raise ValueError("repo-images.json has no image list")
+        _repo_image_list = {str(p): str(h) for p, h in images.items()}
+    return _repo_image_list
+
+
 def _repo_images() -> List[str]:
-    """Paths of every PNG/JPEG in the repo, fetched once per run."""
-    global _logo_tree
-    if _logo_tree is None:
-        data = json.loads(fetch_url_with_retry(REPO_TREE_URL, {"User-Agent": "BUA"}, timeout=10))
-        _logo_tree = [e["path"] for e in data.get("tree", [])
-                      if e.get("type") == "blob" and re.search(r"\.(png|jpe?g|webp)$", e["path"], re.I)]
-    return _logo_tree
+    """Paths of every PNG/JPEG/WebP in the repo."""
+    return [p for p in _repo_image_hashes() if re.search(r"\.(png|jpe?g|webp)$", p, re.I)]
+
+
+_REPO_FILE_URL = re.compile(
+    r"^https://(?:raw\.githubusercontent\.com/KevoBato/sbua"
+    r"|github\.com/KevoBato/sbua/raw)"
+    r"/(?:refs/heads/)?main/([^?#]+)")
+
+
+def _repo_path(url: str) -> str | None:
+    """The repo path of a file URL on SBUA's main branch, else None."""
+    m = _REPO_FILE_URL.match(url or "")
+    return urllib.parse.unquote(m.group(1)) if m else None
+
+
+def _logo_hash(url: str) -> str | None:
+    """The repo's git hash for a logo URL on BUA's main branch; None for
+    logos from elsewhere, or when the image list can't be downloaded."""
+    path = _repo_path(url)
+    if not path:
+        return None
+    try:
+        return _repo_image_hashes().get(path)
+    except Exception:
+        return None
+
+
+def _check_saved_logos():
+    """Forget saved logos from the repo whose image has changed or gone since
+    they were downloaded, so they are downloaded again. Without the image
+    list (offline) the saved logos are kept."""
+    try:
+        hashes = _repo_image_hashes()
+    except Exception as e:
+        print(f"[BUA] Could not check saved logos: {e}")
+        return
+    changed = []
+    with _logo_lock:
+        for app, meta in list(_logo_meta.items()):
+            path = _repo_path(meta.get("url") or "")
+            if path and hashes.get(path) != meta.get("sha"):
+                changed.append(app)
+                _logo_index.pop(app, None)
+                _logo_meta.pop(app, None)
+                _logo_requested.discard(app)
+    if changed:
+        print(f"[BUA] Logos changed in the repo, downloading again: {', '.join(changed)}")
+        _save_logo_index()
 
 
 def _repo_logo_url(app: str) -> str | None:
@@ -2355,9 +2445,10 @@ def _repo_hero_url(app: str) -> str | None:
     return f"{BUA_BASE_URL}/{urllib.parse.quote(best)}" if best else None
 
 
-def _find_hero(app: str) -> str:
-    """Download the app's hero and return its file, or "" when it has none.
-    Like _find_logo, a failed download raises so it is tried again later."""
+def _find_hero(app: str) -> Tuple[str, str | None]:
+    """Download the app's hero and return its file and URL, or ("", None)
+    when it has none. Like _find_logo, a failed download raises so it is
+    tried again later."""
     failed = None
     for url in (HERO_URLS.get(app), _repo_hero_url(app)):
         if not url:
@@ -2367,14 +2458,15 @@ def _find_hero(app: str) -> str:
         except urllib.error.HTTPError as e:
             path, failed = "", e
         if path:
-            return path
+            return path, url
     if failed is not None:
         raise failed
-    return ""
+    return "", None
 
 
-def _find_logo(app: str) -> str:
-    """Download the app's logo and return its file, or "" when there is none.
+def _find_logo(app: str) -> Tuple[str, str | None]:
+    """Download the app's logo and return its file and URL, or ("", None)
+    when there is none.
     A logo the app list or installer names that turns out missing or not an
     image falls back to the next way of finding one. If one failed to
     download and nothing else turned up, this raises instead of returning "",
@@ -2391,13 +2483,17 @@ def _find_logo(app: str) -> str:
         except urllib.error.HTTPError as e:
             path, failed = "", e
         if path:
-            return path
+            return path, url
     if failed is not None:
         raise failed
-    return ""
+    return "", None
 
 
 def _logo_worker():
+    global _logo_checked
+    if not _logo_checked:
+        _logo_checked = True
+        _check_saved_logos()
     while True:
         with _logo_lock:
             # Newest request first: that's what is on screen now
@@ -2406,20 +2502,20 @@ def _logo_worker():
             return
         try:
             if app.startswith(HERO_PREFIX):
-                path = _find_hero(app[len(HERO_PREFIX):])
+                path, url = _find_hero(app[len(HERO_PREFIX):])
             else:
-                path = _find_logo(app)
+                path, url = _find_logo(app)
         except Exception as e:
             # Probably offline: guess again next time BUA starts
             print(f"[BUA] No logo for {app} yet: {e}")
             continue
+        meta = {"url": url, "sha": _logo_hash(url), "time": time.time()} if path else None
         with _logo_lock:
             _logo_index[app] = path
-            if path:
-                _logo_misses.pop(app, None)
-            else:
-                _logo_misses[app] = time.time()
-        _save_logo_index()
+            if meta:
+                _logo_meta[app] = meta
+        if path:
+            _save_logo_index()
 
 
 def _art_file(key: str) -> str | None:
@@ -2430,13 +2526,15 @@ def _art_file(key: str) -> str | None:
     if not _logo_loaded:
         _load_logo_index()
     path = _logo_index.get(key)
-    if path is None and key not in _logo_requested:
+    wanted = path is None and key not in _logo_requested
+    if wanted:
         _logo_requested.add(key)
         with _logo_lock:
             _logo_pending.append(key)
-        if _logo_thread is None or not _logo_thread.is_alive():
-            _logo_thread = threading.Thread(target=_logo_worker, daemon=True)
-            _logo_thread.start()
+    # The worker also checks saved logos against the repo, once per run
+    if (wanted or not _logo_checked) and (_logo_thread is None or not _logo_thread.is_alive()):
+        _logo_thread = threading.Thread(target=_logo_worker, daemon=True)
+        _logo_thread.start()
     return path
 
 
@@ -2446,7 +2544,7 @@ def app_hero(app: str, size: Tuple[int, int], radius: int = 0):
     path = _art_file(HERO_PREFIX + app)
     if not path:
         return None
-    key = (HERO_PREFIX + app, size, radius)
+    key = (HERO_PREFIX + app, path, (_logo_meta.get(HERO_PREFIX + app) or {}).get("sha"), size, radius)
     if key not in _logo_surfaces:
         try:
             img = pygame.image.load(path).convert_alpha()
@@ -2472,7 +2570,9 @@ def app_logo(app: str, box: Tuple[int, int]):
     path = _art_file(app)
     if not path:
         return None
-    key = (app, box)
+    # The hash is in the key: a logo downloaded again into the same file
+    # after a change in the repo is loaded again
+    key = (app, path, (_logo_meta.get(app) or {}).get("sha"), box)
     if key not in _logo_surfaces:
         try:
             img = pygame.image.load(path).convert_alpha()
@@ -3125,7 +3225,12 @@ class Runner:
         # Execute the command and wait for completion
         # Add 'wait' to ensure all background processes finish
         # Keep the job's exit code: 'wait' on its own always returns 0
-        full_cmd = f"({cmd}); bua_rc=$?; wait; exit $bua_rc"
+        # The job runs in its own terminal (below), which is closed when the job
+        # ends. That sends SIGHUP to anything the job left running, so a service
+        # an installer starts in the background (Sunshine's supervisor, for one)
+        # stopped as soon as its install finished, until the next reboot. The
+        # job ignores SIGHUP, and so does everything it starts.
+        full_cmd = f"trap '' HUP; ({cmd}); bua_rc=$?; wait; exit $bua_rc"
 
         # Create a PTY so the subprocess has a controlling terminal.
         # Scripts like foclabroc's newswitch.sh redirect to /dev/tty, which
@@ -3178,7 +3283,18 @@ class Runner:
         threading.Thread(target=waiter, daemon=True).start()
 
     def kill(self):
+        # Stop the whole job, not just its shell: the job ignores SIGHUP (see
+        # run()), so what it started would otherwise keep running after the
+        # terminal closes, and a cancelled install would go on in the
+        # background. The job has its own process group; BUA's is never hit.
         if self.proc and self.proc.poll() is None:
+            try:
+                pgid = os.getpgid(self.proc.pid)
+                if pgid != os.getpgid(0):
+                    os.killpg(pgid, signal.SIGTERM)
+                    return
+            except Exception:
+                pass
             try:
                 self.proc.terminate()
             except Exception:
@@ -3367,6 +3483,12 @@ class MenuScreen(BaseScreen):
             push_screen(SettingsScreen())
             return
         if name == t("updater"):
+            # The Updater runs from main. If it couldn't be downloaded when
+            # BUA started, try again now, and say so if it still can't.
+            if UPDATER_LOAD_ERROR and not load_updater_package():
+                push_screen(InfoDialog(t("updater"), [
+                    t("updater_cannot_check").replace("{error}", UPDATER_LOAD_ERROR[:160])]))
+                return
             push_screen(UpdaterScreen())
             return
         if name == t("doctor"):
@@ -5206,6 +5328,10 @@ class WineSelectionScreen(BaseScreen):
             filter_clause = f'| select(.name | contains("{filter_str}"))'
         else:
             filter_clause = ''
+        # GE-Proton 11+ ships an x86_64 and an aarch64 tarball (older releases
+        # one, without an architecture in its name): never the ARM one here.
+        # contains, not test: Batocera's jq has no regex support.
+        filter_clause += ' | select((.name | contains("aarch64") or contains("arm64")) | not)'
 
         # Create inline installation script
         # Build the jq filter with proper escaping
@@ -6271,6 +6397,12 @@ export -f desktop
                     # Look for URLs in the last 20 lines of output
                     url_lines = []
                     for line in self.runner.lines[-20:]:
+                        # BUA's own log lines don't count: its dialog shim
+                        # logs each dialog it shows ("[BUA] Dialog called
+                        # with: ..."), and a link in a dialog was already
+                        # shown in that dialog.
+                        if line.lstrip().startswith("[BUA]"):
+                            continue
                         # Detect http/https URLs
                         if "http://" in line or "https://" in line:
                             url_lines.append(line.strip())
@@ -8177,15 +8309,22 @@ def setup_window_rules():
     threading.Thread(target=worker, daemon=True).start()
 
 def setup_custom_service_handler():
-    """Check if custom_service_handler exists, download if missing, and enable it."""
+    """Download custom_service_handler when it is missing or older than v2,
+    switch it on and let it link custom.sh to custom_service (see the
+    handler's own comments)."""
     SERVICE_FILE = "/userdata/system/services/custom_service_handler"
     SERVICE_URL = "https://raw.githubusercontent.com/KevoBato/sbua/main/app/custom_service_handler"
+    VERSION_TAG = "# BUA custom_service_handler v2"
 
     try:
-        # Check if service file already exists
+        # Already the current handler
         if os.path.exists(SERVICE_FILE):
-            print("[BUA] custom_service_handler already exists")
-            return
+            try:
+                with open(SERVICE_FILE, "r", encoding="utf-8", errors="replace") as f:
+                    if VERSION_TAG in f.read():
+                        return
+            except OSError:
+                pass
 
         print("[BUA] Downloading custom_service_handler...")
 
@@ -8206,13 +8345,14 @@ def setup_custom_service_handler():
 
         print("[BUA] custom_service_handler downloaded successfully")
 
-        # Enable and start the service
+        # Enable it, then link custom.sh to custom_service now. "migrate"
+        # runs no boot lines: they already ran at this boot.
         subprocess.run(["batocera-services", "enable", "custom_service_handler"],
                       check=False, timeout=10, capture_output=True)
-        subprocess.run(["batocera-services", "start", "custom_service_handler"],
-                      check=False, timeout=10, capture_output=True)
+        subprocess.run(["bash", SERVICE_FILE, "migrate"],
+                      check=False, timeout=30, capture_output=True)
 
-        print("[BUA] custom_service_handler enabled and started")
+        print("[BUA] custom_service_handler enabled; custom.sh linked to custom_service")
 
     except Exception as e:
         print(f"[BUA] Could not setup custom_service_handler: {e}")
@@ -8336,99 +8476,116 @@ def check_symlink_manager_and_warn():
         clock.tick(60)
 
 # ------------------------------
-# Optional updater package
+# Updater (runs from SBUA's main branch)
 # ------------------------------
-# The BUA updater package (installed by install_x86_new.sh from a release
-# asset) adds the version-aware Updater screen. It is loaded into this
-# module and registers functions here; BUA runs unchanged without it.
-UPDATER_PACKAGE = "/userdata/system/add-ons/bua/updater/bua_updater_overlay.py"
-# Keep these in step with BUA_UPDATER_URL / BUA_UPDATER_SHA256 in
-# install_x86_new.sh. BUA keeps the installed package on this release.
-# The package is BUA's release (SBUA has none) and is shared with BUA in
-# add-ons/bua/updater: while BUA is installed, BUA keeps it current and SBUA
-# leaves it alone.
-UPDATER_PACKAGE_URL = (
-    "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons"
-    "/releases/download/updater-v3/bua-updater-x86_64.tar.gz"
-)
-UPDATER_PACKAGE_SHA256 = "a1d3100300328dfdaa46f9bdf91c90a3540cf8bb69a0f1eb5f786c68d28b565f"
-UPDATER_PACKAGE_MARKER = ".package-sha256"
+# The version-aware Updater lives in app/updater/ in this repo and runs
+# straight from main, the way this file does. At start BUA downloads the
+# files app/updater/files.json lists into a temporary folder, deleted when
+# BUA exits, and runs bua_updater_overlay.py from it. Nothing is installed
+# or kept on the box: boxes run exactly what was reviewed on main. Files
+# the Updater needs only sometimes (an add-on's registration adapter, the
+# Switch integration) are downloaded when they're used, with
+# updater_fetch_file().
+UPDATER_BASE_URL = f"{BUA_BASE_URL}/app/updater"
+UPDATER_DIR = ""          # this run's temporary folder, once loaded
+UPDATER_LOADED = False
+UPDATER_LOAD_ERROR = ""   # why the Updater couldn't be loaded, if it couldn't
+_UPDATER_PATH = re.compile(r"[A-Za-z0-9_+.-]+(?:/[A-Za-z0-9_+.-]+)*")
+_UPDATER_MAX_BYTES = 4 * 1024 * 1024
 
 
-def update_updater_package(
-    url: str = UPDATER_PACKAGE_URL,
-    sha256: str = UPDATER_PACKAGE_SHA256,
-    package_dir: str = os.path.dirname(UPDATER_PACKAGE),
-) -> bool:
-    """Install the pinned updater package when the installed one differs.
+def _check_updater_path(relative: str):
+    if not _UPDATER_PATH.fullmatch(relative) or ".." in relative.split("/"):
+        raise ValueError(f"unsafe updater path: {relative}")
 
-    Downloads it only when the recorded hash differs, checks it against
-    the pinned SHA256, extracts regular files under updater/ only, and
-    swaps it in, keeping the old copy until the new one is in place. If
-    anything fails, BUA keeps the package it has (or runs without one).
-    Returns True when a new package was installed.
-    """
-    if os.path.exists("/userdata/roms/ports/bua.sh"):
-        return False  # BUA's to keep current
-    marker = os.path.join(package_dir, UPDATER_PACKAGE_MARKER)
-    try:
-        with open(marker, encoding="utf-8") as fh:
-            if fh.read().strip() == sha256:
-                return False
-    except OSError:
-        pass
-    import shutil
-    import tarfile
-    import tempfile
 
-    parent = os.path.dirname(package_dir)
-    previous = package_dir + ".previous"
-    try:
-        os.makedirs(parent, exist_ok=True)
-        tmp = tempfile.mkdtemp(prefix=".bua-updater-", dir=parent)
-    except OSError as exc:
-        print(f"[BUA] Updater package not updated: {exc}")
-        return False
-    try:
-        archive = os.path.join(tmp, "updater.tar.gz")
-        with urllib.request.urlopen(url, timeout=15) as resp, open(archive, "wb") as out:
-            shutil.copyfileobj(resp, out)
-        digest = hashlib.sha256()
-        with open(archive, "rb") as fh:
-            for block in iter(lambda: fh.read(1 << 20), b""):
-                digest.update(block)
-        if digest.hexdigest() != sha256:
-            raise ValueError("checksum mismatch")
-        extract = os.path.join(tmp, "x")
-        with tarfile.open(archive) as tar:
-            for member in tar.getmembers():
-                parts = member.name.split("/")
-                if (parts[0] != "updater" or member.name.startswith("/") or ".." in parts
-                        or not (member.isfile() or member.isdir())):
-                    raise ValueError(f"unsafe entry: {member.name}")
-            tar.extractall(extract)
-        with open(os.path.join(extract, "updater", UPDATER_PACKAGE_MARKER), "w", encoding="utf-8") as fh:
-            fh.write(sha256 + "\n")
-        shutil.rmtree(previous, ignore_errors=True)
-        if os.path.isdir(package_dir):
-            os.rename(package_dir, previous)
+# Waits before the second and third try of an Updater download. GitHub often
+# resets one connection out of many on Wi-Fi, and the Updater makes about 15
+# at each start: without retrying, one reset meant no Updater.
+UPDATER_RETRY_WAITS = (1, 2)
+
+
+def updater_read_url(url: str, max_bytes: int, timeout: float = 10) -> bytes:
+    """GET url, at most max_bytes, tried up to 3 times. A 4xx answer or a
+    file that is too large is not tried again: those don't fix themselves."""
+    name = url.rsplit("/", 1)[-1]
+    waits = (0,) + UPDATER_RETRY_WAITS
+    for attempt, wait in enumerate(waits, 1):
+        if wait:
+            time.sleep(wait)
         try:
-            os.rename(os.path.join(extract, "updater"), package_dir)
-        except OSError:
-            if os.path.isdir(previous) and not os.path.exists(package_dir):
-                os.rename(previous, package_dir)
-            raise
-        shutil.rmtree(previous, ignore_errors=True)
-        setup = os.path.join(package_dir, "install.py")
-        if os.path.isfile(setup):
-            subprocess.run([sys.executable, setup], timeout=120, check=False)
-        print("[BUA] Updater package updated.")
-        return True
-    except Exception as exc:
-        print(f"[BUA] Updater package not updated: {exc}")
-        return False
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+            request = urllib.request.Request(
+                url, headers={"User-Agent": "BUA-Updater", "Cache-Control": "no-cache"})
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                data = response.read(max_bytes + 1)
+        except Exception as exc:
+            permanent = isinstance(exc, urllib.error.HTTPError) and exc.code < 500
+            if permanent or attempt == len(waits):
+                raise
+            print(f"[BUA] {name}: {exc}; trying again")
+            continue
+        if len(data) > max_bytes:
+            raise ValueError(f"{name} is too large")
+        return data
+    raise AssertionError("unreachable")
+
+
+def _updater_fetch(relative: str, timeout: float = 10) -> bytes:
+    """One file of app/updater/ from main."""
+    _check_updater_path(relative)
+    return updater_read_url(f"{UPDATER_BASE_URL}/{relative}", _UPDATER_MAX_BYTES, timeout)
+
+
+def _updater_write(base: str, relative: str, data: bytes) -> str:
+    path = os.path.join(base, *relative.split("/"))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".part", "wb") as fh:
+        fh.write(data)
+    os.replace(path + ".part", path)
+    return path
+
+
+def updater_fetch_file(relative: str) -> str:
+    """Download one file of app/updater/ into this run's folder, unless it's
+    already there, and return its path."""
+    _check_updater_path(relative)
+    if not UPDATER_DIR:
+        raise RuntimeError("the Updater isn't loaded")
+    path = os.path.join(UPDATER_DIR, *relative.split("/"))
+    if os.path.isfile(path):
+        return path
+    return _updater_write(UPDATER_DIR, relative, _updater_fetch(relative))
+
+
+def _remove_updater_dir():
+    if UPDATER_DIR:
+        shutil.rmtree(UPDATER_DIR, ignore_errors=True)
+
+
+atexit.register(_remove_updater_dir)
+
+# Standard library functions the updater package must not replace. It runs
+# inside BUA, so a replacement would change every download and command BUA
+# makes, not just the updater's (a GitHub answer cache once hid a newly
+# added logo for hours). Their originals are saved here, before the package
+# loads, and put back after it loads and after each of its hooks runs.
+PROTECTED_STDLIB = (
+    (urllib.request, ("urlopen", "urlretrieve", "build_opener", "install_opener", "OpenerDirector")),
+    (subprocess, ("run", "Popen", "call", "check_call", "check_output")),
+    (os, ("system", "popen")),
+)
+_STDLIB_ORIGINALS = {(module, attr): getattr(module, attr)
+                     for module, attrs in PROTECTED_STDLIB for attr in attrs
+                     if hasattr(module, attr)}
+
+
+def restore_stdlib(context: str):
+    """Put back any protected function the updater package replaced."""
+    for (module, attr), original in _STDLIB_ORIGINALS.items():
+        if getattr(module, attr, None) is not original:
+            setattr(module, attr, original)
+            print(f"[BUA] Updater package replaced {module.__name__}.{attr} ({context}); put back")
+
 
 BUA_HOOKS = {"wrap_install": [], "job_finished": [], "startup": []}
 
@@ -8439,6 +8596,8 @@ def run_hooks(event: str, *args):
             hook(*args)
         except Exception as exc:
             print(f"[BUA] {event} hook failed: {exc}")
+        finally:
+            restore_stdlib(f"{event} hook")
 
 
 def run_wrap_install_hooks(name: str, cmd: str):
@@ -8460,27 +8619,85 @@ def run_wrap_install_hooks(name: str, cmd: str):
                 print(f"[BUA] Kept {name}'s own installer; a hook wanted: {wrapped[:120]}")
         except Exception as exc:
             print(f"[BUA] wrap_install hook failed: {exc}")
+        finally:
+            restore_stdlib("wrap_install hook")
     return cmd, extra
 
 
-def load_updater_package(path: str = UPDATER_PACKAGE) -> bool:
-    """Load the updater package if it is installed. If it fails to load,
-    everything it changed is put back."""
-    if not os.path.isfile(path):
-        return False
+# What the installed updater package (updater-v1 to v4) left on boxes.
+# Nothing uses it once the Updater runs from main.
+OLD_UPDATER_LEFTOVERS = (
+    "/userdata/system/add-ons/bua/updater",
+    "/userdata/system/add-ons/bua/updater.previous",
+    "/userdata/system/add-ons/bua/.updater-cache/github-api",
+    "/userdata/system/add-ons/bua/.updater-cache/update-catalog.json",
+    "/userdata/system/add-ons/bua/.bua-updater-failed",
+)
+
+
+def _remove_old_updater_package():
+    # add-ons/bua is BUA's: while BUA is installed, its own cleanup removes
+    # these, and SBUA leaves BUA's files alone
+    if os.path.exists("/userdata/roms/ports/bua.sh"):
+        return
+    for path in OLD_UPDATER_LEFTOVERS:
+        try:
+            if os.path.isdir(path) and not os.path.islink(path):
+                shutil.rmtree(path)
+            elif os.path.lexists(path):
+                os.remove(path)
+            else:
+                continue
+            print(f"[BUA] Removed the old updater package's {path}")
+        except OSError as exc:
+            print(f"[BUA] Could not remove {path}: {exc}")
+
+
+def load_updater_package() -> bool:
+    """Download the Updater from main (app/updater/files.json) and load it.
+    If that fails, everything it changed is put back and UPDATER_LOAD_ERROR
+    says why; the Updater menu then tries again. Standard library functions
+    it replaces (PROTECTED_STDLIB) are put back either way."""
+    global UPDATER_DIR, UPDATER_LOADED, UPDATER_LOAD_ERROR
+    if UPDATER_LOADED:
+        return True
+    import tempfile
     saved = dict(globals())
     saved_hooks = {k: list(v) for k, v in BUA_HOOKS.items()}
+    work = tempfile.mkdtemp(prefix="bua-updater-")
     try:
-        with open(path, encoding="utf-8") as fh:
-            code = compile(fh.read(), path, "exec")
+        listing = json.loads(_updater_fetch("files.json").decode("utf-8"))
+        files = listing.get("files") if isinstance(listing, dict) else None
+        if not isinstance(files, list) or "bua_updater_overlay.py" not in files:
+            raise ValueError("app/updater/files.json lists no updater")
+        # Downloaded side by side: one after another they took 7-10 s,
+        # and BUA's start waited for them. The Updater itself is still
+        # loaded here, before BUA starts, so its hooks are in place for
+        # every install.
+        from concurrent.futures import ThreadPoolExecutor
+        names = [str(relative) for relative in files]
+        with ThreadPoolExecutor(max_workers=min(8, len(names))) as pool:
+            for relative, data in zip(names, pool.map(_updater_fetch, names)):
+                _updater_write(work, relative, data)
+        with open(os.path.join(work, "bua_updater_overlay.py"), encoding="utf-8") as fh:
+            code = compile(fh.read(), f"{UPDATER_BASE_URL}/bua_updater_overlay.py", "exec")
+        UPDATER_DIR = work
         exec(code, globals())
     except Exception as exc:
-        print(f"[BUA] Updater package not loaded: {exc}")
+        print(f"[BUA] Updater not loaded: {exc}")
         globals().clear()
         globals().update(saved)
         BUA_HOOKS.clear()
         BUA_HOOKS.update(saved_hooks)
+        restore_stdlib("failed load")
+        shutil.rmtree(work, ignore_errors=True)
+        UPDATER_DIR = ""
+        UPDATER_LOAD_ERROR = str(exc) or exc.__class__.__name__
         return False
+    UPDATER_LOADED = True
+    UPDATER_LOAD_ERROR = ""
+    _remove_old_updater_package()
+    restore_stdlib("load")
     run_hooks("startup")
     return True
 
@@ -8489,7 +8706,6 @@ if __name__ == "__main__":
     try:
         # Run live update block before anything else
         live_update_block()
-        update_updater_package()
         load_updater_package()
 
         play_splash_and_load()

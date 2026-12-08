@@ -1,0 +1,4416 @@
+{
+  "apps": [
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "7zip"
+      ],
+      "all_urls": [
+        "https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/7zip/extra/7zip-icon.png",
+        "https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/7zip/extra/7zip.zip"
+      ],
+      "app": "7zip",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/7zip/7zip.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/7zip/extra/7zip-icon.png",
+        "https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/7zip/extra/7zip.zip"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "7zip/7zip.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/7zip/7zip.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/7zip/001-7zip.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "extract_archive"
+      ],
+      "sha256": "376104329eb8dece4dd4caf93caa3dedf3a00f46a294c3822001e4ef506a2c13",
+      "source_family": "direct_archive",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "alpine"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh"
+      ],
+      "app": "Alpine XFCE (Webtop)",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/alpinexfce.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "docker/alpinexfce.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/alpinexfce.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "docker/docker.sh"
+      ],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "892e379d8aa9dd955323da47d507d5e271edeab1b6d47a5882f7279fa8d513b8",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "google-chrome"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/main/amazonluna/extra/amazonluna-hero.png",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/amazonluna/extra/AmazonLuna.sh.keys",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/chrome/chrome.sh",
+        "https://luna.amazon.com/"
+      ],
+      "app": "Amazon Luna",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/amazonluna/amazonluna.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/main/amazonluna/extra/amazonluna-hero.png",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/amazonluna/extra/AmazonLuna.sh.keys",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/chrome/chrome.sh",
+        "https://luna.amazon.com/"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "amazonluna/amazonluna.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/amazonluna/amazonluna.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "amazonluna/extra/AmazonLuna.sh",
+        "chrome/chrome.sh"
+      ],
+      "registration_adapter": "converted/github-release-download/amazonluna/amazonluna.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "55223fa2969f97540151d94be279fed49465ce0aa9031446c59cb96cddb2ea5f",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "android-bua"
+      ],
+      "all_urls": [
+        "https://github.com/DRLEdition19/DRLEdition_Interface/releases/download/files/Android_5.6.2.DRL",
+        "https://sinalbr.dl.sourceforge.net/project/blissos-x86/Official/BlissOS14/OpenGApps/Go/Bliss-Go-v14.10.3-x86_64-OFFICIAL-opengapps-20241012.iso?viasf=1",
+        "https://sinalbr.dl.sourceforge.net/project/blissos-x86/Official/BlissOS16/Gapps/Generic/Bliss-v16.9.7-x86_64-OFFICIAL-gapps-20241011.iso?viasf=1",
+        "https://sinalbr.dl.sourceforge.net/project/blissos-x86/Official/BlissOS16/Gapps/Go/Bliss-Go-v16.9.7-x86_64-OFFICIAL-gapps-20241012.iso?viasf=1"
+      ],
+      "app": "Android",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "github_release_or_asset_id",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/Android/Install_Android.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/DRLEdition19/DRLEdition_Interface/releases/download/files/Android_5.6.2.DRL",
+        "https://sinalbr.dl.sourceforge.net/project/blissos-x86/Official/BlissOS14/OpenGApps/Go/Bliss-Go-v14.10.3-x86_64-OFFICIAL-opengapps-20241012.iso?viasf=1",
+        "https://sinalbr.dl.sourceforge.net/project/blissos-x86/Official/BlissOS16/Gapps/Generic/Bliss-v16.9.7-x86_64-OFFICIAL-gapps-20241011.iso?viasf=1",
+        "https://sinalbr.dl.sourceforge.net/project/blissos-x86/Official/BlissOS16/Gapps/Go/Bliss-Go-v16.9.7-x86_64-OFFICIAL-gapps-20241012.iso?viasf=1"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "DRLEdition19",
+      "github_repo": "DRLEdition_Interface",
+      "install_root": null,
+      "installer_path": "Android/Install_Android.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/Android/Install_Android.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/sourceforge/android/Android.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": true,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy",
+        "move_replace"
+      ],
+      "sha256": "fa39bdd5476a0d13b10fbcaccc5c67d3bbcbf5c638050399fa68b879cf09e827",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "arcademanager"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/arcademanager/extra/icon.png",
+        "https://github.com/cosmo0/arcade-manager/releases/download"
+      ],
+      "app": "Arcade Manager",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/arcademanager/arcademanager.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/arcademanager/extra/icon.png",
+        "https://github.com/cosmo0/arcade-manager/releases/download"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "cosmo0",
+      "github_repo": "arcade-manager",
+      "install_root": null,
+      "installer_path": "arcademanager/arcademanager.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/arcademanager/arcademanager.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/trusted-github-parents/arcademanager/arcademanager.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "0090f76cb9828a03fd1dc0467673a9137cf86cabfeb4207d6bf1c8f96ab04ad3",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "arch"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh"
+      ],
+      "app": "Arch KDE (Webtop)",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/archkde.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "docker/archkde.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/archkde.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "docker/docker.sh"
+      ],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "0d5f501c3b262b437f026ef79fb19e57ea4a090cac637aae72b4443f9188044d",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "arrinone"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh"
+      ],
+      "app": "Arr-In-One",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/arrinone.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "docker/arrinone.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/arrinone.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "docker/docker.sh"
+      ],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "4efc60ca1a283f14bedb29e47cf195c8c7634f9c58a77c1fe210940d50930b5c",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "arrinone"
+      ],
+      "all_urls": [],
+      "app": "Arr-In-One Downloaders",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "custom",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/arrdownloaders.sh | bash",
+      "conversion_status": "custom_required",
+      "declared_payload_sha256": {},
+      "external_urls": [],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": null,
+      "github_repo": null,
+      "install_root": null,
+      "installer_path": "docker/arrdownloaders.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/arrdownloaders.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "52a58875954f3bfbb887304b219ee3020de977a8bd967c72bfdab8f9666f6003",
+      "source_family": "unknown",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "azaharplus"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/AzaharPlus/AzaharPlus/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/app",
+        "https://github.com/KevoBato/sbua/raw/main/azaharplus"
+      ],
+      "app": "AzaharPlus",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "github_release_id",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/azaharplus/azaharplus.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/AzaharPlus/AzaharPlus/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/app",
+        "https://github.com/KevoBato/sbua/raw/main/azaharplus"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "AzaharPlus",
+      "github_repo": "AzaharPlus",
+      "install_root": null,
+      "installer_path": "azaharplus/azaharplus.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/azaharplus/azaharplus.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/azaharplus/azaharplus.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [
+          "/userdata/system/add-ons/azaharplus"
+        ],
+        "verdict": "may_reset"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons"
+      ],
+      "sha256": "77c40ad180963f8fa9cb6e2dae2b9819d1df45ea531581dfa1560f16bbd1f938",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "html_scrape"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "riverhorse"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/thenotoriousfox/riverhorse/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/app",
+        "https://github.com/KevoBato/sbua/raw/main/riverhorse"
+      ],
+      "app": "Riverhorse",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "github_release_id",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/riverhorse/riverhorse.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/thenotoriousfox/riverhorse/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/app",
+        "https://github.com/KevoBato/sbua/raw/main/riverhorse"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "thenotoriousfox",
+      "github_repo": "riverhorse",
+      "install_root": null,
+      "installer_path": "riverhorse/riverhorse.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/riverhorse/riverhorse.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy",
+        "move_replace"
+      ],
+      "sha256": "577fdeea0373012be1dd9b98def9e162fafefcbffd0edcd01b7974881018808f",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "html_scrape"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "xbased"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/crazyriddler/xbased/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/app",
+        "https://github.com/KevoBato/sbua/raw/main/xbased"
+      ],
+      "app": "xbased",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "github_release_or_asset_id",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/xbased/xbased.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/crazyriddler/xbased/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/app",
+        "https://github.com/KevoBato/sbua/raw/main/xbased"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "crazyriddler",
+      "github_repo": "xbased",
+      "install_root": null,
+      "installer_path": "xbased/xbased.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/xbased/xbased.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "partial_register_only",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": true,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy",
+        "move_replace",
+        "service_changes"
+      ],
+      "sha256": "a9c724c6f7bde23340e14ef83e73dbf8f9adf0c29b33fdaa3eda4449325589e5",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "html_scrape"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "bottles"
+      ],
+      "all_urls": [
+        "https://cdn2.steamgriddb.com/logo/b6971181414fe808396c6883eb262e8d.png",
+        "https://flathub.org/repo/flathub.flatpakrepo"
+      ],
+      "app": "Bottles",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "flatpak_commit",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/bottles/bottles.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://cdn2.steamgriddb.com/logo/b6971181414fe808396c6883eb262e8d.png",
+        "https://flathub.org/repo/flathub.flatpakrepo"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": null,
+      "github_repo": null,
+      "install_root": null,
+      "installer_path": "bottles/bottles.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/bottles/bottles.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/flathub/bottles/086-Bottles.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "18e24592ba58851d52de6a8e390944c50f187d5eb6aaf181373e0bd7db625c5b",
+      "source_family": "flathub",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [
+        "catalog/brave_asset_identity.py"
+      ],
+      "addon_dirs": [
+        "brave"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/$REPO/releases",
+        "https://github.com/KevoBato/sbua/raw/main/brave/extra/brave-hero.png"
+      ],
+      "app": "Brave",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "provider_native_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/brave/brave.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/$REPO/releases",
+        "https://github.com/KevoBato/sbua/raw/main/brave/extra/brave-hero.png"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "repos",
+      "github_repo": "$REPO",
+      "install_root": null,
+      "installer_path": "brave/brave.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/brave/brave.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-filtered/brave/Brave.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "a4baa7d51b1ae9266f93dcbe0892145ff48713ee6d1a3b6b6c9e76ba968eff42",
+      "source_family": "other_api",
+      "version_signals": [
+        "browser_download_url",
+        "json_parser"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "casaos"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh"
+      ],
+      "app": "CasaOS",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/casaos.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "docker/casaos.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/casaos.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "docker/docker.sh"
+      ],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "93da4b584d2a36d1440c9347ce32816998e9e47542cd7487f52e1508bcc20d4e",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://chdress.8101987.xyz"
+      ],
+      "app": "chdress",
+      "candidate_app_version_strategy": "installer_declared_payload_sha256",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -fsSL https://chdress.8101987.xyz/install.sh | sh",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {
+        "arm64": "6a64f2e6d2adff7170bb0eb054ed06f802e9e2f499378464a491b045e907c86e",
+        "x86_64": "2e14586220a29133101e639951a75afc437570028c4a52994b9b9784ab900676"
+      },
+      "external_urls": [
+        "https://chdress.8101987.xyz"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": null,
+      "github_repo": null,
+      "install_root": "$HOME/.local/chdress",
+      "installer_path": null,
+      "installer_url": "https://chdress.8101987.xyz/install.sh",
+      "payload_urls_by_arch": {
+        "arm64": "https://chdress.8101987.xyz/chdress.arm.tar.xz",
+        "x86_64": "https://chdress.8101987.xyz/chdress.tar.xz"
+      },
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "extract_archive",
+        "recursive_copy",
+        "service_changes"
+      ],
+      "sha256": "3d004152a8d1726e1e65f6c4a9f801ea60301dd12435da53304b92c66b423aab",
+      "source_family": "direct_web",
+      "version_signals": [
+        "version_variable",
+        "html_scrape"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "chiaki"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/chiaki-ng/chiaki-ng/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/chiaki/extra/chiaki-hero.png",
+        "https://github.com/KevoBato/sbua/raw/main/chiaki/extra/icon.png",
+        "https://github.com/chiaki-ng/chiaki-ng/releases/download/${LATEST"
+      ],
+      "app": "Chiaki",
+      "candidate_app_version_strategy": "tag_name",
+      "candidate_update_identity_strategy": "tag_name",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/chiaki/chiaki.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/chiaki-ng/chiaki-ng/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/chiaki/extra/chiaki-hero.png",
+        "https://github.com/KevoBato/sbua/raw/main/chiaki/extra/icon.png",
+        "https://github.com/chiaki-ng/chiaki-ng/releases/download/${LATEST"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "chiaki-ng",
+      "github_repo": "chiaki-ng",
+      "install_root": "/userdata/system/add-ons/chiaki",
+      "installer_path": "chiaki/chiaki.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/chiaki/chiaki.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/chiaki/chiaki.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "24969fdc85698cfe4989b7fa9bdaf7da1f423c3a1eeb3067608a9d698ab803d8",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "github_tag_name",
+        "version_variable",
+        "grep_version"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "google-chrome"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/ivan-hc/Chrome-appimage/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/${APPNAME",
+        "https://github.com/KevoBato/sbua/raw/main/chrome/extra/chrome-hero.webp"
+      ],
+      "app": "Chrome",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "github_release_id",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/chrome/chrome.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/ivan-hc/Chrome-appimage/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/${APPNAME",
+        "https://github.com/KevoBato/sbua/raw/main/chrome/extra/chrome-hero.webp"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "ivan-hc",
+      "github_repo": "Chrome-appimage",
+      "install_root": null,
+      "installer_path": "chrome/chrome.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/chrome/chrome.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/chrome/chrome.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "b9009cb6de742f3bb44ce6f6a91380026f40425e36da56956b8ef27d62a25bd5",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "json_parser"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/cli.tar.xz"
+      ],
+      "app": "CLI Tools",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/cli.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "batocera-unofficial-addons",
+      "github_repo": "batocera-unofficial-addons",
+      "install_root": null,
+      "installer_path": "docker/cli.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/cli.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-release-download/docker/cli.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [],
+      "sha256": "11580df3a9cbdfeec80fcf25c8c06e12fc5a6f02f8be8900c97565e20a92b2bd",
+      "source_family": "github_release_download",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "conty"
+      ],
+      "all_urls": [
+        "https://github.com/Kron4ek/Conty/releases/latest/download/conty.sh"
+      ],
+      "app": "Conty",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/conty/conty.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/Kron4ek/Conty/releases/latest/download/conty.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "Kron4ek",
+      "github_repo": "Conty",
+      "install_root": null,
+      "installer_path": "conty/conty.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/conty/conty.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/trusted-github-parents/conty/conty.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "ff5ce5f5d3d5aeb4e3fed4d48971324b865fdb951f1b2a00a9d72a1e4b4d137f",
+      "source_family": "github_release_download",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/v40wine/v40wine.sh",
+        "https://github.com/KevoBato/sbua/raw/main/wine-custom/ge-proton.sh",
+        "https://github.com/KevoBato/sbua/raw/main/wine-custom/steamy.sh",
+        "https://github.com/KevoBato/sbua/raw/main/wine-custom/tkg.sh",
+        "https://github.com/KevoBato/sbua/raw/main/wine-custom/vanilla.sh",
+        "https://github.com/KevoBato/sbua/raw/main/wine-custom/wine-ge.sh"
+      ],
+      "app": "Custom Wine",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/wine-custom/wine.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/v40wine/v40wine.sh",
+        "https://github.com/KevoBato/sbua/raw/main/wine-custom/ge-proton.sh",
+        "https://github.com/KevoBato/sbua/raw/main/wine-custom/steamy.sh",
+        "https://github.com/KevoBato/sbua/raw/main/wine-custom/tkg.sh",
+        "https://github.com/KevoBato/sbua/raw/main/wine-custom/vanilla.sh",
+        "https://github.com/KevoBato/sbua/raw/main/wine-custom/wine-ge.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "wine-custom/wine.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/wine-custom/wine.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "v40wine/v40wine.sh",
+        "wine-custom/ge-proton.sh",
+        "wine-custom/steamy.sh",
+        "wine-custom/tkg.sh",
+        "wine-custom/vanilla.sh",
+        "wine-custom/wine-ge.sh"
+      ],
+      "registration_adapter": "converted/special-parents/custom-wine/065-Custom_Wine.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [],
+      "sha256": "76f73013eb23173684a339eef9b89739e463659de418467b4e86795043a34015",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "darkmode"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/dark/extra/Adwaita-dark.zip",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/dark/extra/dark_mode"
+      ],
+      "app": "Dark Mode",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/dark/dark.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/dark/extra/Adwaita-dark.zip",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/dark/extra/dark_mode"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "dark/dark.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/dark/dark.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/dark-mode/096-Dark_Mode.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "extract_archive"
+      ],
+      "sha256": "65a6feb3a6d60e66157872128bd004bf076d442f07fc1fd26704e5b8afeb9a01",
+      "source_family": "direct_archive",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/main"
+      ],
+      "app": "Native Desktop",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/native-desktop/native-desktop.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/main"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "native-desktop/native-desktop.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/native-desktop/native-desktop.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [],
+      "sha256": "d3ef137f77afaec305e9292994db85fbbe61c0615379c1fd123debea4ed7256e",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/batocera-containers"
+      ],
+      "app": "Docker",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "batocera-unofficial-addons",
+      "github_repo": "batocera-unofficial-addons",
+      "install_root": null,
+      "installer_path": "docker/docker.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-release-download/docker/cli.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "service_changes"
+      ],
+      "sha256": "0bc93afc3633d4510b178750821794964751cefc10e40c1b5b53e7266ea996d7",
+      "source_family": "github_release_download",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "eglantine"
+      ],
+      "all_urls": [
+        "https://git.eden-emu.dev/api/v1/repos/Franseven/PokeDinner-a-Eglantine-Fork/releases?limit=15",
+        "https://github.com/KevoBato/sbua/raw/main/app",
+        "https://github.com/KevoBato/sbua/raw/main/eglantine"
+      ],
+      "app": "Eglantine (Switch 2)",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "provider_native_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/eglantine/eglantine.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://git.eden-emu.dev/api/v1/repos/Franseven/PokeDinner-a-Eglantine-Fork/releases?limit=15",
+        "https://github.com/KevoBato/sbua/raw/main/app",
+        "https://github.com/KevoBato/sbua/raw/main/eglantine"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "eglantine/eglantine.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/eglantine/eglantine.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy",
+        "move_replace"
+      ],
+      "sha256": "c0635ca91e324cc985cca1fea99c4d8449f23b801cb4cb5563d014170169f220",
+      "source_family": "other_api",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "json_parser"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "emby"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh"
+      ],
+      "app": "Emby",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/emby.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "docker/emby.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/emby.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "docker/docker.sh"
+      ],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "18dae17b81ebe5df1f74e67d41d923639b8efc9d33569158d670d2f5bb184b82",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [
+        "catalog/extras_identity.py"
+      ],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://github.com/git-developer/batocera-extra/tarball/batocera-$version",
+        "https://github.com/git-developer/batocera-extra/tarball/main"
+      ],
+      "app": "Extras",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/extra/extra.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/git-developer/batocera-extra/tarball/batocera-$version",
+        "https://github.com/git-developer/batocera-extra/tarball/main"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "git-developer",
+      "github_repo": "batocera-extra",
+      "install_root": null,
+      "installer_path": "extra/extra.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/extra/extra.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/special-parents/extras/087-Extras.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "extract_archive"
+      ],
+      "sha256": "7a0f193971dc6c18fec4e11cb4d8d744581d88f6edd13ee4b9f6baca360b3a35",
+      "source_family": "direct_web",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "f1"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/DRLEdition19/DRLEdition_Interface/releases/download/files/Antimicrox.DRL",
+        "https://github.com/KevoBato/sbua/blob/main/f1/extra/f1-hero.jpg?raw=true"
+      ],
+      "app": "F1",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/f1/f1.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/DRLEdition19/DRLEdition_Interface/releases/download/files/Antimicrox.DRL",
+        "https://github.com/KevoBato/sbua/blob/main/f1/extra/f1-hero.jpg?raw=true"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "DRLEdition19",
+      "github_repo": "DRLEdition_Interface",
+      "install_root": null,
+      "installer_path": "f1/f1.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/f1/f1.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-release-download/f1/f1.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy",
+        "move_replace"
+      ],
+      "sha256": "e45699122e955bdc3879985911a2337ff0a25b8ede80b5f4c65d9c1f3bc31bd4",
+      "source_family": "github_release_download",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "filezilla"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/${APPNAME",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/filezilla/extra/FileZilla_3.68.1_x86_64-linux-gnu.tar.xz"
+      ],
+      "app": "FileZilla",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/filezilla/filezilla.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/${APPNAME",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/filezilla/extra/FileZilla_3.68.1_x86_64-linux-gnu.tar.xz"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "filezilla/filezilla.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/filezilla/filezilla.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/filezilla/082-FileZilla.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "87d867e8e6015876e16e365637a118fa112347e85f735277b645018f85cb6f8f",
+      "source_family": "direct_archive",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "firefox"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/srevinsaju/Firefox-AppImage/releases/tags/firefox-nightly",
+        "https://github.com/KevoBato/sbua/raw/main/${APPNAME",
+        "https://github.com/KevoBato/sbua/raw/main/firefox/extra/firefox-hero.jpg"
+      ],
+      "app": "Firefox",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "github_release_or_asset_id",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/firefox/firefox.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/srevinsaju/Firefox-AppImage/releases/tags/firefox-nightly",
+        "https://github.com/KevoBato/sbua/raw/main/${APPNAME",
+        "https://github.com/KevoBato/sbua/raw/main/firefox/extra/firefox-hero.jpg"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "srevinsaju",
+      "github_repo": "Firefox-AppImage",
+      "install_root": null,
+      "installer_path": "firefox/firefox.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/firefox/firefox.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/firefox/firefox.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": true,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "1b3259257d32d1c8c2fafd9c3c6b643c020cae46810fb333ed4701bc290e6a91",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "json_parser"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "google-chrome"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/main/flathub/extra/flathub-logo.jpg",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/chrome/chrome.sh",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/flathub/extra/flathub.sh.keys"
+      ],
+      "app": "Flathub",
+      "candidate_app_version_strategy": "flatpak_version_or_branch",
+      "candidate_update_identity_strategy": "flatpak_commit",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/flathub/flathub.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/main/flathub/extra/flathub-logo.jpg",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/chrome/chrome.sh",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/flathub/extra/flathub.sh.keys"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "flathub/flathub.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/flathub/flathub.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "chrome/chrome.sh",
+        "flathub/extra/flathub.sh"
+      ],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "b94769477b4de0c2f2a0cceacad2e31aecef6ee394e542882462a5154b7ef8c9",
+      "source_family": "flathub",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "freej2me"
+      ],
+      "all_urls": [
+        "https://github.com/DRLEdition19/batocera-unofficial-addons.add/releases/download/files/Freej2me.DRL"
+      ],
+      "app": "Freej2me",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/Freej2me/Install_j2me.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "DRLEdition19",
+      "github_repo": "batocera-unofficial-addons.add",
+      "install_root": null,
+      "installer_path": "Freej2me/Install_j2me.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/Freej2me/Install_j2me.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-release-download/Freej2me/Install_j2me.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy",
+        "move_replace",
+        "service_changes"
+      ],
+      "sha256": "a81a82ff690a205e968a36e5ac987ce73a6c65b9361a8141c970156fea432e1c",
+      "source_family": "github_release_download",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [
+        "catalog/github_web_release_identity.py"
+      ],
+      "addon_dirs": [
+        "freetube"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/$REPO/releases",
+        "https://github.com/KevoBato/sbua/raw/main/freetube/extra/freetube-hero.png",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/youtubetv/extra/YoutubeTV.sh.keys"
+      ],
+      "app": "FreeTube",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "provider_native_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/freetube/freetube.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/$REPO/releases",
+        "https://github.com/KevoBato/sbua/raw/main/freetube/extra/freetube-hero.png",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/youtubetv/extra/YoutubeTV.sh.keys"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "repos",
+      "github_repo": "$REPO",
+      "install_root": null,
+      "installer_path": "freetube/freetube.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/freetube/freetube.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "youtubetv/extra/YoutubeTV.sh"
+      ],
+      "registration_adapter": "converted/github-web-parents/freetube/FreeTube.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "b023835f374850b6ce7b012f3ccf5de6b7c60936a87a428cee67505467b80b20",
+      "source_family": "other_api",
+      "version_signals": [
+        "browser_download_url",
+        "json_parser"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/gamescope/extra/gamescope.tar.gz"
+      ],
+      "app": "Gamescope",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/gamescope/gamescope.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/gamescope/extra/gamescope.tar.gz"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "gamescope/gamescope.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/gamescope/gamescope.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/gamescope/101-Gamescope.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf"
+      ],
+      "sha256": "6cc92e364843cf64849dbaca6da278fee8efc4fcd3480e27b711e28ce8ad0190",
+      "source_family": "direct_archive",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "gparted"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/gparted/extra/icon.png",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/"
+      ],
+      "app": "GParted",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/gparted/gparted.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/gparted/extra/icon.png"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "batocera-unofficial-addons",
+      "github_repo": "batocera-unofficial-addons",
+      "install_root": null,
+      "installer_path": "gparted/gparted.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/gparted/gparted.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/vendor-web/gparted/gparted.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "d35c164bfc75500798bac48426d787536755402f9e2da9b4dcc648db3af84411",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "greenlight"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/unknownskl/greenlight/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/${APPNAME",
+        "https://github.com/KevoBato/sbua/raw/main/greenlight/extra/greenlight.png",
+        "https://github.com/unknownskl/greenlight/releases/download/${LATEST"
+      ],
+      "app": "Greenlight",
+      "candidate_app_version_strategy": "tag_name",
+      "candidate_update_identity_strategy": "tag_name",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/greenlight/greenlight.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/unknownskl/greenlight/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/${APPNAME",
+        "https://github.com/KevoBato/sbua/raw/main/greenlight/extra/greenlight.png",
+        "https://github.com/unknownskl/greenlight/releases/download/${LATEST"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "unknownskl",
+      "github_repo": "greenlight",
+      "install_root": null,
+      "installer_path": "greenlight/greenlight.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/greenlight/greenlight.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/greenlight/greenlight.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "2ec3c1e57b7fa4b5acb2081bc3aef364e7c40d1673c3b322c41a81744f785479",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "github_tag_name",
+        "version_variable",
+        "grep_version"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "heroic"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest",
+        "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v[0-9",
+        "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/heroic/extra/icon.png",
+        "https://github.com/KevoBato/sbua/raw/main/heroic/extra/umu.tar.gz",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/heroic/create_game_launchers.sh",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/heroic/monitor_heroic.sh"
+      ],
+      "app": "Heroic",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "github_release_id",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/heroic/heroic.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest",
+        "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v[0-9",
+        "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/heroic/extra/icon.png",
+        "https://github.com/KevoBato/sbua/raw/main/heroic/extra/umu.tar.gz",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/heroic/create_game_launchers.sh",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/heroic/monitor_heroic.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "Heroic-Games-Launcher",
+      "github_repo": "HeroicGamesLauncher",
+      "install_root": "/userdata/system/add-ons/heroic",
+      "installer_path": "heroic/heroic.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/heroic/heroic.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "heroic/create_game_launchers.sh",
+        "heroic/monitor_heroic.sh"
+      ],
+      "registration_adapter": "converted/github-web-parents/heroic/heroic.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [
+          "/userdata/system/add-ons/heroic"
+        ],
+        "verdict": "may_reset"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy"
+      ],
+      "sha256": "68acbae0e913d3717b4e2e57567e0448b920aa43c880ade5287adcafaf782fa0",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "html_scrape"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "inputleap"
+      ],
+      "all_urls": [
+        "https://flathub.org/repo/flathub.flatpakrepo",
+        "https://raw.githubusercontent.com/input-leap/input-leap/master/res/input-leap.png"
+      ],
+      "app": "Input Leap",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "flatpak_commit",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/inputleap/inputleap.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://flathub.org/repo/flathub.flatpakrepo",
+        "https://raw.githubusercontent.com/input-leap/input-leap/master/res/input-leap.png"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "input-leap",
+      "github_repo": "input-leap",
+      "install_root": "/userdata/system/bua/inputleap",
+      "installer_path": "inputleap/inputleap.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/inputleap/inputleap.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/flathub/input-leap/030-Input_Leap.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": true,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "196c50ab0f7c6538b34261f3a1d587d209df6b2a954b197d71da9030a2a5568c",
+      "source_family": "flathub",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "iptvnator"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/4gray/iptvnator/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/iptvnator/extra/iptvnator-hero.png",
+        "https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/app/extra/web-app.sh.keys"
+      ],
+      "app": "IPTV Nator",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "github_release_id",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/iptvnator/iptvnator.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/4gray/iptvnator/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/iptvnator/extra/iptvnator-hero.png",
+        "https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/app/extra/web-app.sh.keys"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "4gray",
+      "github_repo": "iptvnator",
+      "install_root": null,
+      "installer_path": "iptvnator/iptvnator.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/iptvnator/iptvnator.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "app/extra/web-app.sh"
+      ],
+      "registration_adapter": "converted/github-web-parents/iptvnator/iptvnator.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "c6f7517914150662a9735fbcc9a6e06c97b7a621ac3046be8303b5ce5a26eb01",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "browser_download_url",
+        "json_parser"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://codeberg.org/NeverAnswers",
+        "https://codeberg.org/NeverAnswers/iso2zar",
+        "https://codeberg.org/NeverAnswers/iso2zar.git",
+        "https://codeberg.org/NeverAnswers/iso2zar/releases",
+        "https://iso2zar.8101987.xyz"
+      ],
+      "app": "iso2zar",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -fsSL https://iso2zar.8101987.xyz | sh",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://codeberg.org/NeverAnswers",
+        "https://codeberg.org/NeverAnswers/iso2zar",
+        "https://codeberg.org/NeverAnswers/iso2zar.git",
+        "https://codeberg.org/NeverAnswers/iso2zar/releases",
+        "https://iso2zar.8101987.xyz"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": null,
+      "github_repo": null,
+      "install_root": null,
+      "installer_path": null,
+      "installer_url": "https://iso2zar.8101987.xyz",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [],
+      "sha256": "8624c437ae7b74f0a804d5a77bf21dc15082b7ff8ecbc25036a0bf3e542d307d",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://flathub.org/repo/flathub.flatpakrepo",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/itchio/extra/itchio-hero.png",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/itchio/extra/itchio-marquee.png"
+      ],
+      "app": "Itch.io",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "flatpak_commit",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/itchio/itch.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://flathub.org/repo/flathub.flatpakrepo",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/itchio/extra/itchio-hero.png",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/itchio/extra/itchio-marquee.png"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "itchio/itch.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/itchio/itch.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/flathub/itchio/031-Itch.io.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [],
+      "sha256": "4d64fd5d6e84f63d4168b7e8d2b00a4d8a650013ae37fb2bc302764c0198373c",
+      "source_family": "flathub",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "java"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/${APPNAME"
+      ],
+      "app": "Java Runtime",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/java/java.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/${APPNAME"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "java/java.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/java/java.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/java-runtime/034-Java_Runtime.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "c73a1ba671f4771432a3ea72c26f6bc8789d5c972972556792f79101e28f06ff",
+      "source_family": "direct_web",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "jdownloader"
+      ],
+      "all_urls": [
+        "https://aka.ms/download-jdk/microsoft-jdk-17-linux-x64.tar.gz",
+        "https://github.com/KevoBato/sbua/raw/main/jdownloader/extra/jdownloader.tar.gz",
+        "https://upload.wikimedia.org/wikipedia/commons/f/f7/Jdownloader.png"
+      ],
+      "app": "JDownloader",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/jdownloader/jdownloader.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://aka.ms/download-jdk/microsoft-jdk-17-linux-x64.tar.gz",
+        "https://github.com/KevoBato/sbua/raw/main/jdownloader/extra/jdownloader.tar.gz",
+        "https://upload.wikimedia.org/wikipedia/commons/f/f7/Jdownloader.png"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": "/userdata/system/add-ons/jdownloader",
+      "installer_path": "jdownloader/jdownloader.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/jdownloader/jdownloader.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/jdownloader/033-JDownloader.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "move_replace",
+        "service_changes"
+      ],
+      "sha256": "b3baffd0db48a502ae80c49b31deb51409810d8c72fbfc8b6affd3b71417d666",
+      "source_family": "direct_archive",
+      "version_signals": [
+        "version_variable",
+        "html_scrape"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "jellyfin"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh"
+      ],
+      "app": "Jellyfin",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/jellyfin.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "docker/jellyfin.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/jellyfin.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "docker/docker.sh"
+      ],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "fe5847d996aa5194febaf6ab5d9aefb2d37e8a02c435787faf9b025a490f58b1",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "jellyfin-player"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/jellyfin-client/extra/JellyfinPlayer.sh.keys",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/jellyfin-client/extra/jellyfin-player-logo.jpg"
+      ],
+      "app": "Jellyfin Player",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "github_release_or_asset_id",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/jellyfin-client/jellyfin-client.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/jellyfin-client/extra/JellyfinPlayer.sh.keys",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/jellyfin-client/extra/jellyfin-player-logo.jpg"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "batocera-unofficial-addons",
+      "github_repo": "batocera-unofficial-addons",
+      "install_root": null,
+      "installer_path": "jellyfin-client/jellyfin-client.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/jellyfin-client/jellyfin-client.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "jellyfin-client/extra/JellyfinPlayer.sh"
+      ],
+      "registration_adapter": "converted/github-web-parents/jellyfin-client/jellyfin-client.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": true,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "94052bd143413e7d9897db2d7793e968eddf6d4e51e1f9ff837be6055f73e0ba",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "kdeplasma"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/main/kdeplasma",
+        "https://github.com/KevoBato/sbua/raw/main/native-desktop/native-desktop-legacy-cleanup.sh"
+      ],
+      "app": "KDE Plasma Desktop",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/kdeplasma/kdeplasma.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/main/kdeplasma",
+        "https://github.com/KevoBato/sbua/raw/main/native-desktop/native-desktop-legacy-cleanup.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "kdeplasma/kdeplasma.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/kdeplasma/kdeplasma.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "native-desktop/native-desktop-legacy-cleanup.sh"
+      ],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "recursive_copy",
+        "service_changes"
+      ],
+      "sha256": "0ee5662d5f14cf1e43934bc88fbaf28bb5be376e5edd32f9174b662b336c29ea",
+      "source_family": "direct_web",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "kytyps5"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/KytyPS5/KytyPS5/releases?per_page=15",
+        "https://github.com/KevoBato/sbua/raw/main/app",
+        "https://github.com/KevoBato/sbua/raw/main/kytyps5"
+      ],
+      "app": "KytyPS5",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "github_release_id",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/kytyps5/kytyps5.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/KytyPS5/KytyPS5/releases?per_page=15",
+        "https://github.com/KevoBato/sbua/raw/main/app",
+        "https://github.com/KevoBato/sbua/raw/main/kytyps5"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KytyPS5",
+      "github_repo": "KytyPS5",
+      "install_root": null,
+      "installer_path": "kytyps5/kytyps5.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/kytyps5/kytyps5.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy"
+      ],
+      "sha256": "ea76283a5f43a9f60ac77d1737b76353e1db56609c1d4aa8e384d20425d8b40f",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "json_parser"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "lutris"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/main/lutris/extra/icon.png",
+        "https://github.com/KevoBato/sbua/raw/main/lutris/extra/lutris-hero.jpg",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/app/install_new.sh",
+        "https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/lutris/extra/Lutris.sh.keys"
+      ],
+      "app": "Lutris",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/lutris/lutris.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/main/lutris/extra/icon.png",
+        "https://github.com/KevoBato/sbua/raw/main/lutris/extra/lutris-hero.jpg",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/app/install_new.sh",
+        "https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/lutris/extra/Lutris.sh.keys"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "batocera-unofficial-addons",
+      "github_repo": "batocera-unofficial-addons",
+      "install_root": "/userdata/system/add-ons/lutris",
+      "installer_path": "lutris/lutris.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/lutris/lutris.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "app/install_new.sh",
+        "lutris/extra/Lutris.sh"
+      ],
+      "registration_adapter": "converted/github-web-parents/lutris/lutris.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "0f8eef175dddd5eaeb49684ece6d7c587972b17b01865a0ecc15a62feb9379ab",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "bcc-custom"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/bcc-custom"
+      ],
+      "app": "Modern Control Center",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/bcc-custom/bcc-custom.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/bcc-custom"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "lbrpdx",
+      "github_repo": "batocera-",
+      "install_root": null,
+      "installer_path": "bcc-custom/bcc-custom.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/bcc-custom/bcc-custom.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "service_changes"
+      ],
+      "sha256": "19953094da37fb1525f998c699457229925d1f400a3c9953698f3053ed46f8c3",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "moonlight"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/moonlight-stream/moonlight-qt/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/moonlight/extra/moonlightlogo.png"
+      ],
+      "app": "Moonlight",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "github_release_id",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/moonlight/moonlight.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/moonlight-stream/moonlight-qt/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/moonlight/extra/moonlightlogo.png"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "moonlight-stream",
+      "github_repo": "moonlight-qt",
+      "install_root": null,
+      "installer_path": "moonlight/moonlight.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/moonlight/moonlight.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/moonlight/moonlight.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "3844227c5782014d244b671befbb9cb24ec152987101747891c7d12000a6f246",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "browser_download_url",
+        "html_scrape"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "google-chrome"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/main/mubi/extra/mubi-logo.jpg",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/app/extra/web-app.sh.keys",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/chrome/chrome.sh"
+      ],
+      "app": "Mubi",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/mubi/mubi.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/main/mubi/extra/mubi-logo.jpg",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/app/extra/web-app.sh.keys",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/chrome/chrome.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "mubi/mubi.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/mubi/mubi.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "app/extra/web-app.sh",
+        "chrome/chrome.sh"
+      ],
+      "registration_adapter": "converted/web-wrappers/mubi/075-Mubi.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "203a4ba972073301a7768e9c8de3bc2a6879719b879e4ff8ef3b28e5e91d056e",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "netwatch"
+      ],
+      "all_urls": [
+        "http://${addr",
+        "http://${bind",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/netwatch",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/netwatch/netwatch.sh"
+      ],
+      "app": "NetWatch",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "custom",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/netwatch/netwatch.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://${addr",
+        "http://${bind",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/netwatch",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/netwatch/netwatch.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": "/userdata/system/add-ons/netwatch",
+      "installer_path": "netwatch/netwatch.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/netwatch/netwatch.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "netwatch/netwatch.sh"
+      ],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "service_changes"
+      ],
+      "sha256": "e7dc648c7d0539ffcbbd16e8d912c5d0670bfba51e492fa3f6528f9dd7e1bcaa",
+      "source_family": "github_raw",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "http://www.w3.org/2000/svg",
+        "https://batocera.org/",
+        "https://codeberg.org/NeverAnswers",
+        "https://codeberg.org/NeverAnswers/npsget",
+        "https://codeberg.org/NeverAnswers/npsget/releases",
+        "https://npsget.8101987.xyz",
+        "https://npsget.8101987.xyz/uninstall",
+        "https://opensource.org/license/agpl-3-0"
+      ],
+      "app": "npsget",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -fsSL https://npsget.8101987.xyz | sh",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://www.w3.org/2000/svg",
+        "https://batocera.org/",
+        "https://codeberg.org/NeverAnswers",
+        "https://codeberg.org/NeverAnswers/npsget",
+        "https://codeberg.org/NeverAnswers/npsget/releases",
+        "https://npsget.8101987.xyz",
+        "https://npsget.8101987.xyz/uninstall",
+        "https://opensource.org/license/agpl-3-0"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": null,
+      "github_repo": null,
+      "install_root": null,
+      "installer_path": null,
+      "installer_url": "https://npsget.8101987.xyz",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [],
+      "sha256": "d76e9a81c9deafb058cf6a42d554581583af4fe7cae1c5a248560bcc3e972e5d",
+      "source_family": "direct_web",
+      "version_signals": [
+        "github_release_id",
+        "grep_version",
+        "html_scrape"
+      ]
+    },
+    {
+      "adapter_files": [
+        "catalog/nvidia_clocker_identity.py"
+      ],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://github.com/nicolai-6/batocera-nvidia-clocker/archive/refs/heads/main.zip"
+      ],
+      "app": "NVIDIA Clocker",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -Ls https://raw.githubusercontent.com/nicolai-6/batocera-nvidia-clocker/refs/heads/main/install.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/nicolai-6/batocera-nvidia-clocker/archive/refs/heads/main.zip"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "nicolai-6",
+      "github_repo": "batocera-nvidia-clocker",
+      "install_root": null,
+      "installer_path": null,
+      "installer_url": "https://raw.githubusercontent.com/nicolai-6/batocera-nvidia-clocker/refs/heads/main/install.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/special-parents/nvidia-clocker/064-NVIDIA_Clocker.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "extract_archive"
+      ],
+      "sha256": "7bfb0e01c60727c587a0f8494541d3a46b93575ccdf77e8812a1311e224b6421",
+      "source_family": "direct_archive",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/nvidiapatch/patches.sh"
+      ],
+      "app": "NVIDIA Patcher",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/nvidiapatch/nvidiapatch.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/nvidiapatch/patches.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "nvidiapatch/nvidiapatch.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/nvidiapatch/nvidiapatch.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "nvidiapatch/patches.sh"
+      ],
+      "registration_adapter": "converted/integration-packages/nvidia-patcher/039-NVIDIA_Patcher.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf"
+      ],
+      "sha256": "81a2ee0fc4c5ffdba3dd0327b7225898c5e431d9002618de6d42b9b086203f30",
+      "source_family": "direct_web",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "obs"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/obs/extra/icon.png",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/"
+      ],
+      "app": "OBS",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/obs/obs.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/obs/extra/icon.png"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "batocera-unofficial-addons",
+      "github_repo": "batocera-unofficial-addons",
+      "install_root": null,
+      "installer_path": "obs/obs.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/obs/obs.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/obs/obs.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "02d65efffcac5bf5606fd77cad77d7c93e96bc810a1af4996bfc4ce8d4ca14c6",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [
+        "catalog/openrgb_release_identity.py"
+      ],
+      "addon_dirs": [
+        "openrgb"
+      ],
+      "all_urls": [
+        "https://codeberg.org/OpenRGB/OpenRGB/releases/download/release_0.9/",
+        "https://github.com/KevoBato/sbua/raw/main/${APPNAME",
+        "https://github.com/KevoBato/sbua/raw/main/openrgb/extra/openrgb-hero.webp"
+      ],
+      "app": "OpenRGB",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/openrgb/openrgb.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://codeberg.org/OpenRGB/OpenRGB/releases/download/release_0.9/",
+        "https://github.com/KevoBato/sbua/raw/main/${APPNAME",
+        "https://github.com/KevoBato/sbua/raw/main/openrgb/extra/openrgb-hero.webp"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "openrgb/openrgb.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/openrgb/openrgb.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/vendor-web/openrgb/OpenRGB.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "3536688e9cac24e56d63bf4fa42977f7ccb520df1aaf4305c00df58e70756565",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [],
+      "app": "Overlay Remove",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "custom",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/overlay-remove/overlay-remove.sh | bash",
+      "conversion_status": "custom_required",
+      "declared_payload_sha256": {},
+      "external_urls": [],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": null,
+      "github_repo": null,
+      "install_root": null,
+      "installer_path": "overlay-remove/overlay-remove.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/overlay-remove/overlay-remove.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/overlay-remove/098-Overlay_Remove.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [],
+      "sha256": "6b3258fd352e917b905ee09b689a2afc3c054a225c5e74bbff2f6fab961dc38d",
+      "source_family": "unknown",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "parsec"
+      ],
+      "all_urls": [
+        "https://dotesports.com/wp-content/uploads/2021/09/09081441/Parsec-logo-1.png",
+        "https://flathub.org/repo/flathub.flatpakrepo"
+      ],
+      "app": "Parsec",
+      "candidate_app_version_strategy": "flatpak_version_or_branch",
+      "candidate_update_identity_strategy": "flatpak_commit",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/parsec/parsec.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://dotesports.com/wp-content/uploads/2021/09/09081441/Parsec-logo-1.png",
+        "https://flathub.org/repo/flathub.flatpakrepo"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": null,
+      "github_repo": null,
+      "install_root": null,
+      "installer_path": "parsec/parsec.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/parsec/parsec.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/flathub/parsec/071-Parsec.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "c59139d1fd02351ba9d46cdbc6d8e2287baa9ca9da50b173f9000e53fc58db8c",
+      "source_family": "flathub",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "peazip"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/${APPNAME",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/"
+      ],
+      "app": "PeaZip",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/peazip/peazip.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/${APPNAME"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "batocera-unofficial-addons",
+      "github_repo": "batocera-unofficial-addons",
+      "install_root": null,
+      "installer_path": "peazip/peazip.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/peazip/peazip.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/peazip/peazip.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "858ce196329d46088225d0d95e0f0b16092017a91b1f7502248a8e0312d1c155",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://flathub.org/repo/flathub.flatpakrepo",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/app/extra/web-app.sh.keys",
+        "https://static1.howtogeekimages.com/wordpress/wp-content/uploads/2023/03/Plex-logo.jpg"
+      ],
+      "app": "Plex",
+      "candidate_app_version_strategy": "flatpak_version_or_branch",
+      "candidate_update_identity_strategy": "flatpak_commit",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/plex/plex.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://flathub.org/repo/flathub.flatpakrepo",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/app/extra/web-app.sh.keys",
+        "https://static1.howtogeekimages.com/wordpress/wp-content/uploads/2023/03/Plex-logo.jpg"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "plex/plex.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/plex/plex.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "app/extra/web-app.sh"
+      ],
+      "registration_adapter": "converted/flathub/plex/068-Plex.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "f09033d04504b9661d72275637148c5e48a8df2b2546937b16a078483672a1ad",
+      "source_family": "flathub",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "portmaster"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/PortsMaster/PortMaster-GUI/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/portmaster/extra/portmasterlogo.png"
+      ],
+      "app": "PortMaster",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "github_release_or_asset_id",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/portmaster/portmaster.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/PortsMaster/PortMaster-GUI/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/portmaster/extra/portmasterlogo.png"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "PortsMaster",
+      "github_repo": "PortMaster-GUI",
+      "install_root": null,
+      "installer_path": "portmaster/portmaster.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/portmaster/portmaster.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/portmaster/portmaster.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": true,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "6fdd57a87fe89e5571a700b6a35be668ec71b54478901bdef51fa1ffc9f7c66a",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "browser_download_url",
+        "html_scrape"
+      ]
+    },
+    {
+      "adapter_files": [
+        "catalog/ps3i_identity.py"
+      ],
+      "addon_dirs": [],
+      "all_urls": [
+        "http://www.freedesktop.org/standards/shared-mime-info",
+        "https://ps3i.8101987.xyz/ps3i.tar.xz"
+      ],
+      "app": "ps3i",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -fsSL https://ps3i.8101987.xyz/install.sh | sh",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://www.freedesktop.org/standards/shared-mime-info",
+        "https://ps3i.8101987.xyz/ps3i.tar.xz"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": null,
+      "github_repo": null,
+      "install_root": "$HOME/.local/ps3i",
+      "installer_path": null,
+      "installer_url": "https://ps3i.8101987.xyz/install.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/special-parents/ps3i/103-ps3i.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "extract_archive",
+        "recursive_copy",
+        "service_changes"
+      ],
+      "sha256": "e184eeb10f3f44f0600824ab0961f7bec37cf37db5f425972af1785dbba058ce",
+      "source_family": "direct_archive",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "qbittorrent"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/c0re100/qBittorrent-Enhanced-Edition/releases/latest",
+        "https://e7.pngegg.com/pngimages/380/378/png-clipart-qbittorrent-comparison-of-bittorrent-clients-others-blue-trademark.png",
+        "https://github.com/c0re100/qBittorrent-Enhanced-Edition/releases/download/${LATEST"
+      ],
+      "app": "qBittorrent",
+      "candidate_app_version_strategy": "tag_name",
+      "candidate_update_identity_strategy": "tag_name",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/qbittorrent/qbittorrent.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/c0re100/qBittorrent-Enhanced-Edition/releases/latest",
+        "https://e7.pngegg.com/pngimages/380/378/png-clipart-qbittorrent-comparison-of-bittorrent-clients-others-blue-trademark.png",
+        "https://github.com/c0re100/qBittorrent-Enhanced-Edition/releases/download/${LATEST"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "c0re100",
+      "github_repo": "qBittorrent-Enhanced-Edition",
+      "install_root": null,
+      "installer_path": "qbittorrent/qbittorrent.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/qbittorrent/qbittorrent.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/qbittorrent/qbittorrent.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "56be481d93fe6aa2120cb09f8c5c12b4e1be9c9873e9c287ca171f2608a250f5",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "github_tag_name",
+        "version_variable",
+        "grep_version"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/qga/extra/qga.tar.gz"
+      ],
+      "app": "QEMU GA",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/qga/qga.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/qga/extra/qga.tar.gz"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "qga/qga.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/qga/qga.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/qemu-ga/092-QEMU_GA.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "service_changes"
+      ],
+      "sha256": "dcd898d19de8ef3f45d3f4cb1b3d2c62a0495aff59cbd51bdb3e1d5997b6c04a",
+      "source_family": "direct_archive",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "quiverlauncher"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/$REPO/releases?per_page=30",
+        "https://github.com/KevoBato/sbua/raw/main/quiverlauncher/extra",
+        "https://raw.githubusercontent.com/QuiverLauncher/quiver-launcher/93b2dcbdd0a5cc8a8fb30171b4484a7f733e635c/apps/launcher/src-tauri/icons/icon.png"
+      ],
+      "app": "Quiver Launcher",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/quiverlauncher/quiverlauncher.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/$REPO/releases?per_page=30",
+        "https://github.com/KevoBato/sbua/raw/main/quiverlauncher/extra",
+        "https://raw.githubusercontent.com/QuiverLauncher/quiver-launcher/93b2dcbdd0a5cc8a8fb30171b4484a7f733e635c/apps/launcher/src-tauri/icons/icon.png"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "repos",
+      "github_repo": "$REPO",
+      "install_root": "/userdata/system/add-ons/${APP_NAME,,}",
+      "installer_path": "quiverlauncher/quiverlauncher.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/quiverlauncher/quiverlauncher.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "partial_register_only",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "recursive_copy",
+        "move_replace"
+      ],
+      "sha256": "600d42ca20e3378f2962bf371a27e6254bc2b6d3612619b3a068a6fc4862194a",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "json_parser",
+        "html_scrape"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "rpi"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/$REPO/releases/latest",
+        "https://raw.githubusercontent.com/iiiypuk/rpi-icon/master/raspberry-pi-logo_resized_256.png"
+      ],
+      "app": "Raspberry Pi Imager",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "github_release_or_asset_id",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/rpi/rpi.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/$REPO/releases/latest",
+        "https://raw.githubusercontent.com/iiiypuk/rpi-icon/master/raspberry-pi-logo_resized_256.png"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "repos",
+      "github_repo": "$REPO",
+      "install_root": null,
+      "installer_path": "rpi/rpi.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/rpi/rpi.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/trusted-github-parents/rpi/rpi.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": true,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "135c87eccb9b85ab1a2bde5a8d1792779118be579727561a27761a251878d3de",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "json_parser"
+      ]
+    },
+    {
+      "adapter_files": [
+        "catalog/rgsx_identity.py"
+      ],
+      "addon_dirs": [],
+      "all_urls": [],
+      "app": "RGSX",
+      "candidate_app_version_strategy": null,
+      "candidate_update_identity_strategy": null,
+      "catalog_expression": "curl -L bit.ly/rgsx-install | sh",
+      "conversion_status": "custom_required",
+      "external_urls": [],
+      "fetch_error": "Could not resolve installer URL from APPS",
+      "fetch_status": "unresolved",
+      "github_owner": null,
+      "github_repo": null,
+      "installer_path": null,
+      "installer_url": null,
+      "post_install_registration": null,
+      "referenced_scripts": [],
+      "registration_adapter": "converted/special-parents/rgsx/rgsx.sh",
+      "registration_status": null,
+      "reinstall_safety": null,
+      "rolling_release_candidate": false,
+      "safety_flags": [],
+      "sha256": null,
+      "source_family": "unknown",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [
+        "catalog/shadps4_filtered_identity.py"
+      ],
+      "addon_dirs": [
+        "shadps4"
+      ],
+      "all_urls": [
+        "https://github.com/AzaharPlus/shadPS4Plus/releases/download/SHAD_PS4_PLUS_0_12_0_A/ShadPs4Plus-0.12.0-A-linux.zip",
+        "https://github.com/KevoBato/sbua/raw/main/shadps4plus/create_game_launchers.sh",
+        "https://github.com/KevoBato/sbua/raw/main/shadps4plus/extra/shadps4-icon.png",
+        "https://github.com/KevoBato/sbua/raw/main/shadps4plus/monitor_shadps4.sh",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/shadps4plus/es_ps4/es_ps4_install.sh"
+      ],
+      "app": "ShadPS4",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/shadps4plus/shadps4plus.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/AzaharPlus/shadPS4Plus/releases/download/SHAD_PS4_PLUS_0_12_0_A/ShadPs4Plus-0.12.0-A-linux.zip",
+        "https://github.com/KevoBato/sbua/raw/main/shadps4plus/create_game_launchers.sh",
+        "https://github.com/KevoBato/sbua/raw/main/shadps4plus/extra/shadps4-icon.png",
+        "https://github.com/KevoBato/sbua/raw/main/shadps4plus/monitor_shadps4.sh",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/shadps4plus/es_ps4/es_ps4_install.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "AzaharPlus",
+      "github_repo": "shadPS4Plus",
+      "install_root": null,
+      "installer_path": "shadps4plus/shadps4plus.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/shadps4plus/shadps4plus.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "shadps4plus/create_game_launchers.sh",
+        "shadps4plus/es_ps4/es_ps4_install.sh",
+        "shadps4plus/monitor_shadps4.sh"
+      ],
+      "registration_adapter": "converted/github-filtered/shadps4/ShadPS4.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [
+          "/userdata/system/add-ons/shadps4"
+        ],
+        "verdict": "may_reset"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "extract_archive"
+      ],
+      "sha256": "62cc8826786cc367c6237736c0fe48aa7ef733de7e35d0841394bb8247b68f37",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "soar"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/pkgforge/soar/releases/latest",
+        "https://github.com/pkgforge/soar/releases/download/${LATEST_TAG",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/soar/extra/config.toml"
+      ],
+      "app": "Soar",
+      "candidate_app_version_strategy": "tag_name",
+      "candidate_update_identity_strategy": "tag_name",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/soar/soar.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/pkgforge/soar/releases/latest",
+        "https://github.com/pkgforge/soar/releases/download/${LATEST_TAG",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/soar/extra/config.toml"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "pkgforge",
+      "github_repo": "soar",
+      "install_root": null,
+      "installer_path": "soar/soar.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/soar/soar.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-web-parents/soar/soar.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "c3f1de512da2557482f78c45436aad2a9910700b53b50e1ef5bea485653556bb",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "github_tag_name",
+        "grep_version"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "steam"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/main/steam/extra/icon.png",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/steam/extra",
+        "https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/steam/extra/Steam.sh.keys",
+        "https://www.pcworld.com/wp-content/uploads/2025/09/Steam-logo-over-a-blurred-background-of-Steam-game-library-1.jpg"
+      ],
+      "app": "Steam",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/steam/steam2.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/main/steam/extra/icon.png",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/steam/extra",
+        "https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/steam/extra/Steam.sh.keys",
+        "https://www.pcworld.com/wp-content/uploads/2025/09/Steam-logo-over-a-blurred-background-of-Steam-game-library-1.jpg"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "batocera-unofficial-addons",
+      "github_repo": "batocera-unofficial-addons",
+      "install_root": "/userdata/system/add-ons/steam",
+      "installer_path": "steam/steam2.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/steam/steam2.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "steam/extra/Steam.sh"
+      ],
+      "registration_adapter": "converted/github-release-download/steam/steam2.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy",
+        "move_replace"
+      ],
+      "sha256": "2963054af6cd0c2b44cc0f845a2c052b0cb40cca6a8ea213b99798da70bed2cd",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://blog.stremio.com/wp-content/uploads/2023/08/Stremio-logo-dark-background-1024x570.png",
+        "https://flathub.org/repo/flathub.flatpakrepo",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/app/extra/web-app.sh.keys"
+      ],
+      "app": "Stremio",
+      "candidate_app_version_strategy": "flatpak_version_or_branch",
+      "candidate_update_identity_strategy": "flatpak_commit",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/stremio/stremio.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://blog.stremio.com/wp-content/uploads/2023/08/Stremio-logo-dark-background-1024x570.png",
+        "https://flathub.org/repo/flathub.flatpakrepo",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/app/extra/web-app.sh.keys"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "stremio/stremio.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/stremio/stremio.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "app/extra/web-app.sh"
+      ],
+      "registration_adapter": "converted/flathub/stremio/049-Stremio.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "8ed6e19e58656190d9d9a9912290f53dec8ba5ed3b19ff0ad98a878e1e329cc6",
+      "source_family": "flathub",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "stremiomenu"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main"
+      ],
+      "app": "Stremio Menu Entry",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/stremiomenu/stremiomenu.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "stremiomenu/stremiomenu.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/stremiomenu/stremiomenu.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace",
+        "service_changes"
+      ],
+      "sha256": "0fbf636a71c45500be1b98980c0206f71dd8104a85cf3b6fd26004e9985907f9",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "sunshine"
+      ],
+      "all_urls": [
+        "https://${name",
+        "https://YOUR-MACHINE-IP:47990",
+        "https://api.github.com/repos/SunshineStream/Sunshine/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/nvidiapatch/nvidiapatch.sh",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/.dep/libwayland-client.so.0"
+      ],
+      "app": "Sunshine",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "github_release_id",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/sunshine/sunshine.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://${name",
+        "https://YOUR-MACHINE-IP:47990",
+        "https://api.github.com/repos/SunshineStream/Sunshine/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/nvidiapatch/nvidiapatch.sh",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/.dep/libwayland-client.so.0"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "SunshineStream",
+      "github_repo": "Sunshine",
+      "install_root": null,
+      "installer_path": "sunshine/sunshine.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/sunshine/sunshine.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "nvidiapatch/nvidiapatch.sh"
+      ],
+      "registration_adapter": "converted/github-web-parents/sunshine/sunshine.sh",
+      "registration_status": "partial_register_only",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "recursive_copy",
+        "move_replace",
+        "service_changes"
+      ],
+      "sha256": "7c521aca0f388ec35d875ae4912423e51f1d3399da2e012d1685a5ce0df45af6",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "browser_download_url",
+        "html_scrape"
+      ]
+    },
+    {
+      "adapter_files": [
+        "catalog/switch_identity.py"
+      ],
+      "addon_dirs": [],
+      "all_urls": [],
+      "app": "Switch",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "custom",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/switch/switch.sh | bash",
+      "conversion_status": "custom_required",
+      "declared_payload_sha256": {},
+      "external_urls": [],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": null,
+      "github_repo": null,
+      "install_root": null,
+      "installer_path": "switch/switch.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/switch/switch.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/special-parents/switch/switch.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [],
+      "sha256": "c6131a4f9d978c2423cd827a1163a0572e0e93a6b6c3cbadde36b2b88f80d0e3",
+      "source_family": "unknown",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "tailscale"
+      ],
+      "all_urls": [
+        "https://pkgs.tailscale.com/stable/${FILE",
+        "https://pkgs.tailscale.com/stable/?mode=json"
+      ],
+      "app": "Tailscale",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/tailscale/tailscale.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://pkgs.tailscale.com/stable/${FILE",
+        "https://pkgs.tailscale.com/stable/?mode=json"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": null,
+      "github_repo": null,
+      "install_root": null,
+      "installer_path": "tailscale/tailscale.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/tailscale/tailscale.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/vendor-api/tailscale/Tailscale.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "move_replace",
+        "service_changes"
+      ],
+      "sha256": "33a436a0d47f5a92ae2453025152365e8d4b564b26d0890e101dbfc7f2cd220c",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "telegraf"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/${REPO",
+        "https://dl.influxdata.com/telegraf/releases/${FILE",
+        "https://github.com/influxdata/telegraf/releases"
+      ],
+      "app": "Telegraf",
+      "candidate_app_version_strategy": "tag_name",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/telegraf/telegraf.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/${REPO",
+        "https://dl.influxdata.com/telegraf/releases/${FILE",
+        "https://github.com/influxdata/telegraf/releases"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "influxdata",
+      "github_repo": "telegraf",
+      "install_root": "/userdata/system/add-ons/telegraf",
+      "installer_path": "telegraf/telegraf.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/telegraf/telegraf.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/trusted-github-parents/telegraf/telegraf.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy",
+        "move_replace",
+        "service_changes"
+      ],
+      "sha256": "4ba1a3ef7ca2621d24d3ac314161ff2e1b372182dfdf83b98c0b62832ba7a4ab",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "github_tag_name",
+        "version_variable",
+        "grep_version"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "ubuntu"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh"
+      ],
+      "app": "Ubuntu MATE (Webtop)",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/ubuntumate.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "docker/ubuntumate.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/ubuntumate.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "docker/docker.sh"
+      ],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "e0a1b2bb445e3b93380ea504280db699ac07397ef59f87c9966ca9888d3773c4",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "umbrel"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh"
+      ],
+      "app": "UmbrelOS",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/umbrelos.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "docker/umbrelos.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/umbrelos.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "docker/docker.sh"
+      ],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons"
+      ],
+      "sha256": "2a2c12a6aabf26a69536a6ff2dcff8f5940c25e6080ee23411c5e47fe224f802",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/vclean/extra/versionclean"
+      ],
+      "app": "VClean",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/vclean/vclean.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/vclean/extra/versionclean"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "vclean/vclean.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/vclean/vclean.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/vclean/097-VClean.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "service_changes"
+      ],
+      "sha256": "5dbdcb2f9bf2f1b42120f6e75bbc7dd1919f458ab9f5b5e8adbbde5509fc0378",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "vesktop"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/Vencord/Vesktop/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/vesktop/extra/icon.png",
+        "https://github.com/KevoBato/sbua/raw/main/vesktop/extra/vesktoplogo.png",
+        "https://github.com/Vencord/Vesktop/releases/download/${LATEST",
+        "https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/app/extra/web-app.sh.keys"
+      ],
+      "app": "Vesktop",
+      "candidate_app_version_strategy": "tag_name",
+      "candidate_update_identity_strategy": "tag_name",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/vesktop/vesktop.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://api.github.com/repos/Vencord/Vesktop/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/vesktop/extra/icon.png",
+        "https://github.com/KevoBato/sbua/raw/main/vesktop/extra/vesktoplogo.png",
+        "https://github.com/Vencord/Vesktop/releases/download/${LATEST",
+        "https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/app/extra/web-app.sh.keys"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "Vencord",
+      "github_repo": "Vesktop",
+      "install_root": "/userdata/system/add-ons/vesktop",
+      "installer_path": "vesktop/vesktop.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/vesktop/vesktop.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "app/extra/web-app.sh"
+      ],
+      "registration_adapter": "converted/github-web-parents/vesktop/vesktop.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "f236dd34903a2caaff92322974f535910dcf8d55bba5233cd57bd26571c12a9d",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "github_tag_name",
+        "version_variable",
+        "grep_version"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "vlc"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/main/${APPNAME",
+        "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/vlc/extra/vlc-hero.jpg"
+      ],
+      "app": "VLC",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/vlc/vlc.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/main/${APPNAME",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/vlc/extra/vlc-hero.jpg"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "batocera-unofficial-addons",
+      "github_repo": "batocera-unofficial-addons",
+      "install_root": null,
+      "installer_path": "vlc/vlc.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/vlc/vlc.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/vendor-web/vlc/vlc.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "cc1d55deda57c5e42a654be82fe6aa9180cfef1918001c2f1d7f8652ce22f553",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "winconfig"
+      ],
+      "all_urls": [
+        "https://github.com/DRLEdition19/DRLEdition_Interface/releases/download/files/Winconfig_Files_full_6.5.DRL",
+        "https://github.com/KevoBato/sbua/raw/main/Winconfig_Windows_Game_Fix/extra/Winconfig_gamelist_config.sh"
+      ],
+      "app": "Winconfig (Windows Game Fix)",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/Winconfig_Windows_Game_Fix/Install_Winconfig.sh | bash",
+      "conversion_status": "family_adapter_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/DRLEdition19/DRLEdition_Interface/releases/download/files/Winconfig_Files_full_6.5.DRL",
+        "https://github.com/KevoBato/sbua/raw/main/Winconfig_Windows_Game_Fix/extra/Winconfig_gamelist_config.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "DRLEdition19",
+      "github_repo": "DRLEdition_Interface",
+      "install_root": null,
+      "installer_path": "Winconfig_Windows_Game_Fix/Install_Winconfig.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/Winconfig_Windows_Game_Fix/Install_Winconfig.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "Winconfig_Windows_Game_Fix/extra/Winconfig_gamelist_config.sh"
+      ],
+      "registration_adapter": "converted/github-release-download/Winconfig_Windows_Game_Fix/Install_Winconfig.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy"
+      ],
+      "sha256": "63a5d51a6512ce30ec44dd4d82b5b2d9924e007156ee7207c9a9229117750edb",
+      "source_family": "github_release_download",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://aka.ms/vs/15/release/vc_redist.x64.exe",
+        "https://aka.ms/vs/16/release/vc_redist.x64.exe",
+        "https://aka.ms/vs/17/release/vc_redist.x64.exe",
+        "https://download.microsoft.com/download/1/6/5/165255e7-1014-4d0a-b094-b6a430a6bffc/vcredist_x64.exe",
+        "https://download.microsoft.com/download/1/6/b/16b06f60-3b20-4ff2-b699-5e9b7962f9ae/VSU_4/vcredist_x64.exe",
+        "https://download.microsoft.com/download/2/e/6/2e61cfa4-993b-4dd4-91da-3737cd5cd6e3/vcredist_x64.exe",
+        "https://download.microsoft.com/download/5/d/8/5d8c65cb-c849-4025-8e95-c3966cafd8ae/vcredist_x64.exe",
+        "https://download.microsoft.com/download/6/b/b/6bb661d6-a8ae-4819-b79f-236472f6070c/vcredist_x64.exe",
+        "https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe",
+        "https://download.microsoft.com/download/9/3/F/93FCF1E7-E6A4-478B-96E7-D4B285925B00/vc_redist.x64.exe"
+      ],
+      "app": "Wine Dependencies x64",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/install_redist_dependencies64.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://aka.ms/vs/15/release/vc_redist.x64.exe",
+        "https://aka.ms/vs/16/release/vc_redist.x64.exe",
+        "https://aka.ms/vs/17/release/vc_redist.x64.exe",
+        "https://download.microsoft.com/download/1/6/5/165255e7-1014-4d0a-b094-b6a430a6bffc/vcredist_x64.exe",
+        "https://download.microsoft.com/download/1/6/b/16b06f60-3b20-4ff2-b699-5e9b7962f9ae/VSU_4/vcredist_x64.exe",
+        "https://download.microsoft.com/download/2/e/6/2e61cfa4-993b-4dd4-91da-3737cd5cd6e3/vcredist_x64.exe",
+        "https://download.microsoft.com/download/5/d/8/5d8c65cb-c849-4025-8e95-c3966cafd8ae/vcredist_x64.exe",
+        "https://download.microsoft.com/download/6/b/b/6bb661d6-a8ae-4819-b79f-236472f6070c/vcredist_x64.exe",
+        "https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe",
+        "https://download.microsoft.com/download/9/3/F/93FCF1E7-E6A4-478B-96E7-D4B285925B00/vc_redist.x64.exe"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": null,
+      "github_repo": null,
+      "install_root": null,
+      "installer_path": "winemanager/install_redist_dependencies64.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/install_redist_dependencies64.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-release-download/winemanager/install_redist_dependencies64.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [],
+      "sha256": "32b9f6d0cf380a6e35753566c678d0511580509fee54888eeb23a9c117b62b58",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://aka.ms/vs/15/release/vc_redist.x86.exe",
+        "https://aka.ms/vs/16/release/vc_redist.x86.exe",
+        "https://aka.ms/vs/17/release/vc_redist.x86.exe",
+        "https://download.microsoft.com/download/1/6/5/165255e7-1014-4d0a-b094-b6a430a6bffc/vcredist_x86.exe",
+        "https://download.microsoft.com/download/1/6/b/16b06f60-3b20-4ff2-b699-5e9b7962f9ae/VSU_4/vcredist_x86.exe",
+        "https://download.microsoft.com/download/2/e/6/2e61cfa4-993b-4dd4-91da-3737cd5cd6e3/vcredist_x86.exe",
+        "https://download.microsoft.com/download/5/d/8/5d8c65cb-c849-4025-8e95-c3966cafd8ae/vcredist_x86.exe",
+        "https://download.microsoft.com/download/6/b/b/6bb661d6-a8ae-4819-b79f-236472f6070c/vcredist_x86.exe",
+        "https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe",
+        "https://download.microsoft.com/download/9/3/F/93FCF1E7-E6A4-478B-96E7-D4B285925B00/vc_redist.x86.exe"
+      ],
+      "app": "Wine Dependencies x86",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/install_redist_dependencies32.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://aka.ms/vs/15/release/vc_redist.x86.exe",
+        "https://aka.ms/vs/16/release/vc_redist.x86.exe",
+        "https://aka.ms/vs/17/release/vc_redist.x86.exe",
+        "https://download.microsoft.com/download/1/6/5/165255e7-1014-4d0a-b094-b6a430a6bffc/vcredist_x86.exe",
+        "https://download.microsoft.com/download/1/6/b/16b06f60-3b20-4ff2-b699-5e9b7962f9ae/VSU_4/vcredist_x86.exe",
+        "https://download.microsoft.com/download/2/e/6/2e61cfa4-993b-4dd4-91da-3737cd5cd6e3/vcredist_x86.exe",
+        "https://download.microsoft.com/download/5/d/8/5d8c65cb-c849-4025-8e95-c3966cafd8ae/vcredist_x86.exe",
+        "https://download.microsoft.com/download/6/b/b/6bb661d6-a8ae-4819-b79f-236472f6070c/vcredist_x86.exe",
+        "https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe",
+        "https://download.microsoft.com/download/9/3/F/93FCF1E7-E6A4-478B-96E7-D4B285925B00/vc_redist.x86.exe"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": null,
+      "github_repo": null,
+      "install_root": null,
+      "installer_path": "winemanager/install_redist_dependencies32.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/install_redist_dependencies32.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/github-release-download/winemanager/install_redist_dependencies32.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [],
+      "sha256": "04085633d3087ff4d03dec29849369031e0b45506271574d32acfca72b70b774",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://github.com/DRLEdition19/batocera-unofficial-addons.add/raw/refs/heads/main/winemanager/extra/winemanager.zip"
+      ],
+      "app": "Wine Manager",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/winemanager.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "DRLEdition19",
+      "github_repo": "batocera-unofficial-addons.add",
+      "install_root": null,
+      "installer_path": "winemanager/winemanager.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/winemanager/winemanager.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": "converted/integration-packages/wine-manager/061-Wine_Manager.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "extract_archive",
+        "recursive_copy"
+      ],
+      "sha256": "8c5622499ccd0e11f9e4285ac5cc9ac568b4ac5ca84e540fdc17141682319230",
+      "source_family": "direct_archive",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "wflightgun"
+      ],
+      "all_urls": [
+        "https://pypi.org/pypi/${pkg",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/wflightgun",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/wflightgun/wflightgun.sh"
+      ],
+      "app": "WonderFitter Lightgun",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "custom",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/wflightgun/wflightgun.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://pypi.org/pypi/${pkg",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/wflightgun",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/wflightgun/wflightgun.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": "/userdata/system/add-ons/wflightgun",
+      "installer_path": "wflightgun/wflightgun.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/wflightgun/wflightgun.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "wflightgun/wflightgun.sh"
+      ],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy",
+        "service_changes"
+      ],
+      "sha256": "3e2907f3b4fd6cfcdefe3c74dc5bf8e7fa30392d84127218f1c37fa56dbcfba8",
+      "source_family": "github_raw",
+      "version_signals": [
+        "json_parser"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "x11vnc.tar.gz"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc/wayvnc.sh",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/x11vnc/extra/x11vnc",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/x11vnc/extra/x11vnc.tar.gz"
+      ],
+      "app": "X11VNC",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/x11vnc/x11vnc.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc/wayvnc.sh",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/x11vnc/extra/x11vnc",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/x11vnc/extra/x11vnc.tar.gz"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "x11vnc/x11vnc.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/x11vnc/x11vnc.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "wayvnc/wayvnc.sh"
+      ],
+      "registration_adapter": "converted/integration-packages/x11vnc/091-X11VNC.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "service_changes"
+      ],
+      "sha256": "526ba38995965e5c2c8fcd25821385530ea769fa509e1b9021eada2507ed8d3f",
+      "source_family": "direct_archive",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "wayvnc.tar.gz"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc/extra",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/x11vnc/x11vnc.sh"
+      ],
+      "app": "WayVNC",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc/wayvnc.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc/extra",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/x11vnc/x11vnc.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "wayvnc/wayvnc.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc/wayvnc.sh",
+      "payload_urls_by_arch": {
+        "x86_64": "https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc/extra/wayvnc_x86_64.tar.gz"
+      },
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "x11vnc/x11vnc.sh"
+      ],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "service_changes"
+      ],
+      "sha256": "acfecc5ccece732be18d44ddc7037c9f19ea3cd895f19a01379eb80e3ae56510",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "wayvnc.tar.gz"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc/extra",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc_headless/extra/wayvnc_headless",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/x11vnc/x11vnc.sh"
+      ],
+      "app": "WayVNC Headless",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc_headless/wayvnc_headless.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc/extra",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc_headless/extra/wayvnc_headless",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/x11vnc/x11vnc.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "wayvnc_headless/wayvnc_headless.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc_headless/wayvnc_headless.sh",
+      "payload_urls_by_arch": {
+        "x86_64": "https://github.com/KevoBato/sbua/raw/refs/heads/main/wayvnc/extra/wayvnc_x86_64.tar.gz"
+      },
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "x11vnc/x11vnc.sh"
+      ],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "service_changes"
+      ],
+      "sha256": "7fafe30b1c61728b0f33a72f2683e9615dee37bec3a9fce8f01ad82c9b6e93f8",
+      "source_family": "direct_web",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "v3-migrate"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/$repo/releases/latest",
+        "https://github.com/",
+        "https://github.com/$repo/releases/download/$fallback_tag/batocera_v3_migrate.py",
+        "https://github.com/klova5/batocera-wayland-v3-migrate"
+      ],
+      "app": "x86-64-v3 Migration",
+      "candidate_app_version_strategy": "tag_name",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/v3-migrate/v3-migrate.sh | bash",
+      "conversion_status": "already_registration_capable",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/$repo/releases/latest",
+        "https://github.com/",
+        "https://github.com/$repo/releases/download/$fallback_tag/batocera_v3_migrate.py",
+        "https://github.com/klova5/batocera-wayland-v3-migrate"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "repos",
+      "github_repo": "$repo",
+      "install_root": "/userdata/system/add-ons/v3-migrate",
+      "installer_path": "v3-migrate/v3-migrate.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/v3-migrate/v3-migrate.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "67ab8d6df98959fa826ec067ee7b0de1662f398f067532c44921018874165ecd",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "github_tag_name",
+        "browser_download_url",
+        "release_variable",
+        "json_parser"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "google-chrome"
+      ],
+      "all_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/main/youtubetv/extra/youtubetv-logo.jpg",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/chrome/chrome.sh",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/youtubetv/extra/YoutubeTV.sh.keys",
+        "https://www.youtube.com/tv"
+      ],
+      "app": "YouTube",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/youtubetv/youtubetv.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "http://127.0.0.1:1234/reloadgames",
+        "https://github.com/KevoBato/sbua/raw/main/youtubetv/extra/youtubetv-logo.jpg",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/chrome/chrome.sh",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main/youtubetv/extra/YoutubeTV.sh.keys",
+        "https://www.youtube.com/tv"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "youtubetv/youtubetv.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/youtubetv/youtubetv.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "chrome/chrome.sh",
+        "youtubetv/extra/YoutubeTV.sh"
+      ],
+      "registration_adapter": "converted/github-release-download/youtubetv/youtubetv.sh",
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [
+          "/userdata/system/add-ons/youtube-tv"
+        ],
+        "verdict": "may_reset"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "move_replace"
+      ],
+      "sha256": "0f9e89f3f00ac1cae0d5bae57d1d6f3755bf13f8c6e129e5033ee8cce408d92a",
+      "source_family": "direct_web",
+      "version_signals": [
+        "version_variable"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "game-content-manager"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/$repo/releases/latest",
+        "https://github.com/",
+        "https://github.com/$repo/releases/download/$fallback_tag/gcm-v4.2-batocera44-x86_64.zip",
+        "https://github.com/klova5/Game-Content-Manager-GCM-for-Batocera"
+      ],
+      "app": "Game Content Manager (GCM)",
+      "candidate_app_version_strategy": "tag_name",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/gcm/gcm.sh | bash",
+      "conversion_status": "already_registration_capable",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/$repo/releases/latest",
+        "https://github.com/",
+        "https://github.com/$repo/releases/download/$fallback_tag/gcm-v4.2-batocera44-x86_64.zip",
+        "https://github.com/klova5/Game-Content-Manager-GCM-for-Batocera"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "repos",
+      "github_repo": "$repo",
+      "install_root": null,
+      "installer_path": "gcm/gcm.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/gcm/gcm.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "extract_archive",
+        "service_changes"
+      ],
+      "sha256": "447df2c68c52745c58631f072cea546b177b198d82b635e616465e43c9ff36d7",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "github_tag_name",
+        "browser_download_url",
+        "release_variable",
+        "json_parser"
+      ]
+    }
+  ],
+  "bua_base_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main",
+  "frontend": "repo",
+  "schema": 1,
+  "summary": {
+    "conversion_status": {
+      "already_registration_capable": 2,
+      "custom_required": 4,
+      "family_adapter_candidate": 27,
+      "high_confidence_auto_candidate": 16,
+      "inspect_then_family_adapter": 43
+    },
+    "fetch_status": {
+      "ok": 91,
+      "unresolved": 1
+    },
+    "registration_status": {
+      "not_supported": 86,
+      "partial_register_only": 3,
+      "supported": 2,
+      "unknown": 1
+    },
+    "source_families": {
+      "direct_archive": 10,
+      "direct_web": 28,
+      "flathub": 7,
+      "github_raw": 2,
+      "github_release_api": 16,
+      "github_release_download": 22,
+      "other_api": 3,
+      "unknown": 4
+    }
+  },
+  "total_apps": 92
+}

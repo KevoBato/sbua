@@ -56,9 +56,11 @@ curl -L -o "$ICON_PATH" "$LOGO_URL"
 echo "Downloading key mapping file..."
 curl -L -o "$KEYS_PATH" "$KEYS_URL"
 
-# Step 6: Add flathub entry to gamelist.xml
+# Step 6: Add flathub entry to gamelist.xml (replacing one from an earlier install)
 echo "Updating gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+[ -f "$GAMELIST" ] || echo "<gameList />" > "$GAMELIST"
+xmlstarlet ed -d "/gameList/game[path='./flathub.sh']" \
+  -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./flathub.sh" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "$APPNAME" \
   -s "/gameList/game[last()]" -t elem -n "image" -v "./images/flathub-logo.jpg" \

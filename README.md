@@ -48,7 +48,7 @@ In accordance with the GPL:
 
 SBUA is built on BUA, so most of BUA's guides apply:
 
-- **[Batocera Unofficial Add-Ons Wiki](https://wiki.batoaddons.app)** – BUA's guides and support info
+- **[Batocera Unofficial Add-Ons Docs](https://batoaddons.app/docs/)** – BUA's guides and support info
 - **[Batocera Unofficial Add-Ons Discord](https://discord.gg/Uc9BVbDH9e)** – BUA's community
 
 ---
