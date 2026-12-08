@@ -106,16 +106,27 @@ if [ -f /usr/share/evmapy/3ds.azahar.keys ] && [ ! -f "$evmapy_keys" ]; then
     cp /usr/share/evmapy/3ds.azahar.keys "$evmapy_keys"
 fi
 
-# Extract icon from AppImage
+# Extract icon from AppImage: its .DirIcon (a PNG, possibly a link to one),
+# else the SVG older releases had
 echo "Extracting icon..."
 mkdir -p "$install_dir/extra"
 rm -rf /tmp/azahar-icon-extract
 mkdir -p /tmp/azahar-icon-extract
 cd /tmp/azahar-icon-extract
-"$install_dir/azahar.AppImage" --appimage-extract 'usr/share/icons/hicolor/scalable/apps/org.azahar_emu.Azahar.svg' 2>/dev/null
-rsvg-convert -w 128 -h 128 \
-    /tmp/azahar-icon-extract/squashfs-root/usr/share/icons/hicolor/scalable/apps/org.azahar_emu.Azahar.svg \
-    -o "$install_dir/extra/icon.png"
+"$install_dir/azahar.AppImage" --appimage-extract .DirIcon >/dev/null 2>&1
+icon=squashfs-root/.DirIcon
+if [ -L "$icon" ]; then
+    "$install_dir/azahar.AppImage" --appimage-extract "$(readlink "$icon")" >/dev/null 2>&1
+    icon="squashfs-root/$(readlink "$icon")"
+fi
+if [ -f "$icon" ] && [ "$(head -c4 "$icon" | od -An -c | tr -d ' ')" = '211PNG' ]; then
+    cp -f "$icon" "$install_dir/extra/icon.png"
+else
+    "$install_dir/azahar.AppImage" --appimage-extract 'usr/share/icons/hicolor/scalable/apps/org.azahar_emu.Azahar.svg' >/dev/null 2>&1
+    svg=squashfs-root/usr/share/icons/hicolor/scalable/apps/org.azahar_emu.Azahar.svg
+    [ -f "$svg" ] && rsvg-convert -w 256 -h 256 "$svg" -o "$install_dir/extra/icon.png"
+fi
+cd /
 rm -rf /tmp/azahar-icon-extract
 cd /
 
