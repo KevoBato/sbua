@@ -10,4 +10,6 @@ export QT_QPA_PLATFORM=xcb
 unset WAYLAND_DISPLAY
 
 cd "$install_dir" || exit 1
+# Saves, trophies and download data in /userdata/saves/ps5/kyty
+[ -f "$install_dir/kyty-dirs.sh" ] && bash "$install_dir/kyty-dirs.sh"
 exec "$install_dir/kyty_launcher" > /userdata/system/logs/kyty-launcher.log 2>&1

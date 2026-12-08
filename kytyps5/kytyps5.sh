@@ -138,7 +138,11 @@ fi
 wget -q --show-progress -O "$install_dir/kyty.sh" "$base_url/extra/kyty.sh"
 wget -q --show-progress -O "$install_dir/kyty-launcher.sh" "$base_url/extra/kyty-launcher.sh"
 wget -q --show-progress -O "$install_dir/kyty-args.py" "$base_url/extra/kyty-args.py"
-chmod +x "$install_dir/kyty.sh" "$install_dir/kyty-launcher.sh"
+wget -q --show-progress -O "$install_dir/kyty-dirs.sh" "$base_url/extra/kyty-dirs.sh"
+chmod +x "$install_dir/kyty.sh" "$install_dir/kyty-launcher.sh" "$install_dir/kyty-dirs.sh"
+# Saves, trophies and download data in /userdata/saves/ps5/kyty (what an
+# earlier install saved beside Kyty is moved there)
+bash "$install_dir/kyty-dirs.sh"
 wget -q --show-progress -O "$install_dir/kytyps5-logo.png" "$base_url/extra/kytyps5-logo.png"
 
 # Download and deploy ES system
@@ -147,6 +151,8 @@ mkdir -p "$es_config_dir"
 # The ROM folder may be a link to another drive, which can be unplugged
 [ -L "$rom_dir" ] || mkdir -p "$rom_dir"
 wget -q --show-progress -O "$es_config_dir/es_systems_ps5.cfg" "$base_url/extra/es_systems_ps5.cfg"
+# Kyty's options in a system's or game's Advanced options
+wget -q --show-progress -O "$es_config_dir/es_features_ps5.cfg" "$base_url/extra/es_features_ps5.cfg"
 if [ "$launcher" = "batocera-launch" ]; then
     sed -i 's|<command>emulatorlauncher |<command>batocera-launch |' "$es_config_dir/es_systems_ps5.cfg"
 fi
