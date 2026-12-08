@@ -47,7 +47,10 @@ fi
 # F1 > Applications entry and its restore at boot
 rm -f /usr/share/applications/Eglantine.desktop
 if [ -f /userdata/system/custom.sh ]; then
-    sed -i "\|${restore_script}|d" /userdata/system/custom.sh
+    # Written back in place: on Batocera 43+ custom.sh is a link to
+    # custom_service, and sed -i would replace the link with a copy
+    sed "\|${restore_script}|d" /userdata/system/custom.sh > /userdata/system/custom.sh.tmp         && cat /userdata/system/custom.sh.tmp > /userdata/system/custom.sh
+    rm -f /userdata/system/custom.sh.tmp
 fi
 rm -rf /userdata/system/configs/eglantine
 

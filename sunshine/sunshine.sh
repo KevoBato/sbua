@@ -28,6 +28,13 @@ else
     exit 1
 fi
 
+# Tell BUA's Updater which release was installed (only when BUA runs this
+# installer with its updater package; otherwise bua_register isn't defined).
+SUNSHINE_TAG=$(echo "$APPIMAGE_URL" | sed -n 's#.*/releases/download/\([^/]*\)/.*#\1#p')
+if [ -n "$SUNSHINE_TAG" ] && declare -F bua_register >/dev/null 2>&1; then
+    bua_register "$SUNSHINE_TAG" "github_release" "SunshineStream" "Sunshine" "custom" "" "" "" "$SUNSHINE_TAG"
+fi
+
 # Sunshine links against libwayland-client, which Batocera's x86_64 image does not ship.
 # Keep a private copy next to the AppImage so the service does not depend on boot order.
 mkdir -p /userdata/system/add-ons/sunshine/lib
@@ -54,10 +61,21 @@ cat << 'EOF' > /userdata/system/services/sunshine
 # sunshine service script for Batocera
 # Functional start/stop/restart/status/uninstall
 
+# Start Sunshine the same way whoever runs this: at boot, from an install in
+# BUA, or by hand. Started from a BUA install, Sunshine inherited the job's
+# environment, tried to start its tray, found no Qt platform plugin in the
+# AppImage, aborted, and the supervisor gave up after 5 crashes. So this
+# script starts over from an empty environment and takes init's, as at boot.
+if [ -z "${SUNSHINE_SERVICE_CLEAN_ENV:-}" ]; then
+    exec env -i SUNSHINE_SERVICE_CLEAN_ENV=1 PATH=/usr/sbin:/usr/bin:/sbin:/bin "$0" "$@"
+fi
+
 # Environment setup
 export $(cat /proc/1/environ | tr '\0' '\n')
 export DISPLAY=:0.0
 export HOME=/userdata/system/add-ons/sunshine
+# Never set at boot; kept unset in case init's environment ever has it
+unset WAYLAND_DISPLAY
 
 # Directories and file paths
 app_dir="/userdata/system/add-ons/sunshine"

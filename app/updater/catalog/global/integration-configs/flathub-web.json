@@ -1,0 +1,10 @@
+{
+  "package_id": "flathub-web",
+  "display_version": "rolling",
+  "artifacts": [
+    {
+      "kind": "small",
+      "url": "https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/flathub/extra/flathub.sh.keys"
+    }
+  ]
+}

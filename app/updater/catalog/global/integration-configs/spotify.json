@@ -1,0 +1,10 @@
+{
+  "package_id": "spotify",
+  "display_version": "rolling",
+  "artifacts": [
+    {
+      "kind": "small",
+      "url": "https://raw.githubusercontent.com/KevoBato/sbua/refs/heads/main/spotify/extra/Spotify.sh.keys"
+    }
+  ]
+}

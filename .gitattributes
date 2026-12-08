@@ -3,3 +3,4 @@ stremiomenu/extra/launch text eol=lf
 stremiomenu/extra/stremiomenu text eol=lf
 stremiomenu/extra/stremiomenu.py text eol=lf
 stremiomenu/extra/menuicon.svg text eol=lf
+quiverlauncher/extra/* text eol=lf

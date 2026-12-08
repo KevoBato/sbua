@@ -1,0 +1,10 @@
+{
+  "package_id": "openttd",
+  "display_version": "rolling",
+  "artifacts": [
+    {
+      "kind": "large",
+      "url": "https://raw.githubusercontent.com/KevoBato/sbua/main/openttd/extra/openttd.AppImage"
+    }
+  ]
+}
