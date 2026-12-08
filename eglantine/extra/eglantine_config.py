@@ -299,7 +299,8 @@ def _players(controllers):
     """The pads, in player order."""
     if isinstance(controllers, dict):
         controllers = list(controllers.values())
-    pads = list(controllers or [])
+    # Batocera 44 can list a keyboard too: not a pad
+    pads = [c for c in controllers or [] if getattr(c, "type", "joystick") != "keyboard"]
     return sorted(pads, key=lambda c: int(getattr(c, "player_number", None) or getattr(c, "player", 0) or 0))
 
 

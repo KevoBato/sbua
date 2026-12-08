@@ -106,6 +106,25 @@ fi
 pid=$!
 renice -n -10 $$ >/dev/null 2>&1
 
+# Stopped by Batocera (batocera-launch or ES ending the game): close the
+# emulator too. In its own process group, it doesn't get the signal by itself
+# and would keep running after ES comes back.
+stop_emulator() {
+    echo "[eglantine] stopped, closing the emulator" >> "$log_file"
+    kill -TERM -- -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.25
+    done
+    kill -9 -- -"$pid" 2>/dev/null || kill -9 "$pid" 2>/dev/null
+    if [ -n "$zram_added" ]; then
+        swapoff /dev/zram0 && echo 1 > /sys/block/zram0/reset
+        echo "$swappiness" > /proc/sys/vm/swappiness
+    fi
+    exit 143
+}
+trap stop_emulator TERM INT HUP
+
 min_free_mb=${EGLANTINE_MIN_FREE_MB:-$((total_mb / 10))}
 [ -n "$EGLANTINE_MIN_FREE_MB" ] || [ "$min_free_mb" -ge 1536 ] || min_free_mb=1536
 echo "[eglantine] memory watchdog: ${total_mb} MB RAM, kills the emulator below ${min_free_mb} MB free" >> "$log_file"
