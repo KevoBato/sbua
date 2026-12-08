@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from typing import TYPE_CHECKING
 
 from batocera_common.configparser import CaseSensitiveRawConfigParser
@@ -12,7 +13,16 @@ if TYPE_CHECKING:
 
     from batocera_launch import Command, HotkeysContext
 
-_APPIMAGE = '/userdata/system/add-ons/azaharplus/azahar.AppImage'
+_INSTALL_DIR = '/userdata/system/add-ons/azaharplus'
+
+
+def azaharplus_program() -> str:
+    """AzaharPlus unpacked from its AppImage by the installer (it ends as soon
+    as it closes; from the AppImage it took longer than Batocera waits when a
+    game is stopped, so it was killed), or the AppImage an older install has."""
+    if os.access(f'{_INSTALL_DIR}/app/AppRun', os.X_OK):
+        return f'{_INSTALL_DIR}/app/AppRun'
+    return f'{_INSTALL_DIR}/azahar.AppImage'
 
 
 # batocera-launch emulator for AzaharPlus (Batocera 44 and later, which have no
@@ -48,7 +58,7 @@ class AzaharPlus(Azahar):
     async def configure(self) -> Command:
         command = await super().configure()  # writes azaharplus-emu/qt-config.ini
         self._fix_ui_keys()
-        command.args[0] = _APPIMAGE
+        command.args[0] = azaharplus_program()
         command.env['XDG_RUNTIME_DIR'] = self.saves_dir / 'azaharplus-emu'
         return command
 
