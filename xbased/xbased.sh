@@ -130,6 +130,11 @@ if ! grep -q '^hdd=' "$data_dir/xbased.ini" 2>/dev/null; then
         echo "hdd=$saves_dir/hdd" >> "$data_dir/xbased.ini"
     fi
 fi
+# xbased keeps its shader caches beside the hard disk (hdd/../hle): they stay
+# in its own folder, as caches, not saves
+if grep -qxF "hdd=$saves_dir/hdd" "$data_dir/xbased.ini" 2>/dev/null; then
+    move_to "$saves_dir/hle" "$data_dir/hle"
+fi
 move_to "$data_dir/states" "$saves_dir/states"
 move_to "$data_dir/screenshots" /userdata/screenshots
 # AppImages need FUSE; without it, run by extracting to /tmp instead
