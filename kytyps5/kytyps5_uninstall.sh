@@ -4,13 +4,15 @@
 # Batocera 44+), the PS5 system from EmulationStation, the F1 > Applications
 # entry,
 # the ps5 settings the installer added to batocera.conf, and the log.
-# Games in /userdata/roms/ps5 are kept. The BUA Python hook is shared with
-# other add-ons, so it stays.
+# Games in /userdata/roms/ps5, saves and trophies in /userdata/saves/ps5/kyty,
+# and the options set in EmulationStation (ps5.kyty_*) are kept. The BUA
+# Python hook is shared with other add-ons, so it stays.
 
 APP_NAME="KytyPS5"
 
 install_dir="/userdata/system/add-ons/kytyps5"
 es_systems="/userdata/system/configs/emulationstation/es_systems_ps5.cfg"
+es_features="/userdata/system/configs/emulationstation/es_features_ps5.cfg"
 batocera_conf="/userdata/system/batocera.conf"
 log_file="/userdata/system/logs/kyty.log"
 restore_script="/userdata/system/configs/kytyps5/restore_desktop_entry.sh"
@@ -20,8 +22,17 @@ echo "Removing ${APP_NAME}..."
 pkill -f "${install_dir}/kyty_emulator" >/dev/null 2>&1
 pkill -f "${install_dir}/kyty_launcher" >/dev/null 2>&1
 
+# Saves still beside Kyty (an install from before they were moved) go to
+# /userdata/saves/ps5/kyty first; only the links to it are removed with Kyty
+for name in _SaveData _Trophies _DownloadData; do
+    own="${install_dir}/${name}"
+    if [ -d "$own" ] && [ ! -L "$own" ]; then
+        mkdir -p "/userdata/saves/ps5/kyty/${name}"
+        cp -an "$own"/. "/userdata/saves/ps5/kyty/${name}"/
+    fi
+done
 rm -rf "${install_dir:?}"
-rm -f "${es_systems}" "${log_file}" /userdata/system/logs/kyty-launcher.log
+rm -f "${es_systems}" "${es_features}" "${log_file}" /userdata/system/logs/kyty-launcher.log
 
 # F1 > Applications entry and its restore at boot
 rm -f /usr/share/applications/KytyPS5.desktop
@@ -39,6 +50,6 @@ if [ -f "${batocera_conf}" ]; then
     sed -i '/^ps5\.emulator=kyty$/d; /^ps5\.core=kyty$/d; /^ps5\.bezel=none$/d' "${batocera_conf}"
 fi
 
-echo "${APP_NAME} has been removed. Games in /userdata/roms/ps5 were kept."
+echo "${APP_NAME} has been removed. Games in /userdata/roms/ps5 and saves in /userdata/saves/ps5/kyty were kept."
 
 killall -9 emulationstation

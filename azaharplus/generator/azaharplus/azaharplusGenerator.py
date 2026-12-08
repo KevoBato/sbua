@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from os import environ
 from typing import TYPE_CHECKING
 
@@ -22,6 +23,17 @@ if TYPE_CHECKING:
 
 _logger = logging.getLogger(__name__)
 
+_INSTALL_DIR = '/userdata/system/add-ons/azaharplus'
+
+
+def azaharplus_program() -> str:
+    """AzaharPlus unpacked from its AppImage by the installer (it ends as soon
+    as it closes; from the AppImage it took longer than Batocera waits when a
+    game is stopped), or the AppImage an older install has."""
+    if os.access(f'{_INSTALL_DIR}/app/AppRun', os.X_OK):
+        return f'{_INSTALL_DIR}/app/AppRun'
+    return f'{_INSTALL_DIR}/azahar.AppImage'
+
 class AzaharplusGenerator(Generator):
 
     def getHotkeysContext(self) -> HotkeysContext:
@@ -33,7 +45,7 @@ class AzaharplusGenerator(Generator):
     def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
         AzaharplusGenerator.writeAZAHARConfig(CONFIGS / "azaharplus-emu" / "qt-config.ini", system, playersControllers)
 
-        commandArray = ['/userdata/system/add-ons/azaharplus/azahar.AppImage', rom]
+        commandArray = [azaharplus_program(), rom]
 
         return Command.Command(array=commandArray, env={
             "XDG_CONFIG_HOME": CONFIGS,

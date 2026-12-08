@@ -1,24 +1,39 @@
 from __future__ import annotations
 
+import os
 from typing import TYPE_CHECKING
 
 from batocera_common.configparser import CaseSensitiveRawConfigParser
 from batocera_common.dataclasses import cached_dataclass, cached_property
-from batocera_common.paths import SCREENSHOTS
+from batocera_common.paths import CONFIGS, SCREENSHOTS
 from batocera_launch.emulators.azahar import Azahar
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from batocera_launch import Command, HotkeysContext
 
-_APPIMAGE = '/userdata/system/add-ons/azaharplus/azahar.AppImage'
+_INSTALL_DIR = '/userdata/system/add-ons/azaharplus'
+
+
+def azaharplus_program() -> str:
+    """AzaharPlus unpacked from its AppImage by the installer (it ends as soon
+    as it closes; from the AppImage it took longer than Batocera waits when a
+    game is stopped, so it was killed), or the AppImage an older install has."""
+    if os.access(f'{_INSTALL_DIR}/app/AppRun', os.X_OK):
+        return f'{_INSTALL_DIR}/app/AppRun'
+    return f'{_INSTALL_DIR}/azahar.AppImage'
 
 
 # batocera-launch emulator for AzaharPlus (Batocera 44 and later, which have no
 # configgen). azaharplus.sh registers it as the "azaharplus" entry point.
 #
-# AzaharPlus is a fork of Azahar and reads the same azahar-emu config folder,
-# so this reuses Batocera's own Azahar emulator (qt-config.ini, controllers,
-# region, Vulkan GPU, es_features options) and only swaps the program.
+# AzaharPlus is a fork of Azahar with the same qt-config.ini, so this reuses
+# Batocera's own Azahar emulator (qt-config.ini, controllers, region, Vulkan
+# GPU, es_features options) and only swaps the program and its folder:
+# AzaharPlus reads /userdata/system/configs/azaharplus-emu (XDG_CONFIG_HOME/
+# azaharplus-emu), not Azahar's azahar-emu, as the Batocera 43 generator has
+# it, and keeps its data in /userdata/saves/3ds/azaharplus-emu.
 @cached_dataclass
 class AzaharPlus(Azahar):
 
@@ -36,10 +51,15 @@ class AzaharPlus(Azahar):
             },
         }
 
+    @cached_property
+    def config_dir(self) -> Path:
+        return CONFIGS / 'azaharplus-emu'
+
     async def configure(self) -> Command:
-        command = await super().configure()  # writes azahar-emu/qt-config.ini
+        command = await super().configure()  # writes azaharplus-emu/qt-config.ini
         self._fix_ui_keys()
-        command.args[0] = _APPIMAGE
+        command.args[0] = azaharplus_program()
+        command.env['XDG_RUNTIME_DIR'] = self.saves_dir / 'azaharplus-emu'
         return command
 
     def _fix_ui_keys(self) -> None:
