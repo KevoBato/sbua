@@ -402,11 +402,12 @@ check("NVIDIA Clocker helper: newest commit from the branch feed, no API call",
 exec(compile(open(OVERLAY).read(), "overlay", "exec"), g)
 g["run_hooks"] = lambda *a, **k: None
 use(CATALOG, LATEST)
-mc = g["get_global_manifest_entry"]("Minecraft") or {}
+# SBUA has no Minecraft (BUA's test uses it): NVIDIA Clocker's adapter has a helper too
+mc = g["get_global_manifest_entry"]("NVIDIA Clocker") or {}
 helpers = mc.get("adapter_files") or []
-check("catalog lists the Minecraft adapter's helper files", len(helpers) >= 3, str(helpers))
+check("catalog lists the NVIDIA Clocker adapter's helper files", len(helpers) >= 1, str(helpers))
 before = [h for h in helpers if os.path.exists(os.path.join(g["UPDATER_DIR"], h))]
-path = g["get_dev_registration_adapter"]("Minecraft")
+path = g["get_dev_registration_adapter"]("NVIDIA Clocker")
 after = [h for h in helpers if os.path.exists(os.path.join(g["UPDATER_DIR"], h))]
 check("helpers not there until needed, then downloaded with the adapter",
       not before and after == helpers and bool(path), f"{before} -> {after}")
