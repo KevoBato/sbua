@@ -140,9 +140,13 @@ if ! freerdp3_found; then
     command -v flatpak >/dev/null 2>&1 || fail "FreeRDP 3 is needed, and Flatpak, which would install it, isn't available."
     flatpak remotes --system 2>/dev/null | grep -q '^flathub' \
         || flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    runtimes_before="$(flatpak list --system --runtime --columns=ref 2>/dev/null)"
     flatpak install --system -y --noninteractive flathub "${FREERDP_FLATPAK}" \
         || fail "Installing FreeRDP from Flathub failed."
     note_installed freerdp
+    # The runtimes it brought, so the uninstaller removes those and no others
+    flatpak list --system --runtime --columns=ref 2>/dev/null \
+        | grep -vxF -f <(printf '%s\n' "${runtimes_before}") >> "${APP_DIR}/flatpak-runtimes-by-bua"
     freerdp3_found || fail "FreeRDP was installed but doesn't report version 3."
 fi
 

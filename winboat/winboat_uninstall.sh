@@ -23,35 +23,55 @@ INSTALLED_LIST="${APP_DIR}/installed-by-bua"
 COMPOSE_PLUGIN="/userdata/system/.docker/cli-plugins/docker-compose"
 FREERDP_FLATPAK="com.freerdp.FreeRDP"
 CONTAINER="WinBoat"
-# WinBoat's own files: compose file, guest token, logs; and Electron's settings
-WINBOAT_DATA="/userdata/system/.local/share/winboat-app"
-# (electron-builder names it after productName, WinBoat)
+# WinBoat's own files (compose file, guest token, logs): ~/.winboat up to
+# 0.9, ~/.local/share/winboat-app after. And Electron's settings, named
+# after productName by electron-builder.
+WINBOAT_DATA_DIRS=("/userdata/system/.winboat" "/userdata/system/.local/share/winboat-app")
 WINBOAT_SETTINGS="/userdata/system/.config/WinBoat"
-COMPOSE_FILE="${WINBOAT_DATA}/docker-compose.yml"
+# Flatpak runtimes the installer added for FreeRDP
+RUNTIMES_LIST="${APP_DIR}/flatpak-runtimes-by-bua"
 
 installed_by_bua() {
     [ -f "${INSTALLED_LIST}" ] && grep -qxF "$1" "${INSTALLED_LIST}"
 }
 
-# The folder (or Docker volume) holding the Windows disk: the /storage volume
-# in WinBoat's compose file
+# Where the Windows disk is: a folder, or "volume:<name>" for a Docker
+# volume. Read from the container's /storage mount, or else from the
+# /storage line of WinBoat's compose file.
 storage_location() {
-    [ -f "${COMPOSE_FILE}" ] || return 0
-    grep -E ':/storage["'"'"']?[[:space:]]*$' "${COMPOSE_FILE}" | head -n 1 \
-        | sed -E 's/^[[:space:]]*-[[:space:]]*//; s/^["'"'"']//; s/:\/storage["'"'"']?[[:space:]]*$//'
+    local found dir file
+    found="$(docker container inspect -f '{{range .Mounts}}{{if eq .Destination "/storage"}}{{if eq .Type "volume"}}volume:{{.Name}}{{else}}{{.Source}}{{end}}{{end}}{{end}}' "${CONTAINER}" 2>/dev/null)"
+    if [ -n "${found}" ]; then
+        echo "${found}"
+        return 0
+    fi
+    for dir in "${WINBOAT_DATA_DIRS[@]}"; do
+        for file in "${dir}"/docker-compose.yml "${dir}"/podman-compose.yml; do
+            [ -f "${file}" ] || continue
+            found="$(grep -E ':/storage["'"'"']?[[:space:]]*$' "${file}" | head -n 1 \
+                | sed -E 's/^[[:space:]]*-[[:space:]]*//; s/^["'"'"']//; s/:\/storage["'"'"']?[[:space:]]*$//')"
+            case "${found}" in
+                "") continue ;;
+                /*) echo "${found}" ;;
+                *) echo "volume:winboat_${found}" ;;
+            esac
+            return 0
+        done
+    done
 }
 
 main() {
-    local storage image="" volume="" delete_vm=false what
+    local storage image="" volume="" delete_vm=false what ref
 
     echo "Removing ${APPNAME}..."
-    bua_stop "${APP_DIR}/"
+    # The AppImage runs WinBoat from where it mounts itself, /tmp/.mount_winboa*
+    bua_stop "${APP_DIR}/" "/tmp/.mount_winboa"
 
     storage="$(storage_location)"
     case "${storage}" in
-        /*) what="the Windows disk in ${storage}" ;;
         "") what="" ;;
-        *) volume="winboat_${storage}"; what="the Windows disk (Docker volume ${volume})" ;;
+        volume:*) volume="${storage#volume:}"; storage=""; what="the Windows disk (Docker volume ${volume})" ;;
+        *) what="the Windows disk in ${storage}" ;;
     esac
 
     if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
@@ -78,11 +98,21 @@ main() {
         case "${storage}" in
             /userdata/*) rm -rf "${storage:?}" ;;
         esac
-        rm -rf "${WINBOAT_DATA:?}" "${WINBOAT_SETTINGS:?}"
+        rm -rf "${WINBOAT_DATA_DIRS[@]}" "${WINBOAT_SETTINGS:?}"
     fi
 
     if installed_by_bua freerdp; then
         bua_remove_flatpak "${FREERDP_FLATPAK}" "FreeRDP's settings"
+        # The runtimes that came with it, one by one and without their
+        # related refs (those can be extensions other apps use). Flatpak
+        # refuses to remove a runtime an installed app still uses.
+        if [ -f "${RUNTIMES_LIST}" ]; then
+            while read -r ref; do
+                [ -n "${ref}" ] || continue
+                flatpak uninstall --system -y --noninteractive --no-related "${ref}" >/dev/null 2>&1 \
+                    && echo "Removed the Flatpak runtime ${ref}."
+            done < "${RUNTIMES_LIST}"
+        fi
     fi
     if installed_by_bua compose; then
         rm -f "${COMPOSE_PLUGIN}"
@@ -96,8 +126,8 @@ main() {
     echo "${APPNAME} has been removed."
     if [ "${delete_vm}" != true ]; then
         case "${storage}" in
-            /*) bua_kept "Windows virtual machine and ${APPNAME} settings" "${storage}" "${WINBOAT_DATA}" "${WINBOAT_SETTINGS}" ;;
-            *) bua_kept "${APPNAME} settings" "${WINBOAT_DATA}" "${WINBOAT_SETTINGS}"
+            /*) bua_kept "Windows virtual machine and ${APPNAME} settings" "${storage}" "${WINBOAT_DATA_DIRS[@]}" "${WINBOAT_SETTINGS}" ;;
+            *) bua_kept "${APPNAME} settings" "${WINBOAT_DATA_DIRS[@]}" "${WINBOAT_SETTINGS}"
                [ -n "${volume}" ] && echo "The Windows disk was kept in the Docker volume ${volume}." ;;
         esac
     fi
