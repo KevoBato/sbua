@@ -1065,7 +1065,7 @@
       "safety_flags": [
         "service_changes"
       ],
-      "sha256": "0bc93afc3633d4510b178750821794964751cefc10e40c1b5b53e7266ea996d7",
+      "sha256": "f519fa7b9524de201e92162e2085e96d5f3e9720b77d12d224032b9dca70f434",
       "source_family": "github_release_download",
       "version_signals": []
     },
@@ -1850,7 +1850,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "7fd5574acb322f3ad200ba40dce79bd3fcaf078a12b48a1b49b8d7a4273dbdfb",
+      "sha256": "c4ac54718b4b8bac9ca7c106c26e483d68559096157a10fd72111dc271efebdc",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -2484,7 +2484,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "816fb7a52cd3fe137d77a7d58d54e521c0078ade0755056268c3e53e63ed63cb",
+      "sha256": "bd2bc1cda5f8b635d354750096f210ab37c6c9f80552a91c5737b8f471850455",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -4078,6 +4078,63 @@
     {
       "adapter_files": [],
       "addon_dirs": [
+        "winboat"
+      ],
+      "all_urls": [
+        "https://api.github.com/repos/${REPO",
+        "https://api.github.com/repos/docker/compose/releases/latest",
+        "https://dl.flathub.org/repo/flathub.flatpakrepo",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main",
+        "https://github.com/winboat-org/winboat"
+      ],
+      "app": "WinBoat",
+      "candidate_app_version_strategy": "existing_version_variable",
+      "candidate_update_identity_strategy": "github_release_id",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/winboat/winboat.sh | bash",
+      "conversion_status": "high_confidence_auto_candidate",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://api.github.com/repos/${REPO",
+        "https://api.github.com/repos/docker/compose/releases/latest",
+        "https://dl.flathub.org/repo/flathub.flatpakrepo",
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main",
+        "https://github.com/winboat-org/winboat"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "docker",
+      "github_repo": "compose",
+      "install_root": "${APP_DIR}",
+      "installer_path": "winboat/winboat.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/winboat/winboat.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "partial_register_only",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace",
+        "service_changes"
+      ],
+      "sha256": "e2155fa387af71b5b136b8ef3aa2c4ac5a5bfb8a9c11132529940ac4f2d2b6f0",
+      "source_family": "github_release_api",
+      "version_signals": [
+        "browser_download_url",
+        "version_variable",
+        "json_parser",
+        "grep_version",
+        "html_scrape"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
         "x11vnc.tar.gz"
       ],
       "all_urls": [
@@ -4396,16 +4453,16 @@
       "already_registration_capable": 2,
       "custom_required": 4,
       "family_adapter_candidate": 28,
-      "high_confidence_auto_candidate": 16,
+      "high_confidence_auto_candidate": 17,
       "inspect_then_family_adapter": 42
     },
     "fetch_status": {
-      "ok": 91,
+      "ok": 92,
       "unresolved": 1
     },
     "registration_status": {
       "not_supported": 86,
-      "partial_register_only": 3,
+      "partial_register_only": 4,
       "supported": 2,
       "unknown": 1
     },
@@ -4414,11 +4471,11 @@
       "direct_web": 28,
       "flathub": 7,
       "github_raw": 2,
-      "github_release_api": 16,
+      "github_release_api": 17,
       "github_release_download": 23,
       "other_api": 2,
       "unknown": 4
     }
   },
-  "total_apps": 92
+  "total_apps": 93
 }
