@@ -1,54 +1,189 @@
 #!/bin/bash
+# Batocera service "docker", from the BUA add-on Docker: starts the Docker
+# daemon from batocera-containers (Docker and Podman, unpacked into
+# /userdata/system/.config/batocera-containers and linked into /usr/bin).
+#
+# Kernels without NAT (Batocera 43: no iptables and no nftables NAT): Docker
+# can't set up its usual networking there, so dockerd runs with
+# --iptables=false and this service gives each container on a Docker network
+# its internet through slirp4netns, which does the NAT in user space. Ports
+# published with -p still work (Docker's userland proxy forwards them).
+# Containers on the host network need nothing extra.
+#
+# Usage: docker {start|stop|restart|status}
+
+BUNDLE="/userdata/system/batocera-containers/batocera-containers"
+LOG="/userdata/system/logs/docker.log"
+NETFIX_DIR="/var/run/bua-docker-netfix"
+# The slirp4netns network inside each container: its own subnet, next to
+# the container's Docker network, with the default route through it
+SLIRP_ADDR="10.0.2.100/24"
+SLIRP_GW="10.0.2.2"
 
 mount_cgroup() {
-  if ! mount | grep -q "cgroup"; then
-    echo "Mounting cgroup filesystem..."
-    mkdir -p /sys/fs/cgroup
-    mount -t cgroup2 none /sys/fs/cgroup
-  fi
+    if ! mount | grep -q "cgroup"; then
+        mkdir -p /sys/fs/cgroup
+        mount -t cgroup2 none /sys/fs/cgroup
+    fi
 }
+
+daemon_up() {
+    docker info >/dev/null 2>&1
+}
+
+# True when the kernel can do NAT for Docker through iptables
+kernel_nat() {
+    iptables -t nat -S >/dev/null 2>&1
+}
+
+# Unpacks batocera-containers if its programs aren't linked into /usr/bin
+# yet: the links don't survive a reboot.
+prepare() {
+    command -v dockerd >/dev/null 2>&1 && command -v containerd >/dev/null 2>&1 && return 0
+    [ -x "${BUNDLE}" ] || { echo "Docker isn't installed: ${BUNDLE} is missing."; return 1; }
+    "${BUNDLE}" >/dev/null 2>&1
+    command -v dockerd >/dev/null 2>&1
+}
+
+# --- Internet for containers when the kernel can't NAT ------------------
+
+# Gives a running container internet through slirp4netns, unless it uses the
+# host's network (or another container's), has none, or already has it.
+netfix_attach() {
+    local id="$1" mode pid
+    mode="$(docker inspect -f '{{.HostConfig.NetworkMode}}' "${id}" 2>/dev/null)" || return 0
+    case "${mode}" in
+        host|none|container:*) return 0 ;;
+    esac
+    pid="$(docker inspect -f '{{.State.Pid}}' "${id}" 2>/dev/null)"
+    [ -n "${pid}" ] && [ "${pid}" != "0" ] || return 0
+    [ -f "${NETFIX_DIR}/${id}" ] && kill -0 "$(cat "${NETFIX_DIR}/${id}")" 2>/dev/null && return 0
+
+    slirp4netns --mtu=1500 --disable-host-loopback "${pid}" tap0 >/dev/null 2>&1 &
+    echo $! > "${NETFIX_DIR}/${id}"
+    # Wait for slirp4netns to make tap0 in the container
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        nsenter -t "${pid}" -n ip link show tap0 >/dev/null 2>&1 && break
+        sleep 0.5
+    done
+    {
+        nsenter -t "${pid}" -n ip addr add "${SLIRP_ADDR}" dev tap0
+        nsenter -t "${pid}" -n ip link set tap0 up
+        nsenter -t "${pid}" -n ip route replace default via "${SLIRP_GW}" dev tap0
+    } >/dev/null 2>&1
+    echo "$(date '+%F %T') internet through slirp4netns for $(docker inspect -f '{{.Name}}' "${id}" 2>/dev/null)"
+}
+
+netfix_detach() {
+    local id="$1"
+    [ -f "${NETFIX_DIR}/${id}" ] || return 0
+    kill "$(cat "${NETFIX_DIR}/${id}")" 2>/dev/null
+    rm -f "${NETFIX_DIR}/${id}"
+}
+
+# Runs for as long as dockerd: attaches the containers already running, then
+# every container that starts, and stops slirp4netns when one stops.
+netfix_watch() {
+    local id status
+    mkdir -p "${NETFIX_DIR}"
+    echo "${BASHPID}" > "${NETFIX_DIR}/watcher.pid"
+    for id in $(docker ps -q --no-trunc); do
+        netfix_attach "${id}"
+    done
+    docker events --filter type=container --filter event=start --filter event=die \
+        --format '{{.ID}} {{.Status}}' 2>/dev/null | while read -r id status; do
+        case "${status}" in
+            start) netfix_attach "${id}" ;;
+            die) netfix_detach "${id}" ;;
+        esac
+    done
+}
+
+netfix_stop() {
+    local f
+    [ -d "${NETFIX_DIR}" ] || return 0
+    if [ -f "${NETFIX_DIR}/watcher.pid" ]; then
+        pkill -P "$(cat "${NETFIX_DIR}/watcher.pid")" 2>/dev/null
+        kill "$(cat "${NETFIX_DIR}/watcher.pid")" 2>/dev/null
+    fi
+    for f in "${NETFIX_DIR}"/*; do
+        [ -f "${f}" ] && [ "${f##*/}" != "watcher.pid" ] && kill "$(cat "${f}")" 2>/dev/null
+    done
+    rm -rf "${NETFIX_DIR}"
+}
+
+# --- Service ----------------------------------------------------------------
 
 start() {
-  mount_cgroup
+    local flags=() containers
+    mount_cgroup
+    prepare || return 1
+    mkdir -p "$(dirname "${LOG}")"
 
-  if [[ -z "$(pidof dockerd)" ]]; then
-    if command -v dockerd &>/dev/null; then
-      nohup dockerd >/dev/null 2>&1 &
-    else
-      /userdata/system/batocera-containers/batocera-containers
+    if pidof dockerd >/dev/null 2>&1; then
+        # Started already: resume the containers "stop" paused
+        containers=$(docker ps -q --filter status=paused)
+        [ -n "${containers}" ] && docker unpause ${containers} >/dev/null
+        return 0
     fi
-  else
-    containers=$(docker ps -q)
-    if [[ -n "$containers" ]]; then
-      docker unpause $containers
-    fi
-  fi
-}
 
-restart() {
-  pkill -f batocera-containers
-  /userdata/system/batocera-containers/batocera-containers
+    if ! kernel_nat; then
+        flags=(--iptables=false --ip6tables=false)
+        echo "$(date '+%F %T') kernel has no NAT: dockerd ${flags[*]}, container internet through slirp4netns" >> "${LOG}"
+    fi
+    nohup dockerd "${flags[@]}" >> "${LOG}" 2>&1 &
+
+    for _ in $(seq 1 60); do
+        daemon_up && break
+        sleep 1
+    done
+    if ! daemon_up; then
+        echo "$(date '+%F %T') dockerd did not start; see the lines above" >> "${LOG}"
+        return 1
+    fi
+
+    if ! kernel_nat && command -v slirp4netns >/dev/null 2>&1; then
+        netfix_stop
+        netfix_watch >> "${LOG}" 2>&1 &
+    fi
 }
 
 stop() {
-  containers=$(docker ps -q)
-  if [[ -n "$containers" ]]; then
-    docker pause $containers
-  fi
+    # As before: pause the running containers, leave Docker running
+    local containers
+    daemon_up || return 0
+    containers=$(docker ps -q --filter status=running)
+    [ -n "${containers}" ] && docker pause ${containers} >/dev/null
+}
+
+restart() {
+    netfix_stop
+    if pidof dockerd >/dev/null 2>&1; then
+        kill $(pidof dockerd)
+        for _ in $(seq 1 30); do
+            pidof dockerd >/dev/null 2>&1 || break
+            sleep 1
+        done
+    fi
+    start
+}
+
+status() {
+    if daemon_up; then
+        echo "Docker is running."
+        kernel_nat || echo "Container internet through slirp4netns (this kernel has no NAT)."
+    else
+        echo "Docker is not running."
+    fi
 }
 
 case "$1" in
-  start)
-    start &
-    ;;
-  stop)
-    stop
-    ;;
-  restart)
-    restart
-    ;;
-  *)
-    echo "Usage: $0 {start|stop|restart}"
-    exit 1
-    ;;
+    start) start & ;;
+    stop) stop ;;
+    restart) restart ;;
+    status) status ;;
+    *)
+        echo "Usage: $0 {start|stop|restart|status}"
+        exit 1
+        ;;
 esac

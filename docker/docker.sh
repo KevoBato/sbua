@@ -1,5 +1,5 @@
 #!/bin/bash
-# UPDATED 2025-11-14
+# UPDATED 2026-12-10
 
 # Step 1: Detect system architecture
 echo "Detecting system architecture..."
@@ -50,15 +50,27 @@ echo "Starting Docker..."
 echo ""
 ~/batocera-containers/batocera-containers
 
+# The docker service starts the Docker daemon (at boot too). It must be
+# running before Portainer can be set up.
+curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker -o /userdata/system/services/docker && chmod +x /userdata/system/services/docker
+batocera-services enable docker
+batocera-services start docker
+
+for _ in $(seq 1 60); do
+    docker info >/dev/null 2>&1 && break
+    sleep 1
+done
+if ! docker info >/dev/null 2>&1; then
+    dialog --title "Docker" --msgbox "Docker was installed but did not start.\n\nSee /userdata/system/logs/docker.log for why." 10 60
+    clear
+    exit 1
+fi
+
 # Install Portainer
 echo "Installing portainer.."
 echo ""
 docker volume create portainer_data
 docker run --device /dev/dri:/dev/dri --privileged --net host --ipc host -d --name portainer --restart=always -v /var/run/docker.sock:/var/run/docker.sock -v /media:/media -v portainer_data:/data portainer/portainer-ce:latest
-
-curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/docker/docker -o /userdata/system/services/docker && chmod +x /userdata/system/services/docker
-batocera-services enable docker
-batocera-services start docker
 
 dialog --title "Installation Complete" --msgbox "Done!\n\nYou can now access the Portainer GUI at:\n\nhttps://<batoceraipaddress>:9443" 10 50
 clear
