@@ -120,7 +120,14 @@ main() {
     fi
 
     bua_remove_boot_line "${RESTORE_SCRIPT}"
-    bua_remove_desktop_entry "${APPNAME,,}.desktop"
+    # .exe and .msi files go back to opening as they did before
+    [ -x "${APP_DIR}/winboat-filetypes" ] && "${APP_DIR}/winboat-filetypes" unset
+    # WinBoat, WinBoat Shortcuts, Open with WinBoat, and the shortcuts to
+    # Windows apps made with WinBoat Shortcuts
+    for entry in "${APPNAME,,}.desktop" "${APPNAME,,}-shortcuts.desktop" "${APPNAME,,}-open.desktop" \
+        $(cd /usr/share/applications 2>/dev/null && ls winboat-app-*.desktop 2>/dev/null); do
+        bua_remove_desktop_entry "${entry}"
+    done
     rm -rf "${APP_DIR:?}" "${APP_CONFIG_DIR:?}"
 
     echo "${APPNAME} has been removed."

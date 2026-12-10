@@ -31,7 +31,6 @@ LAUNCHER="${APP_DIR}/${APPNAME,,}-launcher.sh"
 SHIM_DIR="${APP_DIR}/bin"
 ICON="${APP_DIR}/extra/${APPNAME,,}-icon.png"
 PERSISTENT_DESKTOP="${APP_CONFIG_DIR}/${APPNAME,,}.desktop"
-DESKTOP_FILE="${DESKTOP_DIR}/${APPNAME,,}.desktop"
 RESTORE_SCRIPT="${APP_CONFIG_DIR}/restore_desktop_entry.sh"
 COMPOSE_PLUGIN="/userdata/system/.docker/cli-plugins/docker-compose"
 # What this installer added, so the uninstaller removes only that
@@ -177,6 +176,15 @@ else
     echo "Could not download the ${APPNAME} icon."
 fi
 
+# Opens Windows apps and files from Batocera (shortcuts, Open with WinBoat),
+# lists the Windows apps for shortcuts, and sets .exe/.msi to open with it
+for helper in winboat-run winboat-shortcuts winboat-filetypes; do
+    curl -fsSL "${BUA_RAW}/winboat/extra/${helper}" -o "${APP_DIR}/${helper}.tmp" \
+        && mv "${APP_DIR}/${helper}.tmp" "${APP_DIR}/${helper}" \
+        || { rm -f "${APP_DIR}/${helper}.tmp"; fail "Downloading ${APPNAME}'s ${helper} failed."; }
+    chmod +x "${APP_DIR}/${helper}"
+done
+
 # WinBoat checks that the user is in the docker group (id -Gn). Batocera runs
 # everything as root, which can use Docker but isn't in that group, so the
 # launcher puts this id first on WinBoat's PATH. Every other use of id goes
@@ -223,7 +231,13 @@ exec "\${APP_DIR}/${APPNAME,,}.AppImage" --no-sandbox "\${scale[@]}" "\$@" > "\$
 EOF
 chmod +x "${LAUNCHER}"
 
-# --- F1 Applications entry ----------------------------------------------------------
+# --- F1 Applications entries -------------------------------------------------------
+
+# WinBoat itself, WinBoat Shortcuts (makes shortcuts to Windows apps, kept in
+# ${APP_CONFIG_DIR}/applications) and a hidden entry that opens .exe and .msi
+# files with WinBoat. X-WinBoat puts them in the WinBoat section of the
+# desktop's app menu.
+mkdir -p "${APP_CONFIG_DIR}/applications"
 
 cat > "${PERSISTENT_DESKTOP}" <<EOF
 [Desktop Entry]
@@ -234,21 +248,58 @@ Comment=Windows apps on Batocera
 Exec=${LAUNCHER}
 Icon=${ICON}
 Terminal=false
-Categories=Game;batocera.linux;
+Categories=Game;batocera.linux;X-WinBoat;
 EOF
-chmod +x "${PERSISTENT_DESKTOP}"
-cp "${PERSISTENT_DESKTOP}" "${DESKTOP_FILE}"
-chmod +x "${DESKTOP_FILE}"
 
-# /usr/share/applications isn't persistent, so the entry is copied back at
-# each boot by a line in custom.sh (on Batocera 43 and later, run by BUA's
+cat > "${APP_CONFIG_DIR}/${APPNAME,,}-shortcuts.desktop" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=${APPNAME} Shortcuts
+Comment=Shortcuts to your Windows apps, in F1 Applications and the desktop
+Exec=${APP_DIR}/winboat-shortcuts
+Icon=${ICON}
+Terminal=false
+Categories=Game;batocera.linux;X-WinBoat;
+EOF
+
+cat > "${APP_CONFIG_DIR}/${APPNAME,,}-open.desktop" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=${APPNAME} (Windows)
+Comment=Open Windows programs in ${APPNAME}
+Exec=${APP_DIR}/winboat-run --file %f
+Icon=${ICON}
+Terminal=false
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-msi;
+EOF
+
+for entry in "${APP_CONFIG_DIR}"/*.desktop "${APP_CONFIG_DIR}"/applications/*.desktop; do
+    [ -f "${entry}" ] || continue
+    chmod +x "${entry}"
+    cp "${entry}" "${DESKTOP_DIR}/"
+done
+
+# Double-clicking an .exe or .msi opens it with WinBoat, unless another app
+# already opens those files
+"${APP_DIR}/winboat-filetypes" set
+
+# /usr/share/applications isn't persistent, so the entries (and the
+# shortcuts made with WinBoat Shortcuts) are copied back at each boot by a
+# line in custom.sh (on Batocera 43 and later, run by BUA's
 # custom_service_handler service)
 cat > "${RESTORE_SCRIPT}" <<EOF
 #!/bin/bash
-if [ ! -f "${DESKTOP_FILE}" ]; then
-    cp "${PERSISTENT_DESKTOP}" "${DESKTOP_FILE}"
-    chmod +x "${DESKTOP_FILE}"
-fi
+for entry in "${APP_CONFIG_DIR}"/*.desktop "${APP_CONFIG_DIR}"/applications/*.desktop; do
+    [ -f "\${entry}" ] || continue
+    target="${DESKTOP_DIR}/\$(basename "\${entry}")"
+    if [ ! -f "\${target}" ]; then
+        cp "\${entry}" "\${target}"
+        chmod +x "\${target}"
+    fi
+done
 EOF
 chmod +x "${RESTORE_SCRIPT}"
 
@@ -257,5 +308,5 @@ RESTORE_LINE="bash \"${RESTORE_SCRIPT}\" &"
 grep -qxF "${RESTORE_LINE}" "${CUSTOM_SCRIPT}" || echo "${RESTORE_LINE}" >> "${CUSTOM_SCRIPT}"
 chmod +x "${CUSTOM_SCRIPT}"
 
-dialog --title "${APPNAME}" --msgbox "${APPNAME} is installed.\n\nOpen it from F1 > Applications > ${APPNAME}. On first start it sets up Windows: this downloads several GB and takes a while.\n\nYou need a mouse and keyboard to use ${APPNAME}." 0 0
+dialog --title "${APPNAME}" --msgbox "${APPNAME} is installed.\n\nOpen it from F1 > Applications > ${APPNAME}. On first start it sets up Windows: this downloads several GB and takes a while.\n\nOnce Windows is set up, ${APPNAME} Shortcuts (also in F1 > Applications) puts your Windows apps in F1 > Applications and the desktop's app menu. Double-clicking an .exe or .msi file in /userdata/system opens it in Windows.\n\nYou need a mouse and keyboard to use ${APPNAME}." 0 0
 clear
