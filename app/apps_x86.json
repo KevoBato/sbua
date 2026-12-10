@@ -863,6 +863,16 @@
       "added": "2026-12-02"
     },
     {
+      "name": "WinBoat",
+      "description": "Windows apps in their own windows, from a Windows VM in Docker (needs KVM)",
+      "categories": [
+        "System Utilities"
+      ],
+      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/winboat/winboat.sh | bash",
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/winboat/winboat_uninstall.sh | bash",
+      "added": "2026-12-10"
+    },
+    {
       "name": "X11VNC",
       "description": "Remote control over VNC (X11)",
       "categories": [
