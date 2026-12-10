@@ -314,8 +314,8 @@
 | `docker/casaos_uninstall.sh` | 2026-11-03 16:50:41 -0500 |
 | `docker/cli.sh` | 2026-11-26 16:35:27 +0000 |
 | `docker/cli_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
-| `docker/docker.sh` | 2026-11-27 23:12:14 -0500 |
-| `docker/docker_uninstall.sh` | 2026-11-03 16:50:41 -0500 |
+| `docker/docker.sh` | 2026-12-10 00:05:47 -0500 |
+| `docker/docker_uninstall.sh` | 2026-12-10 00:44:56 -0500 |
 | `docker/emby.sh` | 2026-11-03 16:50:41 -0500 |
 | `docker/emby_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
 | `docker/jellyfin.sh` | 2026-11-03 16:50:41 -0500 |
@@ -413,7 +413,7 @@
 | `native-desktop/extra/native-x11-desktop-desktop.py` | 2026-12-02 14:11:06 -0500 |
 | `native-desktop/extra/native-x11-desktop-exit.sh` | 2026-11-26 17:29:14 +0000 |
 | `native-desktop/extra/native-x11-desktop-launch.sh` | 2026-12-02 14:11:06 -0500 |
-| `native-desktop/extra/native-x11-desktop-panel.py` | 2026-12-02 14:11:06 -0500 |
+| `native-desktop/extra/native-x11-desktop-panel.py` | 2026-12-10 01:16:52 -0500 |
 | `native-desktop/extra/native-x11-desktop-session.sh` | 2026-11-26 17:29:14 +0000 |
 | `native-desktop/extra/native-x11-desktop-theme.py` | 2026-11-26 19:00:01 +0000 |
 | `native-desktop/native-desktop-legacy-cleanup.sh` | 2026-11-26 19:08:41 +0000 |
@@ -423,7 +423,7 @@
 | `native-wayland-desktop/extra/native-wayland-desktop-desktop.py` | 2026-11-26 18:21:41 +0000 |
 | `native-wayland-desktop/extra/native-wayland-desktop-exit.sh` | 2026-11-26 16:59:08 +0000 |
 | `native-wayland-desktop/extra/native-wayland-desktop-launch.sh` | 2026-11-26 16:59:08 +0000 |
-| `native-wayland-desktop/extra/native-wayland-desktop-panel.py` | 2026-11-26 19:00:01 +0000 |
+| `native-wayland-desktop/extra/native-wayland-desktop-panel.py` | 2026-12-10 01:16:52 -0500 |
 | `native-wayland-desktop/extra/native-wayland-desktop-session.sh` | 2026-11-26 16:59:08 +0000 |
 | `native-wayland-desktop/extra/native-wayland-desktop-theme.py` | 2026-11-26 19:00:01 +0000 |
 | `native-wayland-desktop/native-wayland-desktop.sh` | 2026-11-27 22:18:20 -0500 |
@@ -522,6 +522,8 @@
 | `wflightgun/wflightgun.sh` | 2026-12-02 16:11:25 -0500 |
 | `wflightgun/wflightgun_calibrate.py` | 2026-12-02 16:11:25 -0500 |
 | `wflightgun/wflightgun_uninstall.sh` | 2026-12-02 16:11:25 -0500 |
+| `winboat/winboat.sh` | 2026-12-10 01:16:52 -0500 |
+| `winboat/winboat_uninstall.sh` | 2026-12-10 01:16:52 -0500 |
 | `wine-custom/ge-proton.sh` | 2026-12-07 04:21:17 -0500 |
 | `wine-custom/steamy.sh` | 2026-11-27 22:18:20 -0500 |
 | `wine-custom/tkg.sh` | 2026-11-26 16:35:27 +0000 |
