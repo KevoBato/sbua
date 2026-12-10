@@ -19,6 +19,7 @@ NETFIX_DIR="/var/run/bua-docker-netfix"
 # the container's Docker network, with the default route through it
 SLIRP_ADDR="10.0.2.100/24"
 SLIRP_GW="10.0.2.2"
+SLIRP_DNS="10.0.2.3"
 
 mount_cgroup() {
     if ! mount | grep -q "cgroup"; then
@@ -71,7 +72,23 @@ netfix_attach() {
         nsenter -t "${pid}" -n ip link set tap0 up
         nsenter -t "${pid}" -n ip route replace default via "${SLIRP_GW}" dev tap0
     } >/dev/null 2>&1
+    netfix_dns "${id}"
     echo "$(date '+%F %T') internet through slirp4netns for $(docker inspect -f '{{.Name}}' "${id}" 2>/dev/null)"
+}
+
+# Containers on a user-defined network (such as every Docker Compose app)
+# use Docker's DNS server at 127.0.0.11, which needs iptables rules to be
+# reached. Without them nothing answers there, so slirp4netns's DNS
+# forwarder is added after it: lookups move on to it at once. Names of
+# other containers on the network don't resolve then; internet names do.
+netfix_dns() {
+    local file
+    file="$(docker inspect -f '{{.ResolvConfPath}}' "$1" 2>/dev/null)"
+    [ -f "${file}" ] || return 0
+    grep -q '^nameserver 127\.0\.0\.11' "${file}" || return 0
+    grep -q "^nameserver ${SLIRP_DNS}\$" "${file}" && return 0
+    # Written in place: the container sees this file through a bind mount
+    printf 'nameserver %s\n' "${SLIRP_DNS}" >> "${file}"
 }
 
 netfix_detach() {
