@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""winboat-filetypes, from BUA's WinBoat add-on.
+
+  winboat-filetypes set     .exe and .msi files open with WinBoat when
+                            double-clicked, unless another app is already
+                            their default; WinBoat is in their Open with list
+  winboat-filetypes unset   undoes that: removes WinBoat from those lists
+
+Edits ~/.config/mimeapps.list, keeping everything else in it as it is.
+"""
+import os
+import sys
+
+ENTRY = "winboat-open.desktop"
+TYPES = [
+    "application/x-ms-dos-executable",
+    "application/x-msdownload",
+    "application/vnd.microsoft.portable-executable",
+    "application/x-msi",
+]
+MIMEAPPS = os.path.join(os.environ.get("XDG_CONFIG_HOME") or
+                        os.path.join(os.path.expanduser("~"), ".config"), "mimeapps.list")
+DEFAULTS = "[Default Applications]"
+ADDED = "[Added Associations]"
+
+
+def read():
+    """The file as a list of [section header, [lines]]."""
+    sections = [["", []]]
+    try:
+        with open(MIMEAPPS) as f:
+            for line in f.read().splitlines():
+                if line.strip().startswith("[") and line.strip().endswith("]"):
+                    sections.append([line.strip(), []])
+                else:
+                    sections[-1][1].append(line)
+    except OSError:
+        pass
+    for _header, lines in sections:
+        while lines and not lines[-1].strip():
+            lines.pop()
+    return sections
+
+
+def write(sections):
+    out = []
+    for header, lines in sections:
+        if header:
+            if out:
+                out.append("")
+            out.append(header)
+        out.extend(lines)
+    os.makedirs(os.path.dirname(MIMEAPPS), exist_ok=True)
+    tmp = MIMEAPPS + ".tmp"
+    with open(tmp, "w", newline="\n") as f:
+        f.write("\n".join(out) + "\n")
+    os.replace(tmp, MIMEAPPS)
+
+
+def section(sections, header):
+    for s in sections:
+        if s[0] == header:
+            return s[1]
+    sections.append([header, []])
+    return sections[-1][1]
+
+
+def key_index(lines, key):
+    for i, line in enumerate(lines):
+        if line.split("=", 1)[0].strip() == key:
+            return i
+    return -1
+
+
+def set_types():
+    sections = read()
+    defaults, added = section(sections, DEFAULTS), section(sections, ADDED)
+    for t in TYPES:
+        if key_index(defaults, t) < 0:
+            defaults.append(f"{t}={ENTRY}")
+        i = key_index(added, t)
+        if i < 0:
+            added.append(f"{t}={ENTRY};")
+        elif ENTRY not in added[i]:
+            added[i] = added[i].rstrip().rstrip(";") + f";{ENTRY};"
+    write(sections)
+
+
+def unset_types():
+    if not os.path.isfile(MIMEAPPS):
+        return
+    sections = read()
+    for header, lines in sections:
+        if header not in (DEFAULTS, ADDED):
+            continue
+        for i in range(len(lines) - 1, -1, -1):
+            key, sep, value = lines[i].partition("=")
+            if not sep or ENTRY not in value:
+                continue
+            apps = [a for a in value.strip().split(";") if a and a != ENTRY]
+            if apps:
+                lines[i] = f"{key}=" + ";".join(apps) + (";" if header == ADDED else "")
+            else:
+                del lines[i]
+    write(sections)
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "set":
+        set_types()
+    elif cmd == "unset":
+        unset_types()
+    else:
+        print(__doc__.strip())
+        sys.exit(2)

@@ -87,7 +87,7 @@ HIDDEN = {
     "org.freedesktop.Xwayland.desktop",
 }
 TERMINAL = ["xterm", "-fs", "14", "-fg", "white", "-bg", "black", "-fa", "Monospace", "-en", "UTF-8", "-sb", "-rightbar"]
-CATEGORIES = ["All", "Games", "Emulator settings", "Add-ons", "System"]
+CATEGORIES = ["All", "Games", "Emulator settings", "Add-ons", "WinBoat", "System"]
 
 PANEL_HEIGHT = 56
 PANEL_MARGIN = 10
@@ -249,7 +249,10 @@ class App:
         self.gicon = info.get_icon()
         cats = (info.get_categories() or "").split(";")
         cmd = info.get_commandline() or ""
-        if path.startswith("/userdata") or "/userdata/" in cmd:
+        # Windows apps from WinBoat, and WinBoat itself (BUA's WinBoat add-on)
+        if "X-WinBoat" in cats:
+            self.category = "WinBoat"
+        elif path.startswith("/userdata") or "/userdata/" in cmd:
             self.category = "Add-ons"
         elif self.id.endswith("-config.desktop") and "batocera.linux" in cats:
             self.category = "Emulator settings"

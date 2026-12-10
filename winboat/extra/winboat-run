@@ -1,0 +1,206 @@
+#!/bin/bash
+# winboat-run, from BUA's WinBoat add-on: opens one Windows app from WinBoat's
+# Windows VM in its own window, the way WinBoat's Apps page does, without
+# opening WinBoat itself. Used by the shortcuts WinBoat Shortcuts makes and
+# by "Open with WinBoat" for .exe and .msi files.
+#
+#   winboat-run --path 'C:\Program Files\App\app.exe' [--args '...'] [--name 'App']
+#   winboat-run --shortcut <id>   a shortcut made by WinBoat Shortcuts
+#   winboat-run --file /userdata/system/Games/setup.exe
+#   winboat-run --wait      start Windows if needed and wait for it, then exit
+#
+# Windows sees Batocera's files through WinBoat's shared folder: the folder
+# WinBoat shares (the home folder, /userdata/system) is \\host.lan\Data.
+# If Windows isn't running, its container is started (never recreated) and
+# this waits for Windows to answer first.
+
+APP_DIR="/userdata/system/add-ons/winboat"
+WINBOAT_DIR="/userdata/system/.winboat"
+COMPOSE_FILE="${WINBOAT_DIR}/docker-compose.yml"
+CONFIG_FILE="${WINBOAT_DIR}/winboat.config.json"
+CONTAINER="WinBoat"
+SHARE_UNC='\\host.lan\Data'
+LOG="${APP_DIR}/winboat-run.log"
+FREERDP_FLATPAK="com.freerdp.FreeRDP"
+
+path="" args="" name="" file="" shortcut="" wait_only=false
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --path) path="$2"; shift 2 ;;
+        --args) args="$2"; shift 2 ;;
+        --name) name="$2"; shift 2 ;;
+        --file) file="$2"; shift 2 ;;
+        --shortcut) shortcut="$2"; shift 2 ;;
+        --wait) wait_only=true; shift ;;
+        *) [ -z "${file}" ] && [ -z "${path}" ] && file="$1"; shift ;;
+    esac
+done
+
+exec 3>>"${LOG}"
+log() { echo "$(date '+%F %T') $*" >&3; }
+
+# A message on screen: yad, else zenity, else only the log
+message() {
+    log "$1"
+    if command -v yad >/dev/null 2>&1; then
+        yad --title="WinBoat" --window-icon="${APP_DIR}/extra/winboat-icon.png" \
+            --image=dialog-error --text="$1" --button=OK:0 --center --fixed >/dev/null 2>&1
+    elif command -v zenity >/dev/null 2>&1; then
+        zenity --error --title="WinBoat" --text="$1" >/dev/null 2>&1
+    fi
+}
+
+compose_value() {
+    sed -nE "s/^[[:space:]]*$1:[[:space:]]*[\"']?([^\"']*)[\"']?[[:space:]]*$/\1/p" "${COMPOSE_FILE}" | head -n 1
+}
+
+host_port() {
+    docker port "${CONTAINER}" "$1/tcp" 2>/dev/null | sed -n 's/^127\.0\.0\.1:\([0-9]*\)$/\1/p' | head -n 1
+}
+
+guest_up() {
+    local api
+    api="$(host_port 7148)"
+    [ -n "${api}" ] && curl -fs -m 3 -o /dev/null "http://127.0.0.1:${api}/health"
+}
+
+# Starts Docker and the Windows container if needed, then waits (up to 4
+# minutes) for WinBoat's service in Windows to answer, with a progress
+# window while it does.
+ensure_windows() {
+    local i pid=""
+    guest_up && return 0
+
+    if ! docker info >/dev/null 2>&1; then
+        log "starting Docker"
+        batocera-services start docker >/dev/null 2>&1
+        for i in $(seq 1 60); do docker info >/dev/null 2>&1 && break; sleep 1; done
+    fi
+    if ! docker container inspect "${CONTAINER}" >/dev/null 2>&1; then
+        message "Windows isn't set up yet.\n\nOpen WinBoat from F1 > Applications and install Windows first."
+        return 1
+    fi
+    if [ "$(docker inspect -f '{{.State.Running}}' "${CONTAINER}" 2>/dev/null)" != "true" ]; then
+        log "starting the ${CONTAINER} container"
+        docker start "${CONTAINER}" >/dev/null 2>&1
+    fi
+
+    if command -v yad >/dev/null 2>&1; then
+        yad --progress --pulsate --no-buttons --auto-close --title="WinBoat" \
+            --window-icon="${APP_DIR}/extra/winboat-icon.png" \
+            --text="Starting Windows..." --center --width=320 < <(sleep 240) >/dev/null 2>&1 &
+        pid=$!
+    fi
+    for i in $(seq 1 120); do
+        guest_up && break
+        sleep 2
+    done
+    [ -n "${pid}" ] && kill "${pid}" 2>/dev/null
+    if ! guest_up; then
+        message "Windows didn't start within 4 minutes.\n\nOpen WinBoat from F1 > Applications to see what's wrong."
+        return 1
+    fi
+    # Windows answers before its desktop is ready for remote apps
+    sleep 5
+}
+
+freerdp_command() {
+    local cmd
+    for cmd in xfreerdp3 xfreerdp; do
+        if command -v "${cmd}" >/dev/null 2>&1 && "${cmd}" --version 2>/dev/null | grep -q "version 3\."; then
+            echo "${cmd}"
+            return 0
+        fi
+    done
+    if command -v flatpak >/dev/null 2>&1 && flatpak info "${FREERDP_FLATPAK}" >/dev/null 2>&1; then
+        echo "flatpak run --command=xfreerdp ${FREERDP_FLATPAK}"
+        return 0
+    fi
+    return 1
+}
+
+config_number() {
+    python3 -c 'import json,sys
+try: print(int(json.load(open(sys.argv[1])).get(sys.argv[2], sys.argv[3])))
+except Exception: print(sys.argv[3])' "${CONFIG_FILE}" "$1" "$2" 2>/dev/null || echo "$2"
+}
+
+# A shortcut: its app's Windows path, arguments and name, from the list
+# WinBoat Shortcuts keeps
+if [ -n "${shortcut}" ]; then
+    shortcut_file="/userdata/system/configs/winboat/shortcuts.json"
+    {
+        IFS= read -r -d '' path
+        IFS= read -r -d '' args
+        IFS= read -r -d '' name
+    } < <(python3 -c 'import json,sys
+s=json.load(open(sys.argv[1]))[sys.argv[2]]
+sys.stdout.write("\0".join([s["path"], s.get("args",""), s["name"]]) + "\0")' "${shortcut_file}" "${shortcut}" 2>/dev/null)
+    if [ -z "${path}" ]; then
+        message "This shortcut is no longer in WinBoat Shortcuts' list.\n\nOpen WinBoat Shortcuts from F1 > Applications and save your shortcuts again."
+        exit 1
+    fi
+fi
+
+# A file from Batocera: its path as Windows sees it, through the shared folder
+if [ -n "${file}" ]; then
+    file="$(readlink -f -- "${file}")"
+    share="$(sed -nE 's/^[[:space:]]*-[[:space:]]*["'"'"']?([^:"'"'"']+):\/shared["'"'"']?[[:space:]]*$/\1/p' "${COMPOSE_FILE}" 2>/dev/null | head -n 1)"
+    [ "${share}" = '${HOME}' ] && share="${HOME:-/userdata/system}"
+    share="${share%/}"
+    if [ -z "${share}" ]; then
+        message "WinBoat isn't sharing any folder with Windows, so Windows can't see this file.\n\nTurn on Shared Home Folder in WinBoat's Configuration."
+        exit 1
+    fi
+    case "${file}" in
+        "${share}"/*) ;;
+        *)
+            message "Windows can only see files in ${share}.\n\nMove the file there, then open it again:\n${file}"
+            exit 1
+            ;;
+    esac
+    winpath="${SHARE_UNC}\\$(printf '%s' "${file#"${share}"/}" | tr '/' '\\')"
+    name="${name:-$(basename "${file}")}"
+    case "${file,,}" in
+        *.msi) path='C:\Windows\System32\msiexec.exe'; args="/i \"${winpath}\"" ;;
+        *) path="${winpath}" ;;
+    esac
+fi
+
+if [ "${wait_only}" = true ]; then
+    ensure_windows
+    exit $?
+fi
+
+if [ -z "${path}" ]; then
+    echo "Usage: winboat-run --path <Windows path> [--args <arguments>] [--name <name>] | --file <file> | --wait" >&2
+    exit 2
+fi
+name="${name:-$(basename "${path//\\//}")}"
+
+[ -f "${COMPOSE_FILE}" ] || { message "WinBoat isn't set up yet.\n\nOpen WinBoat from F1 > Applications first."; exit 1; }
+ensure_windows || exit 1
+
+freerdp="$(freerdp_command)" || { message "FreeRDP 3 isn't installed, so WinBoat can't open Windows apps.\n\nReinstall WinBoat from the BUA app."; exit 1; }
+username="$(compose_value USERNAME)"
+password="$(compose_value PASSWORD)"
+port="$(host_port 3389)"
+if [ -z "${username}" ] || [ -z "${port}" ]; then
+    message "Couldn't read WinBoat's Windows login or port from ${COMPOSE_FILE}."
+    exit 1
+fi
+
+# The same name cleanup and FreeRDP arguments as WinBoat's own launches, so
+# the windows behave and are named the same (window class winboat-<name>)
+clean_name="$(printf '%s' "${name}" | tr -d ",.'\"")"
+rdp_args=(
+    "/u:${username}" "/p:${password}" "/v:127.0.0.1" "/port:${port}"
+    "/cert:ignore" "+clipboard" "/sound:sys:pulse" "/microphone:sys:pulse"
+    "/floatbar" "/compression" "/sec:tls"
+    "-wallpaper" "/scale-desktop:$(config_number scaleDesktop 100)"
+    "/wm-class:winboat-${clean_name}"
+    "/app:program:${path},name:${clean_name},cmd:\"${args}\""
+)
+log "opening ${name}: ${path} ${args}"
+# shellcheck disable=SC2086 # freerdp may be "flatpak run ..."
+exec ${freerdp} "${rdp_args[@]}" >>"${LOG}" 2>&1
