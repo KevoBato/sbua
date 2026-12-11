@@ -211,11 +211,11 @@
    "tag": "files"
   },
   "FreeTubeApp/FreeTube": {
-   "assets_updated_at": "2026-11-02T08:30:49Z",
-   "id": 430486738,
+   "assets_updated_at": "2026-12-11T07:43:22Z",
+   "id": 477781644,
    "prerelease": true,
-   "published_at": "2026-11-02T08:37:57Z",
-   "tag": "v0.26.0-beta"
+   "published_at": "2026-12-11T07:51:36Z",
+   "tag": "v0.26.1-beta"
   },
   "Heroic-Games-Launcher/HeroicGamesLauncher": {
    "assets_updated_at": "2026-11-21T16:47:16Z",
@@ -246,11 +246,11 @@
    "tag": "2026.11.17-0700"
   },
   "QuiverLauncher/quiver-launcher": {
-   "assets_updated_at": "2026-12-06T12:19:38Z",
-   "id": 471102787,
+   "assets_updated_at": "2026-12-11T05:41:03Z",
+   "id": 477725181,
    "prerelease": false,
-   "published_at": "2026-12-06T12:27:38Z",
-   "tag": "v4.2.1"
+   "published_at": "2026-12-11T05:41:32Z",
+   "tag": "v4.3.0"
   },
   "SunshineStream/Sunshine": {
    "assets_updated_at": "2026-09-15T02:06:05Z",
@@ -375,11 +375,11 @@
    "tag": "v25.1"
   },
   "crazyriddler/xbased": {
-   "assets_updated_at": "2026-12-09T13:56:29Z",
-   "id": 475271619,
+   "assets_updated_at": "2026-12-11T08:28:57Z",
+   "id": 477875512,
    "prerelease": false,
-   "published_at": "2026-12-09T13:56:30Z",
-   "tag": "v1.3.2"
+   "published_at": "2026-12-11T08:28:59Z",
+   "tag": "v1.3.3"
   },
   "docker/compose": {
    "assets_updated_at": "2026-11-27T13:14:25Z",
