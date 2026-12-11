@@ -471,15 +471,6 @@
       "added": "2026-12-10"
     },
     {
-      "name": "Luanti",
-      "description": "Voxel sandbox (Minecraft-like)",
-      "categories": [
-        "Games"
-      ],
-      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/luanti/luanti.sh | bash",
-      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/luanti/luanti_uninstall.sh | bash"
-    },
-    {
       "name": "Lutris",
       "description": "Open source game manager",
       "categories": [
