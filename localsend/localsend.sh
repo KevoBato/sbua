@@ -10,7 +10,7 @@
 APP_NAME="LocalSend"
 REPO="localsend/localsend"
 AMD_SUFFIX="linux-x86-64.AppImage"
-LOGO_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/main/localsend/extra/localsend-logo.png"
+LOGO_URL="https://github.com/KevoBato/sbua/raw/main/localsend/extra/localsend-logo.png"
 # Where received files land. Under /userdata so they show on the network share.
 RECEIVE_DIR="/userdata/LocalSend"
 
@@ -96,7 +96,7 @@ chmod +x "$PORT_SCRIPT"
 
 # Controller mapping (shared desktop-app keys: mouse, click, back, quit)
 echo "Downloading keys file..."
-keys_url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/raw/refs/heads/main/youtubetv/extra/YoutubeTV.sh.keys"
+keys_url="https://github.com/KevoBato/sbua/raw/refs/heads/main/youtubetv/extra/YoutubeTV.sh.keys"
 if ! curl -fsL -o "${PORT_SCRIPT}.keys" "$keys_url"; then
     echo "Warning: failed to download keys file; controller mapping skipped."
 fi
