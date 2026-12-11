@@ -401,6 +401,8 @@
 | `kytyps5/kytyps5_uninstall.sh` | 2026-12-07 23:13:33 -0500 |
 | `kytyps5/launch/batocera_launch_kyty/__init__.py` | 2026-12-07 23:13:33 -0500 |
 | `librewolf/librewolf.sh` | 2026-11-27 23:12:14 -0500 |
+| `localsend/localsend.sh` | 2026-12-10 20:10:20 -0500 |
+| `localsend/localsend_uninstall.sh` | 2026-11-28 16:18:19 -0500 |
 | `lutris/extra/create-lutris-launchers.sh` | 2026-05-04 21:46:58 +0100 |
 | `lutris/lutris.sh` | 2026-11-28 00:20:47 -0500 |
 | `lutris/lutris2.sh` | 2026-11-28 00:20:47 -0500 |
