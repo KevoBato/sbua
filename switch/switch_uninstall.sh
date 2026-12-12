@@ -27,6 +27,12 @@ BATOCERA_CONF="/userdata/system/batocera.conf"
 
 main() {
     bua_uninstall_args "$@"
+    # Team Pixel Nostalgia's RGS build: its own Switch is not this add-on's to
+    # remove
+    if [ -f /userdata/system/rgs.version ] && [ ! -d "${INSTALL_DIR}" ]; then
+        echo "Team Pixn comes with Switch: there is no BUA Switch add-on to uninstall."
+        exit 0
+    fi
     echo "Uninstalling ${APP_NAME}..."
 
     bua_stop "${INSTALL_DIR}/"

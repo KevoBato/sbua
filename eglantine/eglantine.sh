@@ -151,6 +151,15 @@ app_icon() {
     rm -rf "$tmp"
 }
 
+# Team Pixel Nostalgia's RGS build comes with Switch 2 of its own: installing
+# this add-on over it would replace RGS's Switch 2 system in EmulationStation
+if [ -f /userdata/system/rgs.version ]; then
+    msg="Team Pixn comes with Switch 2. This add-on isn't needed and was not installed."
+    echo "$msg"
+    dialog --title "Switch 2" --msgbox "$msg" 7 60 </dev/tty >/dev/tty 2>&1 && clear >/dev/tty
+    exit 0
+fi
+
 if [ "$(uname -m)" != "x86_64" ]; then
     fail "The Switch 2 emulators only have x86_64 Linux builds. This machine is $(uname -m)."
 fi

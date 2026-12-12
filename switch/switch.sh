@@ -180,9 +180,12 @@ app_icon() {
     rm -rf "$tmp"
 }
 
-# Team Pixel Nostalgia's build has Switch emulation of its own
+# Team Pixel Nostalgia's RGS build comes with Switch of its own: installing
+# this add-on over it would replace RGS's Switch system in EmulationStation
 if [ -f /userdata/system/rgs.version ]; then
-    echo "Team Pixel Nostalgia's build supports Switch emulation natively. No need to install it via BUA."
+    msg="Team Pixn comes with Switch. This add-on isn't needed and was not installed."
+    echo "$msg"
+    dialog --title "Switch" --msgbox "$msg" 7 60 </dev/tty >/dev/tty 2>&1 && clear >/dev/tty
     exit 0
 fi
 
