@@ -51,6 +51,9 @@ EDEN_INI = f"{EDEN_HOME}/qt-config.ini"
 RYUJINX_HOME = f"{CONFIGS}/Ryujinx"
 RYUJINX_JSON = f"{RYUJINX_HOME}/Config.json"
 RYUJINX_TEMPLATE = f"{ADDON}/ryujinx-config.json"
+# Where the saves are, with installed firmware, updates and DLC
+EDEN_DATA = f"{SAVES}/eden"
+RYUJINX_BIS = f"{SAVES}/ryujinx/bis"
 
 # ES's emulator names: the same names an older Switch pack used, so each
 # game's emulator chosen in ES carries over
@@ -97,11 +100,12 @@ def _save_state(emulator, state):
 
 
 # --- folders -----------------------------------------------------------------
-# Laid out as Batocera's own Switch emulators (Citron and Ryujinx in Batocera
-# 43's sources) have them: the keys (prod.keys, title.keys) in
-# /userdata/bios/switch, each emulator's folder in /userdata/system/configs,
-# found through XDG_CONFIG_HOME/XDG_DATA_HOME (env()), nothing in ~/.config.
-# Firmware is installed in each emulator's own window (F1).
+# The keys (prod.keys, title.keys) in /userdata/bios/switch; each emulator's
+# settings in /userdata/system/configs (eden, Ryujinx); its saves, with the
+# installed firmware, updates and DLC, in /userdata/saves/switch (eden,
+# ryujinx), found through XDG_CONFIG_HOME/XDG_DATA_HOME (env()) and a link
+# (prepare_ryujinx()); nothing in ~/.config. Firmware is installed in each
+# emulator's own window (F1).
 
 def env(emulator):
     """The emulator's environment, for games and its F1 window alike."""
@@ -127,7 +131,7 @@ def _link(link, target):
         os.symlink(target, link)
 
 
-# Eden's storage folders (qt-config.ini [Data Storage] key, folder in EDEN_HOME)
+# Eden's storage folders (qt-config.ini [Data Storage] key, folder in EDEN_DATA)
 EDEN_FOLDERS = (("nand_directory", "nand"), ("sdmc_directory", "sdmc"),
                 ("load_directory", "load"), ("dump_directory", "dump"),
                 ("tas_directory", "tas"))
@@ -135,9 +139,11 @@ EDEN_FOLDERS = (("nand_directory", "nand"), ("sdmc_directory", "sdmc"),
 
 def _move_into(src, dst):
     """Moves what `src` holds into `dst`, file by file, never replacing one;
-    `src` goes once it is empty. True when it went."""
-    for root, _dirs, files in os.walk(src):
-        for name in files:
+    a link moves as a link (an older pack linked folders in Eden's NAND to
+    its saves and firmware). `src` goes once it is empty. True when it went."""
+    for root, dirs, files in os.walk(src):
+        links = [d for d in dirs if os.path.islink(os.path.join(root, d))]
+        for name in files + links:
             here = os.path.join(root, name)
             there = os.path.join(dst, os.path.relpath(here, src))
             if not os.path.lexists(there):
@@ -151,24 +157,55 @@ def _move_into(src, dst):
     return not os.path.lexists(src)
 
 
+# Eden's other folders in its data folder, which an older pack kept with its
+# settings
+EDEN_MORE_DATA = ("amiibo", "crash_dumps", "icons", "play_time",
+                  "screenshots", "shader")
+
+
+def _move_folder(old, target):
+    """`old` to `target`: a link (to a folder an older pack shared) moves as
+    it is, when `target` is missing or empty; a folder's contents move."""
+    if os.path.islink(old):
+        if os.path.isdir(target) and not os.path.islink(target) and not os.listdir(target):
+            os.rmdir(target)
+        if not os.path.lexists(target):
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            os.rename(old, target)
+            log(f"moved {old} to {target}")
+    elif os.path.isdir(old):
+        if _move_into(old, target):
+            log(f"moved {old} to {target}")
+        else:
+            log(f"{old}: files also in {target} were left there")
+
+
 def prepare_eden():
-    # Eden goes back to its default folder for one that doesn't exist yet,
-    # and uses the default NAND for its user profile before it reads the
-    # settings: each default folder (XDG_DATA_HOME/eden/...) is a link to the
-    # one set, so both are the same place
-    for _key, folder in EDEN_FOLDERS:
-        target = f"{EDEN_HOME}/{folder}"
-        os.makedirs(target, exist_ok=True)
-        default = f"{SAVES}/eden/{folder}"
-        if os.path.isdir(default) and not os.path.islink(default):
-            if not _move_into(default, target):
-                continue  # the same file in both: left for the user
-        _link(default, target)
+    # Eden's data folder (XDG_DATA_HOME/eden) holds its NAND (saves, installed
+    # firmware, updates and DLC) and SD card. Folders an earlier version of
+    # the add-on kept in configs/eden (and linked from here) move across.
+    # The older pack kept Eden's play time, shaders and icons there too.
+    for folder in [f for _key, f in EDEN_FOLDERS] + list(EDEN_MORE_DATA):
+        target = f"{EDEN_DATA}/{folder}"
+        if os.path.islink(target) and os.path.realpath(target) == os.path.realpath(f"{EDEN_HOME}/{folder}"):
+            os.remove(target)
+        _move_folder(f"{EDEN_HOME}/{folder}", target)
+        if not os.path.lexists(target):
+            os.makedirs(target)
     # Eden reads the keys from its data folder (XDG_DATA_HOME/eden/keys)
-    _link(f"{SAVES}/eden/keys", BIOS)
+    _link(f"{EDEN_DATA}/keys", BIOS)
 
 
 def prepare_ryujinx():
+    # Ryujinx keeps its saves, installed firmware, updates and DLC in its bis
+    # folder: a link to /userdata/saves/switch/ryujinx/bis, what was there
+    # moved across first
+    bis = f"{RYUJINX_HOME}/bis"
+    os.makedirs(RYUJINX_BIS, exist_ok=True)
+    if os.path.isdir(bis) and not os.path.islink(bis):
+        _move_folder(bis, RYUJINX_BIS)
+    if not os.path.lexists(bis) or os.path.islink(bis):
+        _link(bis, RYUJINX_BIS)
     # Ryujinx reads the keys from its system folder, which also holds its user
     # profiles: copies of the keys, as Batocera's own Ryujinx has them
     system = f"{RYUJINX_HOME}/system"
@@ -538,10 +575,10 @@ def eden_defaults(ini):
     ini.set("UI", "check_for_updates", "false")
     ini.set("WebService", "enable_telemetry", "false")
     ini.set("UI", "Screenshots\\screenshot_path", "/userdata/screenshots")
-    # Its NAND (installed firmware, updates, DLC, saves), SD card, mods and
-    # dumps in its folder, as Batocera's Citron has them
+    # Its NAND (saves, installed firmware, updates, DLC), SD card, mods and
+    # dumps in its data folder in /userdata/saves/switch
     for key, folder in EDEN_FOLDERS:
-        ini.set("Data%20Storage", key, f"{EDEN_HOME}/{folder}")
+        ini.set("Data%20Storage", key, f"{EDEN_DATA}/{folder}")
     # The games folder, for updates and DLC installed next to the games
     if ini.value("UI", "Paths\\gamedirs\\size") is None:
         ini.set("UI", "Paths\\gamedirs\\1\\path", ROMS, None)

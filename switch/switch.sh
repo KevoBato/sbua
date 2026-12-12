@@ -13,9 +13,10 @@
 #   "Ryujinx (Switch)"): what you change there (settings, controllers) is what
 #   your games use. Controllers come from ES until you change them there
 #   (CONTROLS > CONTROLLER MAPPING in ES's Switch settings).
-# - Laid out as Batocera's own Switch emulators were: the keys (prod.keys,
-#   title.keys) in /userdata/bios/switch, shared by both; each emulator's
-#   settings, NAND and saves in /userdata/system/configs/eden and
+# - The keys (prod.keys, title.keys) in /userdata/bios/switch, shared by
+#   both; the saves (with installed firmware, updates and DLC) in
+#   /userdata/saves/switch/eden and /userdata/saves/switch/ryujinx; each
+#   emulator's settings in /userdata/system/configs/eden and
 #   /userdata/system/configs/Ryujinx. Firmware is installed in each emulator's
 #   own window.
 # - Games go in /userdata/roms/switch (.nsp, .xci, .nsz, .xcz).
@@ -348,6 +349,8 @@ if [ -d "$rom_dir" ]; then
 Nintendo Switch games for Eden and Ryujinx: .nsp, .xci, .nsz or .xcz files.
 
 Keys (both emulators): prod.keys and title.keys in /userdata/bios/switch
+Saves: /userdata/saves/switch/eden (nand/user/save) and
+  /userdata/saves/switch/ryujinx (bis/user/save)
 Firmware: install it in each emulator's own window, in F1 > Applications
   (Eden (Switch): Tools > Install Firmware; Ryujinx (Switch): Actions >
   Install Firmware).
