@@ -1,14 +1,16 @@
 #!/bin/bash
 # Batocera service of the Stremio menu add-on: ES's KODI MEDIA CENTER entry reads STREMIO and opens
 # Stremio. Both changes are in memory only (bind mounts and a file under /var/run and
-# /usr/share/locale); stop puts Kodi back.
+# /usr/share/locale); stop puts Kodi back. The menu text goes through the shared esmenulabels.py,
+# which other add-ons that rename menu entries use too.
 #
-#   start                ES's Kodi entry opens Stremio; menu text set; ES restarted if it is
-#                        already showing the old text
-#   start --no-restart   the same without the ES restart (the text shows from ES's next start)
-#   stop                 Kodi again (menu text from ES's next start)
+#   start                ES's Kodi entry opens Stremio; menu text and icon set; ES restarted if it
+#                        is already showing the old ones
+#   start --no-restart   the same without the ES restart (the changes show from ES's next start)
+#   stop                 Kodi again (menu text and icon from ES's next start)
 
 DIR=/userdata/system/add-ons/stremiomenu
+LABELS=/userdata/system/add-ons/esmenulabels
 KODI=/usr/bin/batocera-kodi
 LOG=/userdata/system/logs/stremiomenu.log
 
@@ -18,17 +20,23 @@ bound() {
 
 case "$1" in
 start)
-    if [ ! -x "$DIR/launch" ] || [ ! -f "$DIR/stremiomenu.py" ]; then
-        echo "$(date '+%F %T') $DIR is incomplete; reinstall the add-on" >>"$LOG"
+    if [ ! -x "$DIR/launch" ] || [ ! -f "$DIR/stremiomenu.py" ] || [ ! -f "$LABELS/esmenulabels.py" ]; then
+        echo "$(date '+%F %T') The add-on's files are incomplete; reinstall it" >>"$LOG"
         exit 1
     fi
     bound || mount --bind "$DIR/launch" "$KODI"
-    python3 -B "$DIR/stremiomenu.py" labels >>"$LOG" 2>&1
+    mkdir -p "$LABELS/labels.d"
+    cp -f "$DIR/menulabels.json" "$LABELS/labels.d/stremiomenu.json"
+    python3 -B "$LABELS/esmenulabels.py" apply >>"$LOG" 2>&1
+    since=$(python3 -B "$DIR/stremiomenu.py" icons 2>>"$LOG")
     # In the background: it waits for ES to come back, and the boot need not wait for that.
-    [ "$2" = "--no-restart" ] || setsid python3 -B "$DIR/stremiomenu.py" restart-es >>"$LOG" 2>&1 </dev/null &
+    [ "$2" = "--no-restart" ] || setsid python3 -B "$LABELS/esmenulabels.py" restart-es --since "${since:-0}" \
+        >>"$LOG" 2>&1 </dev/null &
     ;;
 stop)
     [ -f "$DIR/stremiomenu.py" ] && python3 -B "$DIR/stremiomenu.py" remove >>"$LOG" 2>&1
+    rm -f "$LABELS/labels.d/stremiomenu.json"
+    [ -f "$LABELS/esmenulabels.py" ] && python3 -B "$LABELS/esmenulabels.py" apply >>"$LOG" 2>&1
     while bound; do
         umount "$KODI" || break
     done

@@ -6,3 +6,6 @@ stremiomenu/extra/menuicon.svg text eol=lf
 quiverlauncher/extra/* text eol=lf
 # Images there are binary (SBUA keeps the Quiver logo in this folder)
 quiverlauncher/extra/*.png binary
+esmenulabels/esmenulabels.py text eol=lf
+stremiomenu/extra/menulabels.json text eol=lf
+bootos/extra/* text eol=lf

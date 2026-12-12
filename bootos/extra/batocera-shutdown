@@ -1,0 +1,14 @@
+#!/bin/bash
+# Boot to Other OS add-on: put over /usr/bin/batocera-shutdown while the add-on's service runs.
+# ES's SUSPEND SYSTEM entry (shown as BOOT TO <the other OS>) runs "batocera-shutdown gui"; that
+# call boots the other OS instead. Everything else (the power button: "batocera-shutdown 1" and
+# "0") goes to Batocera's own script, kept reachable by the service at REAL.
+
+REAL=/run/bootos/batocera-shutdown.real
+
+if [ "$1" = "gui" ] && [ $# -eq 1 ]; then
+    # ES waits for this command: return at once and reboot from a process of its own.
+    setsid python3 -B /userdata/system/add-ons/bootos/bootos.py boot >/dev/null 2>&1 </dev/null &
+    exit 0
+fi
+exec "$REAL" "$@"

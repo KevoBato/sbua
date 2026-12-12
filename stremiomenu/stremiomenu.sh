@@ -12,7 +12,8 @@ APPNAME="Stremio Menu Entry"
 REPO_RAW="https://github.com/KevoBato/sbua/raw/refs/heads/main"
 DIR=/userdata/system/add-ons/stremiomenu
 SERVICE=/userdata/system/services/stremiomenu
-FILES="launch stremiomenu.py stremiomenu menuicon.png menuicon.svg"
+FILES="launch stremiomenu.py stremiomenu menulabels.json menuicon.png menuicon.svg"
+LABELS=/userdata/system/add-ons/esmenulabels
 
 fail() {
     dialog --title "$APPNAME" --msgbox "$1" 8 64
@@ -39,8 +40,32 @@ for f in $FILES; do
         curl -fsSL "$REPO_RAW/stremiomenu/extra/$f" -o "$DIR/.$f.new" || fail "Download failed ($f)."
     fi
 done
+# The menu text helper, shared with other add-ons that rename ES menu entries.
+mkdir -p "$LABELS/labels.d"
+if [ -f "$src/../../esmenulabels/esmenulabels.py" ]; then
+    cp "$src/../../esmenulabels/esmenulabels.py" "$LABELS/.esmenulabels.py.new" || fail "Could not copy esmenulabels.py."
+else
+    curl -fsSL "$REPO_RAW/esmenulabels/esmenulabels.py" -o "$LABELS/.esmenulabels.py.new" \
+        || fail "Download failed (esmenulabels.py)."
+fi
 # Stop an earlier copy before its files are replaced.
 [ -x "$SERVICE" ] && bash "$SERVICE" stop
+# Menu text left by a version from before esmenulabels: undo it before the new text goes in.
+[ -f /var/run/stremiomenu/labels.json ] && python3 - <<'PY'
+import json, os, subprocess
+state = json.load(open("/var/run/stremiomenu/labels.json"))
+mounted = lambda p: any(l.split()[4] == p for l in open("/proc/self/mountinfo"))
+for path in state.get("icons", []) + ([state["target"]] if state.get("mode") == "bind" else []):
+    while mounted(path) and subprocess.run(["umount", path]).returncode == 0:
+        pass
+if state.get("mode") == "file":
+    try:
+        os.unlink(state["target"])
+    except OSError:
+        pass
+os.unlink("/var/run/stremiomenu/labels.json")
+PY
+mv -f "$LABELS/.esmenulabels.py.new" "$LABELS/esmenulabels.py"
 for f in $FILES; do
     mv -f "$DIR/.$f.new" "$DIR/$f"
 done
