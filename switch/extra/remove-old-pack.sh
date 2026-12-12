@@ -15,8 +15,9 @@
 # the add-on doesn't use (yuzu, Citron, Sudachi, Suyu).
 #
 # Kept: keys and firmware (/userdata/bios/switch), saves (/userdata/saves/switch),
-# Eden's and Ryujinx's settings (/userdata/system/configs/yuzu, eden, Ryujinx;
-# the add-on uses them as they are) and your games, updates and DLC.
+# Eden's and Ryujinx's folders (/userdata/system/configs/yuzu, eden, Ryujinx;
+# the installer then moves them where the add-on keeps them) and your games,
+# updates and DLC.
 
 OLD_SWITCH_DIR="/userdata/system/switch"
 # The previous pack's own marker lines, matched as they are

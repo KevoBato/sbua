@@ -23,7 +23,8 @@ Games and F1 alike: what Batocera's emulators always set (no update checks,
 no "are you sure?" on exit, the games folder) and the folders (see folders).
 
 As a script (the installer and uninstaller):
-  switch_config.py --setup          moves an older pack's folders into place
+  switch_config.py --setup          moves older folders into place, makes
+                                    the ones missing
   switch_config.py --adopt-controls the current controls count as ES's (after
                                     replacing an older pack that wrote them
                                     from ES itself)
@@ -182,30 +183,20 @@ def _move_folder(old, target):
 
 def prepare_eden():
     # Eden's data folder (XDG_DATA_HOME/eden) holds its NAND (saves, installed
-    # firmware, updates and DLC) and SD card. Folders an earlier version of
-    # the add-on kept in configs/eden (and linked from here) move across.
-    # The older pack kept Eden's play time, shaders and icons there too.
-    for folder in [f for _key, f in EDEN_FOLDERS] + list(EDEN_MORE_DATA):
-        target = f"{EDEN_DATA}/{folder}"
-        if os.path.islink(target) and os.path.realpath(target) == os.path.realpath(f"{EDEN_HOME}/{folder}"):
-            os.remove(target)
-        _move_folder(f"{EDEN_HOME}/{folder}", target)
-        if not os.path.lexists(target):
-            os.makedirs(target)
+    # firmware, updates and DLC) and SD card. Eden goes back to its default
+    # for a folder that doesn't exist yet, so they are made first.
+    for _key, folder in EDEN_FOLDERS:
+        if not os.path.lexists(f"{EDEN_DATA}/{folder}"):
+            os.makedirs(f"{EDEN_DATA}/{folder}")
     # Eden reads the keys from its data folder (XDG_DATA_HOME/eden/keys)
     _link(f"{EDEN_DATA}/keys", BIOS)
 
 
 def prepare_ryujinx():
     # Ryujinx keeps its saves, installed firmware, updates and DLC in its bis
-    # folder: a link to /userdata/saves/switch/ryujinx/bis, what was there
-    # moved across first
-    bis = f"{RYUJINX_HOME}/bis"
+    # folder: a link to /userdata/saves/switch/ryujinx/bis
     os.makedirs(RYUJINX_BIS, exist_ok=True)
-    if os.path.isdir(bis) and not os.path.islink(bis):
-        _move_folder(bis, RYUJINX_BIS)
-    if not os.path.lexists(bis) or os.path.islink(bis):
-        _link(bis, RYUJINX_BIS)
+    _link(f"{RYUJINX_HOME}/bis", RYUJINX_BIS)
     # Ryujinx reads the keys from its system folder, which also holds its user
     # profiles: copies of the keys, as Batocera's own Ryujinx has them
     system = f"{RYUJINX_HOME}/system"
@@ -241,8 +232,9 @@ def _unlink_home(name, target):
 
 
 def migrate():
-    """Once, by the installer: the previous Switch pack's folders
-    moved to where the add-on keeps them. Renames only, nothing is copied."""
+    """By the installer: the folders of the previous Switch pack, and of the
+    add-on's versions that kept the saves in configs, moved to where the
+    add-on keeps them. Renames only, nothing is copied or replaced."""
     # Keys from bios/switch/keys/ up to bios/switch
     old_keys = f"{BIOS}/keys"
     if os.path.isdir(old_keys) and not os.path.islink(old_keys):
@@ -266,6 +258,14 @@ def migrate():
     _link_keys = f"{EDEN_HOME}/keys"
     if os.path.islink(_link_keys):
         os.remove(_link_keys)  # the pack's link to its keys folder
+    # Eden's data (NAND, SD card, ...) from configs/eden to its data folder.
+    # An earlier version linked the data folder's ones to configs/eden; the
+    # pack also kept Eden's play time, shaders and icons there.
+    for folder in [f for _key, f in EDEN_FOLDERS] + list(EDEN_MORE_DATA):
+        target = f"{EDEN_DATA}/{folder}"
+        if os.path.islink(target) and os.path.realpath(target) == os.path.realpath(f"{EDEN_HOME}/{folder}"):
+            os.remove(target)
+        _move_folder(f"{EDEN_HOME}/{folder}", target)
     # Ryujinx: already in configs/Ryujinx; the pack linked its system folder
     # (keys and profiles) to its keys folder
     _unlink_home("Ryujinx", RYUJINX_HOME)
@@ -278,8 +278,13 @@ def migrate():
             for name in os.listdir(old):
                 if not name.endswith(".keys") and os.path.isfile(f"{old}/{name}"):
                     shutil.copy2(f"{old}/{name}", f"{system}/{name}")
-    if os.path.isdir(RYUJINX_HOME):
-        own_by_root(RYUJINX_HOME)
+    # Ryujinx's bis folder (saves, ...) to /userdata/saves/switch/ryujinx
+    bis = f"{RYUJINX_HOME}/bis"
+    if os.path.isdir(bis) and not os.path.islink(bis):
+        _move_folder(bis, RYUJINX_BIS)
+    for top in (RYUJINX_HOME, RYUJINX_BIS):
+        if os.path.isdir(top):
+            own_by_root(top)
 
 
 # --- controllers (both emulators) ---------------------------------------------
@@ -592,7 +597,6 @@ def configure_eden(config, controllers, game):
     ini = QtIni(EDEN_INI)
     state = _load_state("eden")
     eden_options(ini, state, config if game else None)
-    env = {}
     if game is not None:
         eden_defaults(ini)
     if game:
@@ -608,7 +612,6 @@ def configure_eden(config, controllers, game):
             log("eden: controls as set up in Eden")
     ini.save()
     _save_state("eden", state)
-    return env
 
 
 # --- Ryujinx: Config.json -----------------------------------------------------
@@ -835,8 +838,8 @@ def configure(es_name, config, controllers, rom):
         if game:
             command += ["--fullscreen", game]
     else:
-        emulator = "eden"
-        extra = configure_eden(config, controllers, game)
+        emulator, extra = "eden", {}
+        configure_eden(config, controllers, game)
         command = [f"{ADDON}/eden.AppImage"]
         if game:
             command += ["-f", "-g", game]

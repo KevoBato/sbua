@@ -64,7 +64,7 @@ program() {
 
 fail() {
     echo "$1"
-    rm -rf "$install_dir"/*.AppImage.tmp "$install_dir"/*.new
+    rm -f "$install_dir"/*.AppImage.tmp
     exit 1
 }
 
@@ -282,7 +282,8 @@ else
     done
 fi
 
-# Folders: what an older pack left is moved into place (renames, no copies)
+# Folders: what an older pack or version left is moved into place (renames,
+# never replacing a file)
 mkdir -p /userdata/bios/switch
 python3 "$install_dir/switch_config.py" --setup || fail "Could not set up the emulators' folders."
 # The old pack wrote the controllers from ES itself: they keep coming from ES
