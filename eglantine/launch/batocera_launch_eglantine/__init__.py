@@ -6,9 +6,9 @@ from batocera_common.dataclasses import cached_dataclass, cached_property
 from batocera_launch import Command, Emulator, HotkeysContext
 
 # batocera-launch emulators for the Switch 2 emulators (Batocera 44 and later,
-# which have no configgen). The installer registers them as the "eglantine",
-# "lichii" and "orchid" entry points. Before the game starts, they write the
-# emulator's settings from what Batocera resolved (the options chosen in ES,
+# which have no configgen). The installer registers them as the "eglantine"
+# and "lichii" entry points. Before the game starts, they write the emulator's
+# settings from what Batocera resolved (the options chosen in ES,
 # the players' controllers) with the add-on's eglantine_config.py, shared
 # with the configgen generators of Batocera 43 and earlier, which also gives
 # the command: the game, or the emulator's own window for the rom "config"
@@ -44,7 +44,3 @@ class Eglantine(Emulator):
 class Lichii(Eglantine):
     switch2_emulator = 'lichii'
 
-
-@cached_dataclass
-class Orchid(Eglantine):
-    switch2_emulator = 'orchid'

@@ -231,7 +231,7 @@
     },
     {
       "name": "Eglantine (Switch 2)",
-      "description": "Experimental Switch 2 emulators Eglantine, Lichii and Orchid - adds a Nintendo Switch 2 system to EmulationStation, with the emulator picked per game.",
+      "description": "Experimental Switch 2 emulators Eglantine and Lichii - adds a Nintendo Switch 2 system to EmulationStation, with the emulator picked per game.",
       "categories": [
         "Emulators"
       ],

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Uninstaller for SBUA's Switch 2 emulators (Eglantine, Lichii, Orchid),
+# Uninstaller for SBUA's Switch 2 emulators (Eglantine, Lichii),
 # installed by eglantine.sh.
 # Removes the emulators, their launchers (configgen generators, or
 # batocera-launch emulators on Batocera 44+), the Switch 2 system and its
@@ -22,7 +22,9 @@ INSTALL_DIR="/userdata/system/add-ons/eglantine"
 ES_CONFIG_DIR="/userdata/system/configs/emulationstation"
 ROMS="/userdata/roms/switch2"
 BATOCERA_CONF="/userdata/system/batocera.conf"
-EMULATORS=(eglantine lichii orchid)
+EMULATORS=(eglantine lichii)
+# Earlier versions also installed Orchid
+OLD_EMULATORS=(orchid)
 NAMES=(Eglantine Lichii Orchid)
 
 main() {
@@ -36,7 +38,7 @@ main() {
 
     # F1 > Applications entries and their restore at boot
     local id name
-    for id in "${EMULATORS[@]}"; do
+    for id in "${EMULATORS[@]}" "${OLD_EMULATORS[@]}"; do
         bua_remove_desktop_entry "switch2-${id}.desktop"
     done
     bua_remove_boot_line "${INSTALL_DIR}/restore-desktop.sh"
