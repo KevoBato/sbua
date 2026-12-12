@@ -124,19 +124,28 @@ install_appimage() {
     echo "$version" > "$install_dir/$id.version"
 }
 
-# app_icon <id>: the emulator's icon (the AppImage's .DirIcon), for
-# F1 > Applications
+# app_icon <id>: the emulator's icon, for F1 > Applications: the AppImage's
+# .DirIcon (often a link to a link to the file), else its top-level .png
 app_icon() {
-    local id="$1" tmp icon
+    local id="$1" tmp icon n
     [ -s "$install_dir/$id.png" ] && [ "$install_dir/$id.png" -nt "$install_dir/$id.AppImage" ] && return 0
     tmp=$(mktemp -d)
-    (cd "$tmp" && "$install_dir/$id.AppImage" --appimage-extract .DirIcon >/dev/null 2>&1)
-    icon="$tmp/squashfs-root/.DirIcon"
-    if [ -L "$icon" ]; then
-        (cd "$tmp" && "$install_dir/$id.AppImage" --appimage-extract "$(readlink "$icon")" >/dev/null 2>&1)
-        icon="$tmp/squashfs-root/$(readlink "$icon")"
+    icon=".DirIcon"
+    for n in 1 2 3 4; do
+        (cd "$tmp" && "$install_dir/$id.AppImage" --appimage-extract "$icon" >/dev/null 2>&1)
+        [ -L "$tmp/squashfs-root/$icon" ] || break
+        icon=$(readlink "$tmp/squashfs-root/$icon")
+    done
+    if [ ! -f "$tmp/squashfs-root/$icon" ]; then
+        (cd "$tmp" && "$install_dir/$id.AppImage" --appimage-extract "*.png" >/dev/null 2>&1)
+        icon=$(cd "$tmp/squashfs-root" 2>/dev/null && ls *.png 2>/dev/null | head -n1)
+        icon="${icon:-none}"
+        [ -L "$tmp/squashfs-root/$icon" ] && {
+            icon=$(readlink "$tmp/squashfs-root/$icon")
+            (cd "$tmp" && "$install_dir/$id.AppImage" --appimage-extract "$icon" >/dev/null 2>&1)
+        }
     fi
-    [ -f "$icon" ] && cp -f "$icon" "$install_dir/$id.png"
+    [ -f "$tmp/squashfs-root/$icon" ] && cp -f "$tmp/squashfs-root/$icon" "$install_dir/$id.png"
     rm -rf "$tmp"
 }
 
