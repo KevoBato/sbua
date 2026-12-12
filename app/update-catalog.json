@@ -1850,7 +1850,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "100cbc65b7762adee88d39858b4a0c57bb74fbdbd73e0f59caae290cea676801",
+      "sha256": "9dc53595d8a2b37cb666f99b5f8182af198ec60dd2f0849f3b43da040b829a06",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -2542,7 +2542,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "b8696b217c65b943bd8d7a2046e51cc25ea465223e0ca501be0020405a9a0bc1",
+      "sha256": "cfc9c6d90334eac6ea16f05dfa874c007001fa49cd557766bb9dc8465dfae80c",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -3585,7 +3585,7 @@
       "candidate_app_version_strategy": "tag_name",
       "candidate_update_identity_strategy": "release_tag_or_asset_identity",
       "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/switch/switch.sh | bash",
-      "conversion_status": "family_adapter_candidate",
+      "conversion_status": "already_registration_capable",
       "declared_payload_sha256": {},
       "external_urls": [
         "https://git.ryujinx.app/api/v1/repos/ryubing/ryujinx/releases/latest",
@@ -3601,10 +3601,10 @@
       "installer_path": "switch/switch.sh",
       "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/switch/switch.sh",
       "payload_urls_by_arch": {},
-      "post_install_registration": "not_present",
+      "post_install_registration": "present",
       "referenced_scripts": [],
       "registration_adapter": "converted/special-parents/switch/switch.sh",
-      "registration_status": "not_supported",
+      "registration_status": "supported",
       "reinstall_safety": {
         "paths": [],
         "verdict": "keeps_settings"
@@ -3616,7 +3616,7 @@
         "recursive_copy",
         "move_replace"
       ],
-      "sha256": "474563bcb5fe2fac9a65fdc02eaf4e32b63bc774203e6422fcef166b46a8d4a9",
+      "sha256": "228e0f4f8501009ec8074712b2d1871091f0a1933f476838d15f6ff1bd8822e2",
       "source_family": "github_release_download",
       "version_signals": [
         "github_tag_name",
@@ -4580,9 +4580,9 @@
   "schema": 1,
   "summary": {
     "conversion_status": {
-      "already_registration_capable": 2,
+      "already_registration_capable": 3,
       "custom_required": 3,
-      "family_adapter_candidate": 30,
+      "family_adapter_candidate": 29,
       "high_confidence_auto_candidate": 17,
       "inspect_then_family_adapter": 43
     },
@@ -4591,9 +4591,9 @@
       "unresolved": 1
     },
     "registration_status": {
-      "not_supported": 88,
+      "not_supported": 87,
       "partial_register_only": 4,
-      "supported": 2,
+      "supported": 3,
       "unknown": 1
     },
     "source_families": {
