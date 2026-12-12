@@ -1850,7 +1850,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "7e60e92706523db4667bbf9488ebc3146117177a3403f2e25005996e20253973",
+      "sha256": "f4f51ea660b49e7ce1458c5c9ec35f6c18805282b29a335a1a5744fdd8a8b604",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -2542,7 +2542,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "adc43eb0f86a94c503a462dc8b6dcbd7962aa509bd08cd69ba733cf2b1563778",
+      "sha256": "09f9b5279cd08f8794f1d76a0824efef0861c1ca5fa68d6cd5a5ab03edfbb3fe",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -3422,6 +3422,7 @@
     {
       "adapter_files": [],
       "addon_dirs": [
+        "esmenulabels",
         "stremiomenu"
       ],
       "all_urls": [
@@ -3458,9 +3459,57 @@
         "move_replace",
         "service_changes"
       ],
-      "sha256": "0fbf636a71c45500be1b98980c0206f71dd8104a85cf3b6fd26004e9985907f9",
+      "sha256": "025680af1b9ff0be3c97c65b631ba3a8610df664bad2880f5885bfec16563974",
       "source_family": "direct_web",
-      "version_signals": []
+      "version_signals": [
+        "json_parser"
+      ]
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
+        "bootos",
+        "esmenulabels"
+      ],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main"
+      ],
+      "app": "Boot to Other OS",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/bootos/bootos.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/refs/heads/main"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "bootos/bootos.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/bootos/bootos.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "delete_addons",
+        "move_replace",
+        "service_changes"
+      ],
+      "sha256": "df08f088380ed8c23a8de0d6a8663b62500f9b7fb125ec8183f11318171e8b35",
+      "source_family": "direct_web",
+      "version_signals": [
+        "json_parser"
+      ]
     },
     {
       "adapter_files": [],
@@ -4512,21 +4561,21 @@
       "custom_required": 4,
       "family_adapter_candidate": 29,
       "high_confidence_auto_candidate": 17,
-      "inspect_then_family_adapter": 42
+      "inspect_then_family_adapter": 43
     },
     "fetch_status": {
-      "ok": 93,
+      "ok": 94,
       "unresolved": 1
     },
     "registration_status": {
-      "not_supported": 87,
+      "not_supported": 88,
       "partial_register_only": 4,
       "supported": 2,
       "unknown": 1
     },
     "source_families": {
       "direct_archive": 10,
-      "direct_web": 28,
+      "direct_web": 29,
       "flathub": 7,
       "github_raw": 2,
       "github_release_api": 17,
@@ -4535,5 +4584,5 @@
       "unknown": 4
     }
   },
-  "total_apps": 94
+  "total_apps": 95
 }
