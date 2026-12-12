@@ -1,0 +1,68 @@
+#!/bin/bash
+# Batocera service of the Boot to Other OS add-on: ES's Quit menu entry SUSPEND SYSTEM reads
+# BOOT TO <the other OS> (SteamOS, Windows, Bazzite...) and restarts the machine into it. All of it
+# is in memory (bind mounts and files under /run and /usr/share/locale); stop gives Suspend back.
+# The menu text goes through the shared esmenulabels.py, which other add-ons that rename menu
+# entries use too.
+#
+#   start                the entry boots the other OS; menu text set; ES restarted if it is
+#                        already showing the old text
+#   start --no-restart   the same without the ES restart (the text shows from ES's next start)
+#   stop                 Suspend again (menu text from ES's next start)
+
+DIR=/userdata/system/add-ons/bootos
+LABELS=/userdata/system/add-ons/esmenulabels
+RUN=/run/bootos
+SCRIPT=/usr/bin/batocera-shutdown
+LOG=/userdata/system/logs/bootos.log
+
+bound() {
+    awk -v p="$1" '$5 == p { found = 1 } END { exit !found }' /proc/self/mountinfo
+}
+
+case "$1" in
+start)
+    if [ ! -f "$DIR/bootos.py" ] || [ ! -x "$DIR/batocera-shutdown" ] || [ ! -f "$LABELS/esmenulabels.py" ]; then
+        echo "$(date '+%F %T') The add-on's files are incomplete; reinstall it" >>"$LOG"
+        exit 1
+    fi
+    # The menu text names the OS found at install (or by "bootos.py detect").
+    python3 -B "$DIR/bootos.py" labels >/dev/null 2>&1
+    if [ ! -f "$LABELS/labels.d/bootos.json" ]; then
+        echo "$(date '+%F %T') No other OS to boot; Suspend left as it is" >>"$LOG"
+        exit 0
+    fi
+    if ! bound "$SCRIPT"; then
+        # Batocera's own script stays reachable for everything but ES's suspend.
+        mkdir -p "$RUN"
+        touch "$RUN/batocera-shutdown.real"
+        bound "$RUN/batocera-shutdown.real" || mount --bind "$SCRIPT" "$RUN/batocera-shutdown.real"
+        mount --bind "$DIR/batocera-shutdown" "$SCRIPT"
+    fi
+    python3 -B "$LABELS/esmenulabels.py" apply >>"$LOG" 2>&1
+    # In the background: it waits for ES to come back, and the boot need not wait for that.
+    [ "$2" = "--no-restart" ] || setsid python3 -B "$LABELS/esmenulabels.py" restart-es \
+        >>"$LOG" 2>&1 </dev/null &
+    ;;
+stop)
+    rm -f "$LABELS/labels.d/bootos.json"
+    [ -f "$LABELS/esmenulabels.py" ] && python3 -B "$LABELS/esmenulabels.py" apply >>"$LOG" 2>&1
+    while bound "$SCRIPT"; do
+        umount "$SCRIPT" || break
+    done
+    while bound "$RUN/batocera-shutdown.real"; do
+        umount "$RUN/batocera-shutdown.real" || break
+    done
+    rm -rf "$RUN"
+    ;;
+status)
+    if bound "$SCRIPT"; then
+        echo "on: ES's Suspend entry boots $(python3 -c 'import json; print(json.load(open("'"$DIR"'/detected.json"))["name"])' 2>/dev/null)"
+    else
+        echo "off"
+    fi
+    ;;
+*)
+    :
+    ;;
+esac
