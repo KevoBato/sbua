@@ -1850,7 +1850,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "f4f51ea660b49e7ce1458c5c9ec35f6c18805282b29a335a1a5744fdd8a8b604",
+      "sha256": "4d12b84c37043d2e376c9f1e9ccd17e644a92f575ce3823ace435135f205782e",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -2542,7 +2542,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "09f9b5279cd08f8794f1d76a0824efef0861c1ca5fa68d6cd5a5ab03edfbb3fe",
+      "sha256": "228bfe56f66ea8f6ae4aae66d2723e9c2d3ec49237ed4538ccdb6dc76d1f4df8",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -3572,19 +3572,31 @@
       "adapter_files": [
         "catalog/switch_identity.py"
       ],
-      "addon_dirs": [],
-      "all_urls": [],
+      "addon_dirs": [
+        "switch"
+      ],
+      "all_urls": [
+        "https://git.ryujinx.app/api/v1/repos/ryubing/ryujinx/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/app",
+        "https://github.com/KevoBato/sbua/raw/main/switch",
+        "https://stable.eden-emu.dev/latest/release.json"
+      ],
       "app": "Switch",
-      "candidate_app_version_strategy": "custom",
-      "candidate_update_identity_strategy": "custom",
+      "candidate_app_version_strategy": "tag_name",
+      "candidate_update_identity_strategy": "release_tag_or_asset_identity",
       "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/switch/switch.sh | bash",
-      "conversion_status": "custom_required",
+      "conversion_status": "family_adapter_candidate",
       "declared_payload_sha256": {},
-      "external_urls": [],
+      "external_urls": [
+        "https://git.ryujinx.app/api/v1/repos/ryubing/ryujinx/releases/latest",
+        "https://github.com/KevoBato/sbua/raw/main/app",
+        "https://github.com/KevoBato/sbua/raw/main/switch",
+        "https://stable.eden-emu.dev/latest/release.json"
+      ],
       "fetch_error": null,
       "fetch_status": "ok",
-      "github_owner": null,
-      "github_repo": null,
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
       "install_root": null,
       "installer_path": "switch/switch.sh",
       "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/switch/switch.sh",
@@ -3598,10 +3610,21 @@
         "verdict": "keeps_settings"
       },
       "rolling_release_candidate": false,
-      "safety_flags": [],
-      "sha256": "c6131a4f9d978c2423cd827a1163a0572e0e93a6b6c3cbadde36b2b88f80d0e3",
-      "source_family": "unknown",
-      "version_signals": []
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "recursive_copy",
+        "move_replace"
+      ],
+      "sha256": "cd6d083e7017a8218a67f2ef145628d827fce53ea67aed8ff17ee1f05aae0269",
+      "source_family": "github_release_download",
+      "version_signals": [
+        "github_tag_name",
+        "github_release_id",
+        "browser_download_url",
+        "version_variable",
+        "json_parser"
+      ]
     },
     {
       "adapter_files": [],
@@ -4558,8 +4581,8 @@
   "summary": {
     "conversion_status": {
       "already_registration_capable": 2,
-      "custom_required": 4,
-      "family_adapter_candidate": 29,
+      "custom_required": 3,
+      "family_adapter_candidate": 30,
       "high_confidence_auto_candidate": 17,
       "inspect_then_family_adapter": 43
     },
@@ -4579,9 +4602,9 @@
       "flathub": 7,
       "github_raw": 2,
       "github_release_api": 17,
-      "github_release_download": 24,
+      "github_release_download": 25,
       "other_api": 2,
-      "unknown": 4
+      "unknown": 3
     }
   },
   "total_apps": 95
