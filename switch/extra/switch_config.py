@@ -127,8 +127,43 @@ def _link(link, target):
         os.symlink(target, link)
 
 
+# Eden's storage folders (qt-config.ini [Data Storage] key, folder in EDEN_HOME)
+EDEN_FOLDERS = (("nand_directory", "nand"), ("sdmc_directory", "sdmc"),
+                ("load_directory", "load"), ("dump_directory", "dump"),
+                ("tas_directory", "tas"))
+
+
+def _move_into(src, dst):
+    """Moves what `src` holds into `dst`, file by file, never replacing one;
+    `src` goes once it is empty. True when it went."""
+    for root, _dirs, files in os.walk(src):
+        for name in files:
+            here = os.path.join(root, name)
+            there = os.path.join(dst, os.path.relpath(here, src))
+            if not os.path.lexists(there):
+                os.makedirs(os.path.dirname(there), exist_ok=True)
+                os.rename(here, there)
+    for root, _dirs, _files in os.walk(src, topdown=False):
+        try:
+            os.rmdir(root)
+        except OSError:
+            pass
+    return not os.path.lexists(src)
+
+
 def prepare_eden():
-    os.makedirs(EDEN_HOME, exist_ok=True)
+    # Eden goes back to its default folder for one that doesn't exist yet,
+    # and uses the default NAND for its user profile before it reads the
+    # settings: each default folder (XDG_DATA_HOME/eden/...) is a link to the
+    # one set, so both are the same place
+    for _key, folder in EDEN_FOLDERS:
+        target = f"{EDEN_HOME}/{folder}"
+        os.makedirs(target, exist_ok=True)
+        default = f"{SAVES}/eden/{folder}"
+        if os.path.isdir(default) and not os.path.islink(default):
+            if not _move_into(default, target):
+                continue  # the same file in both: left for the user
+        _link(default, target)
     # Eden reads the keys from its data folder (XDG_DATA_HOME/eden/keys)
     _link(f"{SAVES}/eden/keys", BIOS)
 
@@ -505,9 +540,7 @@ def eden_defaults(ini):
     ini.set("UI", "Screenshots\\screenshot_path", "/userdata/screenshots")
     # Its NAND (installed firmware, updates, DLC, saves), SD card, mods and
     # dumps in its folder, as Batocera's Citron has them
-    for key, folder in (("nand_directory", "nand"), ("sdmc_directory", "sdmc"),
-                        ("load_directory", "load"), ("dump_directory", "dump"),
-                        ("tas_directory", "tas")):
+    for key, folder in EDEN_FOLDERS:
         ini.set("Data%20Storage", key, f"{EDEN_HOME}/{folder}")
     # The games folder, for updates and DLC installed next to the games
     if ini.value("UI", "Paths\\gamedirs\\size") is None:
