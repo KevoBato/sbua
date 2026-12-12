@@ -185,7 +185,7 @@ app_icon() {
 if [ -f /userdata/system/rgs.version ]; then
     msg="Team Pixn comes with Switch. This add-on isn't needed and was not installed."
     echo "$msg"
-    dialog --title "Switch" --msgbox "$msg" 7 60 </dev/tty >/dev/tty 2>&1 && clear >/dev/tty
+    { dialog --title "Switch" --msgbox "$msg" 7 60 </dev/tty >/dev/tty && clear >/dev/tty; } 2>/dev/null
     exit 0
 fi
 
