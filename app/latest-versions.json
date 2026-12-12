@@ -375,11 +375,11 @@
    "tag": "v25.1"
   },
   "crazyriddler/xbased": {
-   "assets_updated_at": "2026-12-11T08:28:57Z",
-   "id": 477875512,
+   "assets_updated_at": "2026-12-12T04:23:15Z",
+   "id": 479154625,
    "prerelease": false,
-   "published_at": "2026-12-11T08:28:59Z",
-   "tag": "v1.3.3"
+   "published_at": "2026-12-12T04:23:16Z",
+   "tag": "v1.3.4"
   },
   "docker/compose": {
    "assets_updated_at": "2026-11-27T13:14:25Z",
@@ -396,10 +396,10 @@
    "tag": "v1.40.4"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-11T16:16:15Z",
-   "id": 478479017,
+   "assets_updated_at": "2026-12-12T15:30:09Z",
+   "id": 479586717,
    "prerelease": false,
-   "published_at": "2026-12-11T16:15:26Z",
+   "published_at": "2026-12-12T15:29:21Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -438,11 +438,11 @@
    "tag": "v2.1.0"
   },
   "localsend/localsend": {
-   "assets_updated_at": "2026-11-24T15:13:02Z",
-   "id": 455784052,
+   "assets_updated_at": "2026-12-11T20:55:33Z",
+   "id": 478374958,
    "prerelease": false,
-   "published_at": "2026-11-24T15:18:46Z",
-   "tag": "v1.19.0"
+   "published_at": "2026-12-12T13:22:09Z",
+   "tag": "v1.19.1"
   },
   "moonlight-stream/moonlight-qt": {
    "assets_updated_at": "2026-10-04T00:44:34Z",
@@ -474,13 +474,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261211214655-x86_64.AppImage": "2026-12-12T00:36:51Z",
-    "firefox-nightly-164.0.r20261211214655-x86_64.AppImage.zsync": "2026-12-12T00:36:52Z"
+    "firefox-nightly-164.0.r20261212091610-x86_64.AppImage": "2026-12-12T12:19:02Z",
+    "firefox-nightly-164.0.r20261212091610-x86_64.AppImage.zsync": "2026-12-12T12:19:03Z"
    },
-   "assets_updated_at": "2026-12-12T00:36:52Z",
-   "id": 479025255,
+   "assets_updated_at": "2026-12-12T12:19:03Z",
+   "id": 479448003,
    "prerelease": false,
-   "published_at": "2026-12-12T00:36:44Z",
+   "published_at": "2026-12-12T12:18:56Z",
    "tag": "firefox-nightly"
   },
   "thenotoriousfox/riverhorse": {
