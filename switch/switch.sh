@@ -48,6 +48,10 @@ user_site=$(HOME=/userdata/system python3 -c 'import site; print(site.getusersit
 base_url="${SWITCH_BASE_URL:-https://github.com/KevoBato/sbua/raw/main/switch}"
 app_url="${SBUA_APP_URL:-https://github.com/KevoBato/sbua/raw/main/app}"
 
+# Raise when installs made by an earlier version of this script need it run
+# again (new files, moved folders): BUA's updater then offers the update
+setup_revision=1
+
 EMULATORS=(eden ryujinx)
 declare -A NAME=([eden]="Eden" [ryujinx]="Ryujinx")
 declare -A URL_OVERRIDE=([eden]="${EDEN_URL:-}" [ryujinx]="${RYUJINX_URL:-}")
@@ -88,7 +92,7 @@ fetch() {
 latest() {
     case "$1" in
         eden)
-            curl -fsSL --max-time 30 https://stable.eden-emu.dev/latest/release.json | python3 -c '
+            curl -fsSL --max-time 20 https://stable.eden-emu.dev/latest/release.json | python3 -c '
 import json, sys
 r = json.load(sys.stdin)
 tag = r["tag_name"]
@@ -98,7 +102,7 @@ for a in r.get("assets", []):
         break'
             ;;
         ryujinx)
-            curl -fsSL --max-time 30 https://git.ryujinx.app/api/v1/repos/ryubing/ryujinx/releases/latest | python3 -c '
+            curl -fsSL --max-time 20 https://git.ryujinx.app/api/v1/repos/ryubing/ryujinx/releases/latest | python3 -c '
 import json, sys
 r = json.load(sys.stdin)
 for a in r.get("assets", []):
@@ -107,6 +111,15 @@ for a in r.get("assets", []):
         break'
             ;;
     esac
+}
+
+# register <eden version> <ryujinx version>: tell BUA's updater which builds
+# these are (bua_register is there when BUA runs this). An update is offered
+# when the latest builds or setup_revision differ from what was installed.
+register() {
+    type bua_register >/dev/null 2>&1 || return 0
+    bua_register "Eden ${1:-none}, Ryujinx ${2:-none}" "" "" "" reinstall \
+        "" "" "" "eden:${1:-none}|ryujinx:${2:-none}|setup:$setup_revision"
 }
 
 # install_appimage <id>: download the latest AppImage unless it is the one
@@ -191,6 +204,16 @@ fi
 
 if [ "$(uname -m)" != "x86_64" ]; then
     fail "Eden and Ryujinx are installed here for x86_64 only. This machine is $(uname -m)."
+fi
+
+# BUA's updater checking for an update: report the latest builds, install
+# nothing
+if [ -n "${BUA_REGISTRATION_ONLY:-}" ]; then
+    read -r eden_latest _ < <(latest eden 2>/dev/null)
+    read -r ryujinx_latest _ < <(latest ryujinx 2>/dev/null)
+    [ -n "$eden_latest" ] && [ -n "$ryujinx_latest" ] || exit 1
+    register "$eden_latest" "$ryujinx_latest"
+    exit 0
 fi
 
 # Pick the launcher by Batocera version: 44 and later use batocera-launch,
@@ -402,6 +425,7 @@ for id in "${EMULATORS[@]}"; do
         echo "${NAME[$id]}: not installed (the download failed; run the installer again to retry)"
     fi
 done
+register "$(cat "$install_dir/eden.version" 2>/dev/null)" "$(cat "$install_dir/ryujinx.version" 2>/dev/null)"
 echo "Installation complete. Put your keys (prod.keys, title.keys) in /userdata/bios/switch"
 echo "and your games in $rom_dir. Install the firmware from each emulator's"
 echo "own window in F1 > Applications."
