@@ -1,11 +1,11 @@
 #!/bin/bash
-# Launch wrapper for the Switch 2 emulators (Eglantine, Lichii, Orchid), the
+# Launch wrapper for the Switch 2 emulators (Eglantine, Lichii), the
 # command their generators (or batocera-launch emulators on Batocera 44+) give,
 # after writing the emulator's settings, controllers and folders
 # (eglantine_config.py):
-#   eglantine-launch.sh <eglantine|lichii|orchid> [game]
+#   eglantine-launch.sh <eglantine|lichii> [game]
 # A game is a dump folder named <Game>.sw2, or a .nup or .nx file (opened as
-# it is; Eglantine has no .nx loader, so eglantine_config.py picks Orchid for
+# it is; Eglantine has no .nx loader, so eglantine_config.py picks Lichii for
 # those). With no game, it opens that emulator's own window, for keys,
 # firmware, controllers and settings (F1 > Applications).
 
@@ -14,7 +14,7 @@ log_file="/userdata/system/logs/eglantine.log"
 
 emulator="eglantine"
 case "$1" in
-    eglantine|lichii|orchid) emulator="$1"; shift ;;
+    eglantine|lichii) emulator="$1"; shift ;;
 esac
 
 # The last argument is the game; with no arguments ${@: -1} would be $0

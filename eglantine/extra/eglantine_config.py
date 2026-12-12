@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Sets up the Switch 2 emulators (Eglantine, Lichii and Orchid: the same code
-for all three) for a game started from EmulationStation, or for their own
+"""Sets up the Switch 2 emulators (Eglantine and Lichii: the same code for
+both) for a game started from EmulationStation, or for their own
 window (F1 > Applications, which starts them through the launcher with the
 rom "config", as Batocera's own F1 entries do). Called by the configgen
 generators on Batocera 43 and earlier and by the batocera-launch emulators
@@ -46,19 +46,17 @@ CACHE = "/userdata/system/cache"
 # Where earlier versions kept each emulator's settings and data
 OLD_CONFIG = "/userdata/system/.config"
 OLD_DATA = "/userdata/system/.local/share"
-EMULATORS = ("eglantine", "lichii", "orchid")
+EMULATORS = ("eglantine", "lichii")
 QT_CONFIG = f"{CONFIGS}/{{}}/qt-config.ini"
 DATA = f"{SAVES}/{{}}"
 STATE_FILE = f"{ADDON}/settings-state-{{}}.json"
 LAUNCH = f"{ADDON}/eglantine-launch.sh"
-APPIMAGE = f"{ADDON}/{{}}.AppImage"
 PLAYERS = 8
 # Games: a dump folder named <Game>.sw2, or a .nup (NX Package: base, updates
 # and DLC in one file) or .nx (NX archive) file. Eglantine has no .nx loader
-# (Lichii and Orchid do), so an .nx game set to Eglantine starts in Orchid
-# (Lichii when Orchid isn't installed).
+# (Lichii has), so an .nx game set to Eglantine starts in Lichii.
 NO_NX = ("eglantine",)
-NX_FALLBACKS = ("orchid", "lichii")
+NX_FALLBACK = "lichii"
 # Each emulator's storage folders (qt-config.ini [Data Storage] key, folder
 # in its data folder)
 FOLDERS = (("nand_directory", "nand"), ("sdmc_directory", "sdmc"),
@@ -514,13 +512,10 @@ def use_es_controls(mode, state, current):
 # --- entry points ----------------------------------------------------------------
 
 def emulator_for(emulator, game):
-    """The emulator to start: an .nx game set to Eglantine starts in Orchid
-    (or Lichii)."""
+    """The emulator to start: an .nx game set to Eglantine starts in Lichii."""
     if emulator in NO_NX and game.lower().endswith(".nx"):
-        installed = [e for e in NX_FALLBACKS if os.path.exists(APPIMAGE.format(e))]
-        fallback = installed[0] if installed else NX_FALLBACKS[0]
-        log(f"{emulator} can't open .nx archives, starting it with {fallback}")
-        return fallback
+        log(f"{emulator} can't open .nx archives, starting it with {NX_FALLBACK}")
+        return NX_FALLBACK
     return emulator
 
 

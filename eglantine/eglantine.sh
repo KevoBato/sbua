@@ -1,27 +1,27 @@
 #!/bin/bash
 # Installer for SBUA's Switch 2 emulators: Eglantine (the main Switch 2
-# emulator), Lichii and Orchid (forks of it with their own game fixes). No
-# questions: it installs all three, and running it again updates them.
+# emulator) and Lichii (a fork of it with its own game fixes). No questions:
+# it installs both, and running it again updates them.
 #
 # Installs each one's latest Linux AppImage to /userdata/system/add-ons/eglantine
 # and adds a Nintendo Switch 2 system to EmulationStation, set up like
 # Batocera's own emulators:
-# - Eglantine runs games by default; pick Lichii or Orchid for a game (or the
-#   whole system) under Emulator in ES's game or system settings. Each one's
+# - Eglantine runs games by default; pick Lichii for a game (or the whole
+#   system) under Emulator in ES's game or system settings. Each one's
 #   main settings are in those menus too.
 # - Hotkey+Start closes the game.
 # - Each emulator's own window opens from F1 > Applications ("Eglantine
 #   (Switch 2)", ...): what you change there (settings, controllers) is what
 #   your games use. Controllers come from ES until you change them there
 #   (CONTROLS > CONTROLLER MAPPING in ES's Switch 2 settings).
-# - Keys and firmware, shared by the three, in /userdata/bios/switch2 (keys/,
+# - Keys and firmware, shared by both, in /userdata/bios/switch2 (keys/,
 #   nand-system/); saves, shared too, in /userdata/saves/switch2; each
 #   emulator's data (updates, DLC, ...) in /userdata/saves/switch2/<emulator>
 #   and its settings in /userdata/system/configs/<emulator>.
 # - Games go in /userdata/roms/switch2: a folder per game named "<Game>.sw2"
 #   holding the dump (base/exefs/main, base/romfs, ...), or a .nup (NX Package)
 #   or .nx (NX archive) file. Eglantine can't open .nx, so those start in
-#   Orchid when Eglantine is picked.
+#   Lichii when Eglantine is picked.
 # The Switch 2 list in ES holds only your games: the emulators open from F1.
 #
 # Earlier versions kept each emulator's settings and data in ~/.config and
@@ -32,8 +32,11 @@
 # Batocera 44 replaced configgen/emulatorlauncher with batocera-launch, which
 # finds emulators through Python entry points, so the installer reads the
 # Batocera version and installs the matching launcher.
-# Optional: EGLANTINE_URL, LICHII_URL, ORCHID_URL=<direct .AppImage link> to
-# install a specific build of one of them.
+# Orchid, a third emulator earlier versions installed, is gone from GitHub: the
+# installer removes it (its saves and settings are kept) and moves games set to
+# it to Lichii.
+# Optional: EGLANTINE_URL, LICHII_URL=<direct .AppImage link> to install a
+# specific build of one of them.
 
 # Variables
 install_dir="/userdata/system/add-ons/eglantine"
@@ -47,15 +50,14 @@ app_url="${SBUA_APP_URL:-https://github.com/KevoBato/sbua/raw/main/app}"
 
 # The emulators: id, name, GitHub repo, and the name of its Linux x86_64
 # AppImage in a release (a regular expression)
-EMULATORS=(eglantine lichii orchid)
-declare -A NAME=([eglantine]="Eglantine" [lichii]="Lichii" [orchid]="Orchid")
-declare -A REPO=([eglantine]="Eglantine-Community/Eglantine" [lichii]="zortos293/Lichii" [orchid]="MythosOfs/Orchid")
+EMULATORS=(eglantine lichii)
+declare -A NAME=([eglantine]="Eglantine" [lichii]="Lichii")
+declare -A REPO=([eglantine]="Eglantine-Community/Eglantine" [lichii]="zortos293/Lichii")
 declare -A ASSET=(
     [eglantine]='eglantine-linux-x86_64\.AppImage'
     [lichii]='lichii-linux-x86_64\.AppImage'
-    [orchid]='orchid-[^/"]*-linux-x86_64\.AppImage'
 )
-declare -A URL_OVERRIDE=([eglantine]="${EGLANTINE_URL:-}" [lichii]="${LICHII_URL:-}" [orchid]="${ORCHID_URL:-}")
+declare -A URL_OVERRIDE=([eglantine]="${EGLANTINE_URL:-}" [lichii]="${LICHII_URL:-}")
 
 fail() {
     echo "$1"
@@ -209,8 +211,8 @@ fi
 
 # The launchers for this Batocera
 if [ "$launcher" = "batocera-launch" ]; then
-    # A package plus the dist-info that registers it as the "eglantine",
-    # "lichii" and "orchid" emulators
+    # A package plus the dist-info that registers it as the "eglantine" and
+    # "lichii" emulators
     echo "Installing the batocera-launch emulators..."
     plugin_dir="$user_site/batocera_launch_eglantine"
     dist_info="$user_site/batocera_launch_eglantine-1.0.dist-info"
@@ -218,7 +220,7 @@ if [ "$launcher" = "batocera-launch" ]; then
     wget -q -O "$plugin_dir/__init__.py" "$base_url/launch/batocera_launch_eglantine/__init__.py" \
         || fail "Failed to download the batocera-launch emulators."
     printf 'Metadata-Version: 2.1\nName: batocera-launch-eglantine\nVersion: 1.0\n' > "$dist_info/METADATA"
-    printf '[batocera_launch.emulators]\neglantine = batocera_launch_eglantine:Eglantine\nlichii = batocera_launch_eglantine:Lichii\norchid = batocera_launch_eglantine:Orchid\n' \
+    printf '[batocera_launch.emulators]\neglantine = batocera_launch_eglantine:Eglantine\nlichii = batocera_launch_eglantine:Lichii\n' \
         > "$dist_info/entry_points.txt"
     rm -rf "$install_dir/generator"
 else
@@ -248,6 +250,14 @@ for id in "${EMULATORS[@]}"; do
 done
 bua_remove_boot_line "$old_restore"
 rm -f "$old_restore" "$install_dir/eglantine-settings.py" "$install_dir/settings-state.json"
+
+# Orchid (gone from GitHub): its program, launcher and F1 entry go; its saves
+# and settings stay. Games or the system set to it start in Lichii.
+pkill -f "$install_dir/orchid.AppImage" >/dev/null 2>&1
+rm -rf "$install_dir"/orchid.* "$install_dir/generator/orchid" \
+    "$install_dir/desktop/switch2-orchid.desktop" "$install_dir/settings-state-orchid.json"
+bua_remove_desktop_entry switch2-orchid.desktop
+[ -f "$batocera_conf" ] && sed -i -E 's/^(switch2(\[[^]]*\])?\.(emulator|core))=orchid$/\1=lichii/' "$batocera_conf"
 
 # Folders: what earlier versions left is moved into place (renames, never
 # replacing a file)
@@ -308,7 +318,7 @@ chmod +x "$BUA_CUSTOM_SH"
 [ -L "$rom_dir" ] || mkdir -p "$rom_dir"
 if [ -d "$rom_dir" ]; then
     cat > "$rom_dir/_info.txt" <<'EOF'
-Nintendo Switch 2 games for Eglantine, Lichii and Orchid.
+Nintendo Switch 2 games for Eglantine and Lichii.
 
 Put each game's dump in its own folder ending in .sw2, for example:
   Mario Kart World.sw2/base/exefs/main
@@ -318,13 +328,13 @@ Put each game's dump in its own folder ending in .sw2, for example:
 files go here as they are, for example:
   Mario Kart World.nup
   Mario Kart World.nx
-Eglantine can't open .nx files: set to Eglantine, they start in Orchid.
+Eglantine can't open .nx files: set to Eglantine, they start in Lichii.
 
-Eglantine runs games by default. To use Lichii or Orchid for a game, pick it
-under Emulator in the game's settings (or in the Switch 2 system settings for
+Eglantine runs games by default. To use Lichii for a game, pick it under
+Emulator in the game's settings (or in the Switch 2 system settings for
 every game).
 
-Keys and firmware (shared by the three): /userdata/bios/switch2. Set them up
+Keys and firmware (shared by both): /userdata/bios/switch2. Set them up
 in any of the emulators' own windows, in F1 > Applications.
 Saves (shared too): /userdata/saves/switch2/user/save
 
@@ -336,7 +346,7 @@ fi
 # Batocera has no Switch 2 emulator of its own to default to: Eglantine,
 # unless another one is picked. No bezels for Switch 2.
 case "$(grep -E '^switch2\.emulator=' "$batocera_conf" 2>/dev/null | cut -d= -f2)" in
-    eglantine|lichii|orchid) ;;
+    eglantine|lichii) ;;
     *) set_conf switch2.emulator eglantine; set_conf switch2.core eglantine ;;
 esac
 grep -q '^switch2\.bezel=' "$batocera_conf" 2>/dev/null || set_conf switch2.bezel none
