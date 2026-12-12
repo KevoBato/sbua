@@ -22,11 +22,11 @@ def switch2_config():
 
 
 # configgen generators for the Switch 2 emulators (Batocera 43 and earlier).
-# Before the game starts, they write the emulator's qt-config.ini from what
-# Batocera resolved: the options chosen in ES, the players' controllers and
-# the saves folder (/userdata/saves/switch2). eglantine-launch.sh then starts
-# the emulator with the game's exefs/main inside its .sw2 folder and logs to
-# /userdata/system/logs/eglantine.log
+# Before the game starts, they write the emulator's settings from what
+# Batocera resolved (the options chosen in ES, the players' controllers) with
+# the add-on's eglantine_config.py, which also gives the command: the game,
+# or the emulator's own window for the rom "config" (F1 > Applications runs
+# emulatorlauncher -rom config, as Batocera's own F1 entries do).
 class Switch2Generator(Generator):
     switch2_emulator = 'eglantine'
 
@@ -37,8 +37,8 @@ class Switch2Generator(Generator):
         }
 
     def generate(self, system, rom, playersControllers, metadata, guns, wheels, gameResolution):
-        emulator, env = switch2_config().configure(self.switch2_emulator, system.config, playersControllers, rom)
-        return Command.Command(array=[f'{_ADDON}/eglantine-launch.sh', emulator, str(rom)], env=env)
+        command, env = switch2_config().configure(self.switch2_emulator, system.config, playersControllers, rom)
+        return Command.Command(array=command, env=env)
 
 
 class EglantineGenerator(Switch2Generator):

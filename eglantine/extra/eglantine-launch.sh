@@ -1,16 +1,13 @@
 #!/bin/bash
-# Launch wrapper for the Switch 2 emulators (Eglantine, Lichii, Orchid), called
-# by their generators (or batocera-launch emulators on Batocera 44+), which have
-# written the emulator's settings, controllers and folders for the game first
+# Launch wrapper for the Switch 2 emulators (Eglantine, Lichii, Orchid), the
+# command their generators (or batocera-launch emulators on Batocera 44+) give,
+# after writing the emulator's settings, controllers and folders
 # (eglantine_config.py):
-#   eglantine-launch.sh <eglantine|lichii|orchid> <game>
+#   eglantine-launch.sh <eglantine|lichii|orchid> [game]
 # A game is a dump folder named <Game>.sw2, or a .nup or .nx file (opened as
-# it is; Eglantine has no .nx loader, so the generators pick Orchid for those).
-# With no game, it opens that emulator's own window, for keys, firmware,
-# controllers and settings (F1 > Applications uses that). So does a
-# "<Name>.sw2" entry the installer puts in the Switch 2 list (a file, not a
-# folder): it opens the emulator it is named after, whichever ES picked.
-# Without an emulator name (an older generator), Eglantine is used.
+# it is; Eglantine has no .nx loader, so eglantine_config.py picks Orchid for
+# those). With no game, it opens that emulator's own window, for keys,
+# firmware, controllers and settings (F1 > Applications).
 
 install_dir="/userdata/system/add-ons/eglantine"
 log_file="/userdata/system/logs/eglantine.log"
@@ -24,32 +21,17 @@ esac
 target=""
 [ $# -gt 0 ] && target="${@: -1}"
 
-# An emulator's entry in the Switch 2 list
-if [ -f "$target" ] && [ "${target##*.}" = "sw2" ]; then
-    entry=$(basename "$target" .sw2)
-    case "${entry,,}" in
-        eglantine|lichii|orchid) emulator="${entry,,}" ;;
-    esac
-fi
-
 appimage="$install_dir/$emulator.AppImage"
 if [ ! -x "$appimage" ]; then
     echo "[eglantine] $emulator is not installed ($appimage). Install the Switch 2 add-on again." > "$log_file"
     exit 1
 fi
 
-# Auto-detect the X display (it can be :0 or :1 depending on how X started)
-[ -n "$DISPLAY" ] || export DISPLAY=:$(ls /tmp/.X11-unix | head -n1 | tr -dc 0-9).0
-export QT_QPA_PLATFORM=xcb
+[ -n "$DISPLAY" ] || export DISPLAY=$(getLocalXDisplay)
 unset WAYLAND_DISPLAY
 
-# The emulator's window. From F1 > Applications (no game, no generator), put
-# back its own settings (no game's ES choices) and set its folders here.
+# The emulator's own window
 if [ -z "$target" ]; then
-    python3 "$install_dir/eglantine_config.py" "$emulator" > "$log_file" 2>&1
-    exec "$appimage" >> "$log_file" 2>&1
-fi
-if [ -f "$target" ] && [ "${target##*.}" = "sw2" ]; then
     exec "$appimage" > "$log_file" 2>&1
 fi
 

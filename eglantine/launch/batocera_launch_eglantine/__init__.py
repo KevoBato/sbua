@@ -8,12 +8,12 @@ from batocera_launch import Command, Emulator, HotkeysContext
 # batocera-launch emulators for the Switch 2 emulators (Batocera 44 and later,
 # which have no configgen). The installer registers them as the "eglantine",
 # "lichii" and "orchid" entry points. Before the game starts, they write the
-# emulator's qt-config.ini from what Batocera resolved: the options chosen in
-# ES, the players' controllers and the saves folder (/userdata/saves/switch2),
-# with the add-on's eglantine_config.py (shared with the configgen generators
-# of Batocera 43 and earlier). eglantine-launch.sh then starts the emulator
-# with the game's exefs/main inside its .sw2 folder and logs to
-# /userdata/system/logs/eglantine.log
+# emulator's settings from what Batocera resolved (the options chosen in ES,
+# the players' controllers) with the add-on's eglantine_config.py, shared
+# with the configgen generators of Batocera 43 and earlier, which also gives
+# the command: the game, or the emulator's own window for the rom "config"
+# (F1 > Applications runs batocera-launch -rom config, as Batocera's own F1
+# entries do).
 _ADDON = '/userdata/system/add-ons/eglantine'
 
 
@@ -36,8 +36,8 @@ class Eglantine(Emulator):
         }
 
     async def configure(self) -> Command:
-        emulator, env = _switch2_config().configure(self.switch2_emulator, self.config, self.controllers, self.rom)
-        return Command([f'{_ADDON}/eglantine-launch.sh', emulator, self.rom], env=env)
+        command, env = _switch2_config().configure(self.switch2_emulator, self.config, self.controllers, self.rom)
+        return Command(command, env=env)
 
 
 @cached_dataclass
