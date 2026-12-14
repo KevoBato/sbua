@@ -274,8 +274,8 @@
 | `azaharplus/azaharplus.sh` | 2026-12-07 23:22:29 -0500 |
 | `azaharplus/azaharplus_uninstall.sh` | 2026-12-07 09:45:19 -0500 |
 | `azaharplus/generator/azaharplus/__init__.py` | 2026-05-10 23:34:28 +0100 |
-| `azaharplus/generator/azaharplus/azaharplusGenerator.py` | 2026-12-07 23:22:29 -0500 |
-| `azaharplus/launch/batocera_launch_azaharplus/__init__.py` | 2026-12-07 23:22:29 -0500 |
+| `azaharplus/generator/azaharplus/azaharplusGenerator.py` | 2026-12-14 07:52:25 -0500 |
+| `azaharplus/launch/batocera_launch_azaharplus/__init__.py` | 2026-12-14 07:52:25 -0500 |
 | `bcc-custom/bcc-custom.sh` | 2026-11-28 01:05:34 -0500 |
 | `bcc-custom/bcc-custom_uninstall.sh` | 2026-11-28 01:05:34 -0500 |
 | `bcc-custom/extra/controlcenter/AppsPanel.py` | 2026-11-28 01:05:34 -0500 |
