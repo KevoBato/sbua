@@ -396,10 +396,10 @@
    "tag": "v1.40.4"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-13T14:18:43Z",
-   "id": 480486820,
+   "assets_updated_at": "2026-12-14T15:26:49Z",
+   "id": 481860107,
    "prerelease": false,
-   "published_at": "2026-12-13T14:17:53Z",
+   "published_at": "2026-12-14T15:25:55Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -459,11 +459,11 @@
    "tag": "v0.14.2"
   },
   "raspberrypi/rpi-imager": {
-   "assets_updated_at": "2026-10-08T16:34:02Z",
-   "id": 407048651,
+   "assets_updated_at": "2026-12-14T14:00:10Z",
+   "id": 478342951,
    "prerelease": false,
-   "published_at": "2026-10-08T16:36:14Z",
-   "tag": "v2.0.12"
+   "published_at": "2026-12-14T14:00:19Z",
+   "tag": "v2.1.0"
   },
   "srevinsaju/Brave-AppImage": {
    "assets_updated_at": "2026-12-08T08:24:23Z",
