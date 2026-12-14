@@ -673,8 +673,8 @@
       "catalog_expression": "curl -fsSL https://chdress.8101987.xyz/install.sh | sh",
       "conversion_status": "inspect_then_family_adapter",
       "declared_payload_sha256": {
-        "arm64": "6a64f2e6d2adff7170bb0eb054ed06f802e9e2f499378464a491b045e907c86e",
-        "x86_64": "2e14586220a29133101e639951a75afc437570028c4a52994b9b9784ab900676"
+        "arm64": "10f6877983eef20971f30cacb0d7d7cc4185d028be4f0091a92ff01774dfb051",
+        "x86_64": "5f4f04449e8bf188b6a61135ce3aec864c6c672a8ddebedddaa90c5808d22470"
       },
       "external_urls": [
         "https://chdress.8101987.xyz"
@@ -705,7 +705,7 @@
         "recursive_copy",
         "service_changes"
       ],
-      "sha256": "3d004152a8d1726e1e65f6c4a9f801ea60301dd12435da53304b92c66b423aab",
+      "sha256": "c466c5361f0d117084f64f82046a0415d74a41c2a82783ef3a4b8e1d169a7882",
       "source_family": "direct_web",
       "version_signals": [
         "version_variable",
@@ -1850,7 +1850,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "9dc53595d8a2b37cb666f99b5f8182af198ec60dd2f0849f3b43da040b829a06",
+      "sha256": "ee8bf8b4e09cca8f9933dd945ef62200dd9d4f0ba5cb30fb6e44ef03030ff8ed",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -2542,7 +2542,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "cfc9c6d90334eac6ea16f05dfa874c007001fa49cd557766bb9dc8465dfae80c",
+      "sha256": "770a1cd8c3a8518442fb046b274359d575aeef6b4b670a82cc7f9f7d43f55082",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
