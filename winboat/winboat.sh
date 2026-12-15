@@ -178,7 +178,7 @@ fi
 
 # Opens Windows apps and files from Batocera (shortcuts, Open with WinBoat),
 # lists the Windows apps for shortcuts, and sets .exe/.msi to open with it
-for helper in winboat-run winboat-shortcuts winboat-filetypes; do
+for helper in winboat-run winboat-shortcuts winboat-filetypes winboat-idle-stop; do
     curl -fsSL "${BUA_RAW}/winboat/extra/${helper}" -o "${APP_DIR}/${helper}.tmp" \
         && mv "${APP_DIR}/${helper}.tmp" "${APP_DIR}/${helper}" \
         || { rm -f "${APP_DIR}/${helper}.tmp"; fail "Downloading ${APPNAME}'s ${helper} failed."; }
@@ -214,6 +214,10 @@ if ! docker info >/dev/null 2>&1; then
         sleep 1
     done
 fi
+# Windows runs only while WinBoat or one of its apps is open: it never starts
+# at boot, and winboat-idle-stop shuts it down once nothing is open
+docker update --restart no WinBoat >/dev/null 2>&1
+setsid -f "\${APP_DIR}/winboat-idle-stop" </dev/null >/dev/null 2>&1
 
 export PATH="\${APP_DIR}/bin:\${PATH}"
 cd /userdata/system || exit 1
@@ -300,6 +304,21 @@ for entry in "${APP_CONFIG_DIR}"/*.desktop "${APP_CONFIG_DIR}"/applications/*.de
         chmod +x "\${target}"
     fi
 done
+
+# Windows runs only when it's needed. WinBoat sets its container to restart
+# after a failure, and Docker counts a shutdown as one, so the VM would start
+# at every boot. Once Docker is up, the container is set not to restart, and
+# stopped if Docker started it while nothing of WinBoat is open.
+(
+    for _ in \$(seq 1 120); do docker info >/dev/null 2>&1 && break; sleep 2; done
+    docker container inspect WinBoat >/dev/null 2>&1 || exit 0
+    docker update --restart no WinBoat >/dev/null 2>&1
+    sleep 5
+    if [ "\$(docker inspect -f '{{.State.Running}}' WinBoat 2>/dev/null)" = "true" ] &&
+       ! pgrep -f "${APP_DIR}/(winboat-run|${APPNAME,,}.AppImage)" >/dev/null; then
+        docker stop WinBoat >/dev/null 2>&1
+    fi
+) &
 EOF
 chmod +x "${RESTORE_SCRIPT}"
 
