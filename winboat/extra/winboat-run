@@ -69,6 +69,8 @@ guest_up() {
 # window while it does.
 ensure_windows() {
     local i pid=""
+    # Shuts Windows down again once nothing of WinBoat is open
+    setsid -f "${APP_DIR}/winboat-idle-stop" </dev/null >/dev/null 2>&1
     guest_up && return 0
 
     if ! docker info >/dev/null 2>&1; then
@@ -80,6 +82,8 @@ ensure_windows() {
         message "Windows isn't set up yet.\n\nOpen WinBoat from F1 > Applications and install Windows first."
         return 1
     fi
+    # Windows starts only when it's needed, never at boot
+    docker update --restart no "${CONTAINER}" >/dev/null 2>&1
     if [ "$(docker inspect -f '{{.State.Running}}' "${CONTAINER}" 2>/dev/null)" != "true" ]; then
         log "starting the ${CONTAINER} container"
         docker start "${CONTAINER}" >/dev/null 2>&1
