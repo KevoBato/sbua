@@ -534,7 +534,7 @@
 | `wflightgun/wflightgun.sh` | 2026-12-02 16:11:25 -0500 |
 | `wflightgun/wflightgun_calibrate.py` | 2026-12-02 16:11:25 -0500 |
 | `wflightgun/wflightgun_uninstall.sh` | 2026-12-02 16:11:25 -0500 |
-| `winboat/winboat.sh` | 2026-12-10 01:16:52 -0500 |
+| `winboat/winboat.sh` | 2026-12-14 23:50:59 -0500 |
 | `winboat/winboat_uninstall.sh` | 2026-12-10 01:16:52 -0500 |
 | `wine-custom/ge-proton.sh` | 2026-12-07 04:21:17 -0500 |
 | `wine-custom/steamy.sh` | 2026-11-27 22:18:20 -0500 |
