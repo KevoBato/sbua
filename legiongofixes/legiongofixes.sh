@@ -64,6 +64,8 @@ main() (
     echo "- Settings button (right controller): F1 - opens the F1 desktop or file manager"
     echo "- Right touchpad: moves the cursor in desktop apps. Tap or press = click, touch and hold = right click"
     echo "- Touchscreen: follows the rotated screen"
+    echo "- BUA and SBUA: shown in the screen's own mode, not stretched"
+    echo "- IPv6: off, so downloads from GitHub don't fail"
 )
 
 # Called on the last line so the whole script is downloaded before it runs.

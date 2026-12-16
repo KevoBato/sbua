@@ -2,9 +2,12 @@
 """Legion Go Fixes settings (original Lenovo Legion Go).
 
   legiongo_setup.py apply    flat mouse acceleration for the touchpad cursor,
-                             touchscreen mapped to the screen
-  legiongo_setup.py mouse    only the flat mouse acceleration (run by the service)
-  legiongo_setup.py revert   mouse acceleration entry removed
+                             touchscreen mapped to the screen, Ports kept in
+                             the screen's own mode, IPv6 off
+  legiongo_setup.py boot     the flat mouse acceleration and IPv6 off, which
+                             don't last a reboot (run by the service)
+  legiongo_setup.py revert   mouse acceleration entry removed, Ports mode
+                             and IPv6 back as Batocera has them
 
 Both also put the hotkey back on Select if an earlier version of Legion Go
 Fixes moved it to the Legion button (picked up the next time ES starts).
@@ -22,6 +25,11 @@ GAMEPAD = "Lenovo Legion Go"
 MOUSE = "  Legion Controller  Mouse"
 TOUCHSCREEN = "NVTK0603:00 0603:F001"
 SCREEN = "eDP-1"
+# The panel's native mode. Batocera's launcher otherwise drops a screen over
+# 1920x1080 to a smaller mode, and every smaller mode of this portrait panel
+# is landscape shaped, which stretches BUA and SBUA (both Ports).
+PORTS_MODE = "1600x2560.143999"
+PORTS_MODE_KEY = "ports.videomode"
 
 # Where an earlier Legion Go Fixes put the hotkey; it is moved back to Select.
 HOTKEY_LEGION = '<input name="hotkey" type="button" id="8" value="1" code="316" />'
@@ -132,17 +140,52 @@ def touchscreen():
     print(f"touchscreen: mapped {TOUCHSCREEN} to {SCREEN}")
 
 
+def ports_mode(enable=True):
+    current = subprocess.run(["batocera-settings-get", PORTS_MODE_KEY], capture_output=True, text=True).stdout.strip()
+    if enable:
+        if current:
+            print(f"ports mode: already set ({current}), left alone")
+            return
+        subprocess.run(["batocera-settings-set", PORTS_MODE_KEY, PORTS_MODE])
+        print(f"ports mode: {PORTS_MODE}, so BUA and SBUA aren't stretched")
+    elif current == PORTS_MODE:
+        subprocess.run(["batocera-settings-set", PORTS_MODE_KEY, ""])
+        print("ports mode: back to Batocera's default")
+
+
+def ipv6(disable=True):
+    # GitHub resets this Legion Go's connections over IPv6 after a few
+    # downloads, so BUA's and SBUA's installs fail. "default" also covers
+    # the Wi-Fi interface made again after a sleep. Lasts until a reboot,
+    # hence the service sets it at every boot.
+    value = "1" if disable else "0"
+    names = ["all", "default"] + sorted(os.listdir("/proc/sys/net/ipv6/conf"))
+    for name in dict.fromkeys(names):
+        try:
+            with open(f"/proc/sys/net/ipv6/conf/{name}/disable_ipv6", "w") as f:
+                f.write(value)
+        except OSError:
+            pass
+    print("ipv6: " + ("off" if disable else "back on"))
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "apply":
         hotkey_select()
         mouse_flat(True)
         touchscreen()
-    elif cmd == "mouse":
+        ports_mode(True)
+        ipv6(True)
+    elif cmd in ("boot", "mouse"):
+        # "mouse": what the service of an earlier version runs
         mouse_flat(True)
+        ipv6(True)
     elif cmd == "revert":
         hotkey_select()
         mouse_flat(False)
+        ports_mode(False)
+        ipv6(False)
     else:
         print(__doc__)
         return 2
