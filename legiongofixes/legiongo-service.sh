@@ -1,7 +1,7 @@
 #!/bin/bash
 # Legion Go Fixes service for Batocera (installed as
-# /userdata/system/services/legiongofixes). Makes the Legion button the
-# hotkey, the settings button F1, and the right touchpad a mouse.
+# /userdata/system/services/legiongofixes). Makes the settings button F1
+# and the right touchpad a mouse.
 # See legiongo_daemon.py.
 
 LGF_HOME="${LGF_HOME:-/userdata/system/add-ons/legiongofixes}"

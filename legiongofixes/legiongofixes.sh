@@ -1,6 +1,5 @@
 #!/bin/bash
 # Legion Go Fixes installer for Batocera (original Lenovo Legion Go).
-#  - Legion button (left controller) works, and becomes the hotkey
 #  - Settings button (right controller) works, as F1 (opens the F1 desktop)
 #  - Right touchpad moves a mouse cursor (tap = click, hold = right click)
 #  - Touchscreen mapped to the rotated screen
@@ -14,7 +13,7 @@ OLD_SERVICE="/userdata/system/services/legion_buttons"   # early hand-installed 
 
 is_legion_go() {
     # The original Legion Go's controllers are USB 17ef:61eb; the Go 2 and
-    # Go S use other IDs and report their buttons differently.
+    # Go S use other IDs and report their buttons and touchpad differently.
     grep -qs "Legion Go 8APU1" /sys/class/dmi/id/product_family && return 0
     grep -qsi "^PRODUCT=17ef/61eb/" /sys/bus/usb/devices/*/uevent
 }
@@ -55,8 +54,6 @@ main() (
     chmod +x "${SERVICE}"
 
     echo "Applying settings..."
-    local es_input="/userdata/system/configs/emulationstation/es_input.cfg"
-    [ -f "${es_input}" ] && [ ! -f "${es_input}.bak-legiongofixes" ] && cp "${es_input}" "${es_input}.bak-legiongofixes"
     python3 -I "${INSTALL_DIR}/legiongo_setup.py" apply
 
     batocera-services enable legiongofixes
@@ -67,8 +64,6 @@ main() (
     echo "- Settings button (right controller): F1 - opens the F1 desktop or file manager"
     echo "- Right touchpad: moves the cursor in desktop apps. Tap or press = click, touch and hold = right click"
     echo "- Touchscreen: follows the rotated screen"
-    echo "- Legion button (left controller): becomes the hotkey after EmulationStation restarts"
-    echo "  (reboot, or Main Menu > Quit > Restart EmulationStation). Legion + Start exits a game."
 )
 
 # Called on the last line so the whole script is downloaded before it runs.

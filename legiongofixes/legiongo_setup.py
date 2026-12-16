@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Legion Go Fixes settings (original Lenovo Legion Go).
 
-  legiongo_setup.py apply    hotkey on the Legion button, flat mouse acceleration
-                             for the touchpad cursor, touchscreen mapped to the screen
+  legiongo_setup.py apply    flat mouse acceleration for the touchpad cursor,
+                             touchscreen mapped to the screen
   legiongo_setup.py mouse    only the flat mouse acceleration (run by the service)
-  legiongo_setup.py revert   hotkey back on Select, mouse acceleration entry removed
+  legiongo_setup.py revert   mouse acceleration entry removed
 
-Each step prints what it changed. Edit es_input.cfg only while EmulationStation
-is not about to save it (ES writes it when a controller is configured); the new
-hotkey is picked up the next time ES starts.
+Both also put the hotkey back on Select if an earlier version of Legion Go
+Fixes moved it to the Legion button (picked up the next time ES starts).
+Each step prints what it changed.
 """
 import os
 import re
@@ -23,34 +23,8 @@ MOUSE = "  Legion Controller  Mouse"
 TOUCHSCREEN = "NVTK0603:00 0603:F001"
 SCREEN = "eDP-1"
 
+# Where an earlier Legion Go Fixes put the hotkey; it is moved back to Select.
 HOTKEY_LEGION = '<input name="hotkey" type="button" id="8" value="1" code="316" />'
-
-# Batocera's own mapping of the Legion Go in xinput mode, with the hotkey on
-# the Legion button (BTN_MODE). Used when ES has no mapping for it yet.
-DEFAULT_BLOCK = """\t<inputConfig type="joystick" deviceName="Lenovo Legion Go" deviceGUID="03000000ef170000eb61000000010000">
-\t\t<input name="a" type="button" id="1" value="1" code="305" />
-\t\t<input name="b" type="button" id="0" value="1" code="304" />
-\t\t<input name="down" type="hat" id="0" value="4" />
-\t\t""" + HOTKEY_LEGION + """
-\t\t<input name="joystick1left" type="axis" id="0" value="-1" code="0" />
-\t\t<input name="joystick1up" type="axis" id="1" value="-1" code="1" />
-\t\t<input name="joystick2left" type="axis" id="3" value="-1" code="3" />
-\t\t<input name="joystick2up" type="axis" id="4" value="-1" code="4" />
-\t\t<input name="l2" type="axis" id="2" value="1" code="2" />
-\t\t<input name="l3" type="button" id="9" value="1" code="317" />
-\t\t<input name="left" type="hat" id="0" value="8" />
-\t\t<input name="pagedown" type="button" id="5" value="1" code="311" />
-\t\t<input name="pageup" type="button" id="4" value="1" code="310" />
-\t\t<input name="r2" type="axis" id="5" value="1" code="5" />
-\t\t<input name="r3" type="button" id="10" value="1" code="318" />
-\t\t<input name="right" type="hat" id="0" value="2" />
-\t\t<input name="select" type="button" id="6" value="1" code="314" />
-\t\t<input name="start" type="button" id="7" value="1" code="315" />
-\t\t<input name="up" type="hat" id="0" value="1" />
-\t\t<input name="x" type="button" id="3" value="1" code="308" />
-\t\t<input name="y" type="button" id="2" value="1" code="307" />
-\t</inputConfig>
-"""
 
 BLOCK_RE = re.compile(r'(<inputConfig\b[^>]*deviceName="' + re.escape(GAMEPAD) + r'"[^>]*>)(.*?)(</inputConfig>)', re.S)
 HOTKEY_RE = re.compile(r'<input name="hotkey"[^>]*/>')
@@ -70,34 +44,6 @@ def _write(path, text):
     with open(tmp, "w", encoding="utf-8") as f:
         f.write(text)
     os.replace(tmp, path)
-
-
-def hotkey_legion():
-    text = _read(ES_INPUT)
-    if text is None:
-        os.makedirs(os.path.dirname(ES_INPUT), exist_ok=True)
-        _write(ES_INPUT, '<?xml version="1.0"?>\n<inputList>\n' + DEFAULT_BLOCK + '</inputList>\n')
-        print("hotkey: created es_input.cfg with the Legion button as hotkey")
-        return
-    m = BLOCK_RE.search(text)
-    if m is None:
-        if "</inputList>" not in text:
-            print("hotkey: es_input.cfg has no <inputList>, left alone")
-            return
-        text = text.replace("</inputList>", DEFAULT_BLOCK + "</inputList>", 1)
-        _write(ES_INPUT, text)
-        print("hotkey: added a Legion Go mapping with the Legion button as hotkey")
-        return
-    body = m.group(2)
-    if HOTKEY_LEGION in body:
-        print("hotkey: already on the Legion button")
-        return
-    if HOTKEY_RE.search(body):
-        body = HOTKEY_RE.sub(HOTKEY_LEGION, body, count=1)
-    else:
-        body = "\n\t\t" + HOTKEY_LEGION + body
-    _write(ES_INPUT, text[:m.start(2)] + body + text[m.end(2):])
-    print("hotkey: moved to the Legion button")
 
 
 def hotkey_select():
@@ -189,7 +135,7 @@ def touchscreen():
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "apply":
-        hotkey_legion()
+        hotkey_select()
         mouse_flat(True)
         touchscreen()
     elif cmd == "mouse":
