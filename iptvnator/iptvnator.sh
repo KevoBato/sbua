@@ -80,7 +80,7 @@ curl -L -o /userdata/roms/ports/images/iptvnator-logo.png https://github.com/Kev
 
 echo "Adding logo to IPTVNator entry in gamelist.xml..."
 xmlstarlet ed \
-  -s "/gameList" -t elem -n "game" -v "" \
+  -d "/gameList/game[path='./IPTVNator.sh']" -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./IPTVNator.sh" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "IPTVNator" \
   -s "/gameList/game[last()]" -t elem -n "image" -v "./images/iptvnator-logo.png" \
