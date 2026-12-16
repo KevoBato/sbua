@@ -93,7 +93,7 @@
     },
     {
       "name": "Legion Go Fixes",
-      "description": "Original Lenovo Legion Go: settings button as F1, right touchpad as a mouse, touchscreen follows the rotated screen, BUA and SBUA not stretched, and IPv6 off so GitHub downloads don't fail.",
+      "description": "Original Lenovo Legion Go: settings button as F1, right touchpad as a mouse, touchscreen follows the rotated screen, BUA and SBUA not stretched, IPv6 off so GitHub downloads don't fail, and the stick lights follow Batocera's LED settings.",
       "categories": [
         "Utilities"
       ],
