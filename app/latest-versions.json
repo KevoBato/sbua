@@ -396,10 +396,10 @@
    "tag": "v1.41.0"
   },
   "ivan-hc/Chrome-appimage": {
-   "assets_updated_at": "2026-12-14T15:26:49Z",
-   "id": 481860107,
+   "assets_updated_at": "2026-12-15T20:10:16Z",
+   "id": 483816612,
    "prerelease": false,
-   "published_at": "2026-12-14T15:25:55Z",
+   "published_at": "2026-12-15T20:09:11Z",
    "tag": "continuous"
   },
   "klova5/Game-Content-Manager-GCM-for-Batocera": {
@@ -474,13 +474,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261215095718-x86_64.AppImage": "2026-12-15T12:21:29Z",
-    "firefox-nightly-164.0.r20261215095718-x86_64.AppImage.zsync": "2026-12-15T12:21:30Z"
+    "firefox-nightly-164.0.r20261215211048-x86_64.AppImage": "2026-12-16T00:32:02Z",
+    "firefox-nightly-164.0.r20261215211048-x86_64.AppImage.zsync": "2026-12-16T00:32:03Z"
    },
-   "assets_updated_at": "2026-12-15T12:21:30Z",
-   "id": 483182739,
+   "assets_updated_at": "2026-12-16T00:32:03Z",
+   "id": 484082277,
    "prerelease": false,
-   "published_at": "2026-12-15T12:21:24Z",
+   "published_at": "2026-12-16T00:31:41Z",
    "tag": "firefox-nightly"
   },
   "thenotoriousfox/riverhorse": {
