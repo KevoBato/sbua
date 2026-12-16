@@ -3,11 +3,14 @@
 
   legiongo_setup.py apply    flat mouse acceleration for the touchpad cursor,
                              touchscreen mapped to the screen, Ports kept in
-                             the screen's own mode, IPv6 off
-  legiongo_setup.py boot     the flat mouse acceleration and IPv6 off, which
-                             don't last a reboot (run by the service)
-  legiongo_setup.py revert   mouse acceleration entry removed, Ports mode
-                             and IPv6 back as Batocera has them
+                             the screen's own mode, IPv6 off, LED settings
+                             working
+  legiongo_setup.py boot     the flat mouse acceleration, IPv6 off and the
+                             LED fix, which don't last a reboot (run by the
+                             service)
+  legiongo_setup.py revert   mouse acceleration entry removed, Ports mode,
+                             IPv6 and the LED script back as Batocera has
+                             them
 
 Both also put the hotkey back on Select if an earlier version of Legion Go
 Fixes moved it to the Legion button (picked up the next time ES starts).
@@ -169,6 +172,52 @@ def ipv6(disable=True):
     print("ipv6: " + ("off" if disable else "back on"))
 
 
+LED_SCRIPT = "/usr/bin/batocera-led-handheld"
+LED_FIXED = "/run/legiongofixes/batocera-led-handheld"
+LED_SERVICE = "/etc/init.d/S21led-handheld"
+BATTERY = "/sys/class/power_supply/BATT"
+
+
+def _led_bound():
+    with open("/proc/self/mountinfo") as f:
+        return any(line.split()[4] == LED_SCRIPT for line in f)
+
+
+def _led_daemon_running():
+    return subprocess.run(["pgrep", "-f", LED_SCRIPT + " start"],
+                          stdout=subprocess.DEVNULL).returncode == 0
+
+
+def leds(enable=True):
+    # Batocera's LED script (the stick lights' settings in EmulationStation)
+    # looks for the battery only as BAT0, BAT1, qcom-battery or battery, and
+    # this Legion Go's is BATT, so it says "Device unsupported" and does
+    # nothing. A copy with BATT added is bound over it, in memory only
+    # (Batocera's files are not changed; gone after a reboot, so the service
+    # does it at every boot), then Batocera's LED service is started.
+    if not enable:
+        if _led_bound():
+            subprocess.run(["umount", "-l", LED_SCRIPT])
+            print("leds: Batocera's LED script back")
+        return
+    if not os.path.isdir(BATTERY) or not os.path.isfile(LED_SCRIPT):
+        return
+    if not _led_bound():
+        text = _read(LED_SCRIPT)
+        old = '"/sys/class/power_supply/BAT0", '
+        if BATTERY in text or old not in text:
+            # Batocera knows BATT now, or the script changed: leave it
+            return
+        os.makedirs(os.path.dirname(LED_FIXED), exist_ok=True)
+        with open(LED_FIXED, "w") as f:
+            f.write(text.replace(old, old + f'"{BATTERY}", ', 1))
+        os.chmod(LED_FIXED, 0o755)
+        subprocess.run(["mount", "--bind", LED_FIXED, LED_SCRIPT], check=True)
+        print("leds: Batocera's LED script finds the battery (BATT)")
+    if os.path.isfile(LED_SERVICE) and not _led_daemon_running():
+        subprocess.run([LED_SERVICE, "start"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "apply":
@@ -177,15 +226,18 @@ def main():
         touchscreen()
         ports_mode(True)
         ipv6(True)
+        leds(True)
     elif cmd in ("boot", "mouse"):
         # "mouse": what the service of an earlier version runs
         mouse_flat(True)
         ipv6(True)
+        leds(True)
     elif cmd == "revert":
         hotkey_select()
         mouse_flat(False)
         ports_mode(False)
         ipv6(False)
+        leds(False)
     else:
         print(__doc__)
         return 2
