@@ -1,0 +1,48 @@
+#!/bin/bash
+# Starts Fluxer, or brings the running one forward.
+#   fluxer-launch            open the Fluxer window
+#   fluxer-launch --background   start it with no window (for the BCC Fluxer tab)
+#   fluxer-launch fluxer://...   hand a link to the running Fluxer
+#
+# Both debug ports listen on 127.0.0.1 only: fluxer-ctl (the BCC Fluxer tab)
+# uses them to join channels and toggle mute or camera in the running app.
+
+app_dir="/userdata/system/add-ons/fluxer/app"
+log_file="/userdata/system/logs/fluxer.log"
+
+while IFS= read -r line; do export "$line"; done < <(tr '\0' '\n' < /proc/1/environ 2>/dev/null \
+    | grep -E '^(DISPLAY|WAYLAND_DISPLAY|XDG_RUNTIME_DIR|DBUS_SESSION_BUS_ADDRESS)=')
+[ -z "$DISPLAY" ] && [ -z "$WAYLAND_DISPLAY" ] && export DISPLAY=:0.0
+export HOME=/userdata/system
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/var/run}"
+# Autostart entries point at this script, not at the Electron binary
+export FLUXER_LAUNCH_COMMAND=/userdata/system/add-ons/fluxer/fluxer-launch
+# PulseAudio API on top of PipeWire, for the call audio
+export PULSE_SERVER="${PULSE_SERVER:-unix:/var/run/pulse/native}"
+
+flags=(--no-sandbox --inspect=127.0.0.1:9230 --remote-debugging-port=9229)
+# Native Wayland on Batocera's Wayland builds, X11 otherwise
+if [ -n "$WAYLAND_DISPLAY" ]; then
+    flags+=(--ozone-platform=wayland --enable-features=WebRTCPipeWireCapturer)
+fi
+
+background=0
+args=()
+for a in "$@"; do
+    if [ "$a" = "--background" ]; then background=1; else args+=("$a"); fi
+done
+
+running() { pgrep -f "$app_dir/fluxer_desktop" >/dev/null; }
+
+if running; then
+    # The running Fluxer takes the link or shows its window (single instance)
+    [ "$background" = 1 ] && [ ${#args[@]} -eq 0 ] && exit 0
+    exec "$app_dir/fluxer_desktop" "${flags[@]}" "${args[@]}" >/dev/null 2>&1
+fi
+
+mkdir -p "$(dirname "$log_file")"
+[ "$background" = 1 ] && flags+=(--start-minimized)
+cd "$app_dir" || exit 1
+setsid "$app_dir/fluxer_desktop" "${flags[@]}" "${args[@]}" >>"$log_file" 2>&1 < /dev/null &
+# Fluxer adds a login autostart entry by itself; Batocera has no use for it
+( sleep 20; rm -f /userdata/system/.config/autostart/app.fluxer.FluxerDesktop.desktop ) >/dev/null 2>&1 &
