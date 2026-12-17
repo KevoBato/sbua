@@ -281,7 +281,7 @@
 | `bcc-custom/extra/controlcenter/AppsPanel.py` | 2026-11-28 01:05:34 -0500 |
 | `bcc-custom/extra/controlcenter/DocViewer.py` | 2026-11-28 01:05:34 -0500 |
 | `bcc-custom/extra/controlcenter/apps_catalog.py` | 2026-11-28 01:05:34 -0500 |
-| `bcc-custom/extra/controlcenter/bcc-settings.py` | 2026-11-28 01:05:34 -0500 |
+| `bcc-custom/extra/controlcenter/bcc-settings.py` | 2026-12-16 22:45:55 -0500 |
 | `bcc-custom/extra/controlcenter/controlcenter.py` | 2026-11-28 01:05:34 -0500 |
 | `bcc-custom/extra/controlcenter/gamepads.py` | 2026-11-28 01:05:34 -0500 |
 | `bcc-custom/extra/controlcenter/log.py` | 2026-11-28 01:05:34 -0500 |
@@ -351,6 +351,8 @@
 | `flashbox/flashbox.sh` | 2026-11-27 23:12:14 -0500 |
 | `flathub/flathub.sh` | 2026-12-07 20:47:35 -0500 |
 | `flathub/flathub_uninstall.sh` | 2026-11-28 02:27:04 +0000 |
+| `fluxer/fluxer.sh` | 2026-12-16 22:45:55 -0500 |
+| `fluxer/fluxer_uninstall.sh` | 2026-12-16 22:45:55 -0500 |
 | `freetube/freetube.sh` | 2026-11-28 00:11:23 -0500 |
 | `freetube/freetube_uninstall.sh` | 2026-10-23 12:37:46 -0400 |
 | `gamescope/gamescope.sh` | 2026-11-03 16:50:41 -0500 |
