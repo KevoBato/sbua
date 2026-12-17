@@ -13,6 +13,8 @@
 #   Apps   which apps the Apps tab shows, in which order; AppImages by hand
 #   Tabs   the tabs to show (controlcenter.hiddentabs)
 #   Theme  color, background, position (controlcenter.color/.background/.position)
+#   Fluxer which Fluxer servers the Control Center's Fluxer tab shows
+#          (fluxer.servers; only when the Fluxer add-on is installed)
 # Save writes them all and restarts the Control Center (hidden) to apply them.
 import os
 import sys
@@ -37,7 +39,9 @@ COLORS = [("blue", "Blue (default)"), ("orange", "Orange"), ("purple", "Purple")
 BACKGROUNDS = [("dark", "Dark (default)"), ("tinted", "Tinted with the theme color")]
 POSITIONS = [("center", "Center (default)"), ("left", "Side panel, left"), ("right", "Side panel, right")]
 # Tabs the Control Center shows only when they apply: not worth hiding
-CONDITIONAL_NOTE = {"Game": "only during a game", "Gun": "only for gun games"}
+CONDITIONAL_NOTE = {"Game": "only during a game", "Gun": "only for gun games",
+                    "Fluxer": "only with the Fluxer add-on"}
+FLUXER_CTL = "/userdata/system/add-ons/fluxer/fluxer-ctl"
 
 
 def setting_get(key):
@@ -171,6 +175,9 @@ class Settings(Gtk.Window):
         self.stack.add_titled(self._apps_page(), "apps", "Apps")
         self.stack.add_titled(self._tabs_page(), "tabs", "Tabs")
         self.stack.add_titled(self._theme_page(), "theme", "Theme")
+        self.fluxer_checks = None
+        if os.access(FLUXER_CTL, os.X_OK):
+            self.stack.add_titled(self._fluxer_page(), "fluxer", "Fluxer")
 
         bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         bar.set_border_width(10)
@@ -391,6 +398,40 @@ class Settings(Gtk.Window):
             self.theme[key] = combo
         return page
 
+    # ---- Fluxer ----
+    def _fluxer_page(self):
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        page.set_border_width(18)
+        page.pack_start(Gtk.Label(label="<b>Fluxer servers to show in the Control Center</b>", use_markup=True,
+                                  xalign=0), False, False, 0)
+        hint = Gtk.Label(xalign=0, wrap=True, label="Their voice and video channels are listed in the Control "
+                         "Center's Fluxer tab, ready to join. None ticked: every server is shown.")
+        hint.get_style_context().add_class("dim-label")
+        page.pack_start(hint, False, False, 0)
+        try:
+            import json
+            out = subprocess.run([FLUXER_CTL, "servers", "--json"], capture_output=True, text=True, timeout=10).stdout
+            servers = json.loads(out or "[]")
+        except Exception:
+            servers = []
+        chosen = set(filter(None, (setting_get("fluxer.servers") or "").split(",")))
+        self.fluxer_checks = []
+        scroll = Gtk.ScrolledWindow(vexpand=True)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        scroll.add(box)
+        for srv in servers:
+            cb = Gtk.CheckButton(label=srv.get("name") or srv.get("id"))
+            cb.set_active(srv.get("id") in chosen)
+            cb.connect("toggled", lambda *_: setattr(self, "dirty", True))
+            cb.server_id = srv.get("id")
+            self.fluxer_checks.append(cb)
+            box.pack_start(cb, False, False, 0)
+        if not servers:
+            box.pack_start(Gtk.Label(xalign=0, wrap=True, label="No servers yet. Open Fluxer (F1 > Applications > "
+                                     "Fluxer), sign in, then open BCC Settings again."), False, False, 0)
+        page.pack_start(scroll, True, True, 0)
+        return page
+
     # ---- saving ----
     def save(self):
         try:
@@ -403,6 +444,8 @@ class Settings(Gtk.Window):
             setting_set("controlcenter.hiddentabs", ",".join(hidden))
             for key, combo in self.theme.items():
                 setting_set(key, combo.get_active_id())
+            if self.fluxer_checks:
+                setting_set("fluxer.servers", ",".join(c.server_id for c in self.fluxer_checks if c.get_active()))
         except Exception as e:
             self.message(f"Could not save: {e}", Gtk.MessageType.ERROR)
             return

@@ -16,6 +16,7 @@
 		<tab display="Game" target="Game" icon="input-gaming-symbolic" align="right" if="${curl http://127.0.0.1:1234/runningGame | jq -r '.systemName' | sed 's/^null$//'}" />
 		<tab display="Gun" target="Gun" icon="mark-location-symbolic" if="${curl -s http://127.0.0.1:1234/runningGame | jq -r '.name' | grep -qE '^null$' || ls /var/run/batocera-overlays/gun_help.png}" />
 		<tab display="Apps" target="Apps" icon="view-app-grid-symbolic" />
+		<tab display="Fluxer" target="Fluxer" icon="call-start-symbolic" if="${[ -x /userdata/system/add-ons/fluxer/fluxer-ctl ] &amp;&amp; echo 1}" />
 		<tab display="System" target="System" icon="preferences-system-symbolic" align="right" />
 		<tab display="Outputs" target="Outputs" icon="video-display-symbolic" />
 		<tab display="Record" target="Record" icon="media-record-symbolic" />
@@ -175,6 +176,65 @@
 	     before any choice, the ports, Flatpaks and AppImages found) -->
 	<hgroup name="Apps" display="Apps">
 		<apps columns="4" iconsize="96" />
+	</hgroup>
+
+	<!-- Fluxer: voice and video calls while you play (the Fluxer add-on).
+	     fluxer-ctl drives the running Fluxer app; sign in once in Fluxer
+	     (F1 > Applications), pick the servers in BCC Settings > Fluxer. -->
+	<hgroup name="Fluxer" display="Fluxer">
+		<feature display="Status">
+			<text display="${/userdata/system/add-ons/fluxer/fluxer-ctl status}" refresh="2" />
+		</feature>
+		<feature display="Join a channel">
+			<choice_cmd display="${/userdata/system/add-ons/fluxer/fluxer-ctl channels --labels}"
+				action="/userdata/system/add-ons/fluxer/fluxer-ctl join"
+				action_arg="${/userdata/system/add-ons/fluxer/fluxer-ctl channels --ids}"
+				afterclick="bcc_refresh" cache="10" />
+			<button display="Leave call" icon="call-stop-symbolic" action="/userdata/system/add-ons/fluxer/fluxer-ctl leave" afterclick="bcc_refresh" />
+		</feature>
+		<feature display="Mute microphone">
+			<switch value="${/userdata/system/add-ons/fluxer/fluxer-ctl get mute}"
+				action_on="/userdata/system/add-ons/fluxer/fluxer-ctl mute on"
+				action_off="/userdata/system/add-ons/fluxer/fluxer-ctl mute off" refresh="2" />
+		</feature>
+		<feature display="Deafen">
+			<switch value="${/userdata/system/add-ons/fluxer/fluxer-ctl get deaf}"
+				action_on="/userdata/system/add-ons/fluxer/fluxer-ctl deaf on"
+				action_off="/userdata/system/add-ons/fluxer/fluxer-ctl deaf off" refresh="2" />
+		</feature>
+		<feature display="Camera">
+			<switch value="${/userdata/system/add-ons/fluxer/fluxer-ctl get camera}"
+				action_on="/userdata/system/add-ons/fluxer/fluxer-ctl camera on"
+				action_off="/userdata/system/add-ons/fluxer/fluxer-ctl camera off" refresh="2" />
+		</feature>
+		<!-- Volumes: the BCC has no slider, so - and + step a bar (0-150%) -->
+		<feature display="Call volume">
+			<button display="−" action="/userdata/system/add-ons/fluxer/fluxer-ctl volume out -10" />
+			<progressbar display="${/userdata/system/add-ons/fluxer/fluxer-ctl volume out}" min="0" max="150" refresh="1" />
+			<button display="+" action="/userdata/system/add-ons/fluxer/fluxer-ctl volume out +10" />
+		</feature>
+		<feature display="Microphone volume">
+			<button display="−" action="/userdata/system/add-ons/fluxer/fluxer-ctl volume mic -10" />
+			<progressbar display="${/userdata/system/add-ons/fluxer/fluxer-ctl volume mic}" min="0" max="150" refresh="1" />
+			<button display="+" action="/userdata/system/add-ons/fluxer/fluxer-ctl volume mic +10" />
+		</feature>
+		<!-- Video overlay: the call in a small box over the game; it never
+		     takes the controller or the mouse -->
+		<feature display="Video overlay">
+			<switch value="${/userdata/system/add-ons/fluxer/fluxer-ctl get overlay}"
+				action_on="/userdata/system/add-ons/fluxer/fluxer-ctl overlay on"
+				action_off="/userdata/system/add-ons/fluxer/fluxer-ctl overlay off" refresh="2" />
+		</feature>
+		<feature display="Overlay corner">
+			<choice display="Top right" action="/userdata/system/add-ons/fluxer/fluxer-ctl corner top-right" afterclick="bcc_refresh" />
+			<choice display="Top left" action="/userdata/system/add-ons/fluxer/fluxer-ctl corner top-left" afterclick="bcc_refresh" />
+			<choice display="Bottom right" action="/userdata/system/add-ons/fluxer/fluxer-ctl corner bottom-right" afterclick="bcc_refresh" />
+			<choice display="Bottom left" action="/userdata/system/add-ons/fluxer/fluxer-ctl corner bottom-left" afterclick="bcc_refresh" />
+			<text display="${case &quot;$(batocera-settings-get fluxer.overlay.corner)&quot; in top-left) echo Top left;; bottom-right) echo Bottom right;; bottom-left) echo Bottom left;; *) echo Top right;; esac}" refresh="5" />
+		</feature>
+		<feature display="Fluxer app">
+			<button display="Open Fluxer" icon="window-new-symbolic" action="/userdata/system/add-ons/fluxer/fluxer-ctl open" afterclick="bcc_close" />
+		</feature>
 	</hgroup>
 
 	<!-- Theme: the Control Center's own colors (controlcenter.color, controlcenter.background) -->
