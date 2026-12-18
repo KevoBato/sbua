@@ -474,13 +474,13 @@
   },
   "srevinsaju/Firefox-AppImage@firefox-nightly": {
    "assets": {
-    "firefox-nightly-164.0.r20261217215134-x86_64.AppImage": "2026-12-18T00:28:48Z",
-    "firefox-nightly-164.0.r20261217215134-x86_64.AppImage.zsync": "2026-12-18T00:28:50Z"
+    "firefox-nightly-164.0.r20261218095847-x86_64.AppImage": "2026-12-18T12:15:47Z",
+    "firefox-nightly-164.0.r20261218095847-x86_64.AppImage.zsync": "2026-12-18T12:15:48Z"
    },
-   "assets_updated_at": "2026-12-18T00:28:50Z",
-   "id": 487217497,
+   "assets_updated_at": "2026-12-18T12:15:48Z",
+   "id": 487845981,
    "prerelease": false,
-   "published_at": "2026-12-18T00:28:42Z",
+   "published_at": "2026-12-18T12:15:40Z",
    "tag": "firefox-nightly"
   },
   "thenotoriousfox/riverhorse": {
