@@ -31,6 +31,7 @@
     "Extras": ["branch git-developer/batocera-extra@main"],
     "Firewall": ["none"],
     "F1": ["none"],
+    "IPv6 Fix": ["none"],
     "FileZilla": ["none"],
     "Firefox": ["github srevinsaju/Firefox-AppImage@firefox-nightly"],
     "Flathub": ["none"],

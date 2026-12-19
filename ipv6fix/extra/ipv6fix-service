@@ -1,0 +1,58 @@
+#!/bin/bash
+# Batocera service "ipv6fix", from the SBUA add-on IPv6 Fix: stops downloads
+# from GitHub failing over IPv6.
+#
+# Why they fail: over Wi-Fi a server sometimes sends the same data twice.
+# Linux then assumes the network path is bad and gives the connection a new
+# IPv6 flow label, a tag routers use to pick a path (net.core.txrehash, on
+# by default). GitHub's file servers (raw.githubusercontent.com, on the
+# Fastly network) use that label to pick which server handles the
+# connection, so the new label lands on a server that has never seen it,
+# and it resets the connection. On a box on Wi-Fi with IPv6 that broke about
+# 4 in 10 downloads; with the label kept, none. Windows and IPv4 aren't
+# affected.
+#
+# This keeps each connection's flow label (net.core.txrehash=0). IPv6 stays
+# on, and nothing else about the network changes.
+#
+# Usage: ipv6fix {start|stop|restart|status}
+
+setting=/proc/sys/net/core/txrehash
+saved=/run/sbua-ipv6fix.previous
+
+log() { echo "ipv6fix: $*"; }
+
+start() {
+    if [ ! -w "$setting" ]; then
+        log "this kernel has no net.core.txrehash (older than Linux 6.0): nothing to change"
+        return 0
+    fi
+    [ -f "$saved" ] || cat "$setting" > "$saved"
+    echo 0 > "$setting" || { log "could not set net.core.txrehash"; return 1; }
+    log "on (net.core.txrehash=0: connections keep their IPv6 flow label)"
+}
+
+stop() {
+    [ -w "$setting" ] || return 0
+    cat "${saved}" 2>/dev/null > "$setting" || echo 1 > "$setting"
+    rm -f "$saved"
+    log "off (net.core.txrehash=$(cat "$setting"), the Linux default)"
+}
+
+status() {
+    if [ ! -r "$setting" ]; then
+        log "not needed: this kernel has no net.core.txrehash"
+    elif [ "$(cat "$setting")" = 0 ]; then
+        log "on (net.core.txrehash=0)"
+    else
+        log "off (net.core.txrehash=$(cat "$setting"))"
+    fi
+}
+
+case "$1" in
+    start) start ;;
+    stop) stop ;;
+    restart) stop; start ;;
+    status) status ;;
+    *) echo "Usage: $0 {start|stop|restart|status}"; exit 1 ;;
+esac
