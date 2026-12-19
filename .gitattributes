@@ -10,3 +10,4 @@ esmenulabels/esmenulabels.py text eol=lf
 stremiomenu/extra/menulabels.json text eol=lf
 bootos/extra/* text eol=lf
 windowsgametools/extra/*.py text eol=lf
+ipv6fix/extra/ipv6fix-service text eol=lf
