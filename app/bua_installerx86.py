@@ -4627,7 +4627,8 @@ class LauncherScreen(MenuScreen):
 
             # Poster on the right (room permitting)
             pad = S(32)
-            poster_w = int(hero.h * 0.62) if hero.w > S(760) else 0
+            # A banner is the slide's picture: the logo card would cover its art
+            poster_w = int(hero.h * 0.62) if hero.w > S(760) and hero_img is None else 0
             if poster_w:
                 # Below the arrows (centered S(36) down, S(21) radius), with a gap
                 top = hero.y + S(36) + S(21) + S(16)
@@ -4669,6 +4670,8 @@ class LauncherScreen(MenuScreen):
 
             # Text block, bottom left
             text_right = (hero.right - S(40) - poster_w - S(32)) if poster_w else hero.right - pad
+            if hero_img is not None:  # leave the banner's art on the right uncovered
+                text_right = min(text_right, hero.x + int(hero.w * 0.58))
             tw = text_right - (hero.x + pad)
             lines = wrap(DESCRIPTIONS.get(app, ""), tw, f["body"])[:2]
             btn_h = S(46)
