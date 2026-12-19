@@ -436,8 +436,8 @@
   "Legion Go Fixes": {
    "folder": "legiongofixes",
    "keeps_settings": true,
-   "script": "b3dd89c59c7e8bf7",
-   "script_since": "2026-12-16T06:59:48Z",
+   "script": "8980d41098474635",
+   "script_since": "2026-12-19T20:39:05Z",
    "sources": {}
   },
   "LocalSend": {
