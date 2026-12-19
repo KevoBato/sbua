@@ -9,3 +9,4 @@ NVIDIA Patcher | patches the system's NVIDIA driver; no upstream release to trac
 Overlay Remove | system tool with no upstream release
 RGSX | installed through a bit.ly link the catalog can't follow
 VClean | system tool with no upstream release
+Firewall | SBUA's own system tool with no upstream release
