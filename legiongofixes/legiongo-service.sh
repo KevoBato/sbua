@@ -2,7 +2,7 @@
 # Legion Go Fixes service for Batocera (installed as
 # /userdata/system/services/legiongofixes). Makes the settings button F1
 # and the right touchpad a mouse, and at every boot sets what doesn't last
-# a reboot (flat touchpad acceleration, IPv6 off).
+# a reboot (flat touchpad acceleration, the GitHub download fix).
 # See legiongo_daemon.py.
 
 LGF_HOME="${LGF_HOME:-/userdata/system/add-ons/legiongofixes}"
@@ -15,7 +15,7 @@ case "$1" in
             echo "legiongofixes already running"; exit 0
         fi
         mkdir -p "$(dirname "$LOG")"
-        # flat touchpad acceleration in labwc's settings, IPv6 off
+        # flat touchpad acceleration in labwc's settings, GitHub download fix
         python3 -I "$LGF_HOME/legiongo_setup.py" boot >> "$LOG" 2>&1
         nohup python3 -I -u "$LGF_HOME/legiongo_daemon.py" >> "$LOG" 2>&1 < /dev/null &
         echo $! > "$PIDFILE"

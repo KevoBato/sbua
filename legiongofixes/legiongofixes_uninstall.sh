@@ -1,7 +1,8 @@
 #!/bin/bash
 # Legion Go Fixes uninstaller for Batocera. Removes the service and the
 # add-on and the touchpad cursor's acceleration setting, puts the Ports
-# screen mode back to Batocera's default and turns IPv6 back on. The
+# screen mode back to Batocera's default and IPv6 settings back to
+# Linux's (IPv6 on; flow labels left alone if IPv6 Fix is installed). The
 # touchscreen stays mapped to the screen.
 #   curl -L https://raw.githubusercontent.com/KevoBato/sbua/main/legiongofixes/legiongofixes_uninstall.sh | bash
 

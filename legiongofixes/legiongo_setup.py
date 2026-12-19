@@ -3,14 +3,15 @@
 
   legiongo_setup.py apply    flat mouse acceleration for the touchpad cursor,
                              touchscreen mapped to the screen, Ports kept in
-                             the screen's own mode, IPv6 off, LED settings
-                             working
-  legiongo_setup.py boot     the flat mouse acceleration, IPv6 off and the
-                             LED fix, which don't last a reboot (run by the
-                             service)
+                             the screen's own mode, GitHub downloads fixed
+                             (IPv6 flow labels kept, IPv6 back on), LED
+                             settings working
+  legiongo_setup.py boot     the flat mouse acceleration, the GitHub
+                             download fix and the LED fix, which don't last
+                             a reboot (run by the service)
   legiongo_setup.py revert   mouse acceleration entry removed, Ports mode,
-                             IPv6 and the LED script back as Batocera has
-                             them
+                             IPv6 settings and the LED script back as
+                             Batocera has them
 
 Both also put the hotkey back on Select if an earlier version of Legion Go
 Fixes moved it to the Legion button (picked up the next time ES starts).
@@ -156,20 +157,48 @@ def ports_mode(enable=True):
         print("ports mode: back to Batocera's default")
 
 
-def ipv6(disable=True):
-    # GitHub resets this Legion Go's connections over IPv6 after a few
-    # downloads, so BUA's and SBUA's installs fail. "default" also covers
-    # the Wi-Fi interface made again after a sleep. Lasts until a reboot,
-    # hence the service sets it at every boot.
-    value = "1" if disable else "0"
+TXREHASH = "/proc/sys/net/core/txrehash"
+IPV6FIX_SERVICE = "/userdata/system/services/ipv6fix"
+
+
+def _ipv6_off(off):
+    # "default" also covers the Wi-Fi interface made again after a sleep
     names = ["all", "default"] + sorted(os.listdir("/proc/sys/net/ipv6/conf"))
     for name in dict.fromkeys(names):
         try:
             with open(f"/proc/sys/net/ipv6/conf/{name}/disable_ipv6", "w") as f:
-                f.write(value)
+                f.write("1" if off else "0")
         except OSError:
             pass
-    print("ipv6: " + ("off" if disable else "back on"))
+
+
+def github_downloads(fix=True, ipv6_back_on=False):
+    # Over Wi-Fi with IPv6, about 4 in 10 downloads from GitHub got reset:
+    # when Linux sees duplicate data it gives the connection a new IPv6 flow
+    # label (net.core.txrehash), and GitHub's servers (Fastly) pick a server
+    # by that label, so the new one doesn't know the connection. Keeping the
+    # label fixes it and leaves IPv6 on (the same fix as SBUA's IPv6 Fix
+    # add-on). Earlier versions turned IPv6 off instead; ipv6_back_on undoes
+    # that. A kernel without the setting still gets IPv6 off. Lasts until a
+    # reboot, hence the service sets it at every boot.
+    if not os.path.exists(TXREHASH):
+        _ipv6_off(fix)
+        print("github downloads: IPv6 off (this kernel can't keep flow labels)" if fix else "ipv6: back on")
+        return
+    if fix:
+        with open(TXREHASH, "w") as f:
+            f.write("0")
+        if ipv6_back_on:
+            _ipv6_off(False)
+        print("github downloads: IPv6 flow labels kept (net.core.txrehash=0)")
+        return
+    _ipv6_off(False)
+    if os.path.exists(IPV6FIX_SERVICE):
+        print("ipv6: on; flow labels left to the IPv6 Fix add-on")
+        return
+    with open(TXREHASH, "w") as f:
+        f.write("1")
+    print("ipv6: on, flow labels back to the Linux default")
 
 
 LED_SCRIPT = "/usr/bin/batocera-led-handheld"
@@ -225,18 +254,18 @@ def main():
         mouse_flat(True)
         touchscreen()
         ports_mode(True)
-        ipv6(True)
+        github_downloads(True, ipv6_back_on=True)
         leds(True)
     elif cmd in ("boot", "mouse"):
         # "mouse": what the service of an earlier version runs
         mouse_flat(True)
-        ipv6(True)
+        github_downloads(True)
         leds(True)
     elif cmd == "revert":
         hotkey_select()
         mouse_flat(False)
         ports_mode(False)
-        ipv6(False)
+        github_downloads(False)
         leds(False)
     else:
         print(__doc__)
