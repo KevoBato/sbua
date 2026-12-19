@@ -194,7 +194,7 @@
    "folder": "eglantine",
    "keeps_settings": true,
    "script": "d10e9d267c25cb01",
-   "script_since": "2026-12-19T20:04:09Z",
+   "script_since": "2026-12-12T22:30:19Z",
    "sources": {
     "github Eglantine-Community/Eglantine": {
      "id": "63d059568d21d672",
@@ -883,10 +883,10 @@
   "chdress": {
    "keeps_settings": true,
    "sources": {
-    "url https://chdress.8101987.xyz/install.sh": {
-     "id": "7da6d2124445e906",
-     "label": "",
-     "since": "2026-12-18T19:38:09Z"
+    "forgejo codeberg.org/NeverAnswers/chdress": {
+     "id": "08f7734f91568e71",
+     "label": "v0.6.0",
+     "since": "2026-12-18T19:32:07Z"
     }
    }
   },
@@ -897,11 +897,6 @@
      "id": "1834f872e37a3980",
      "label": "v0.1.2",
      "since": "2026-10-31T17:26:23Z"
-    },
-    "url https://iso2zar.8101987.xyz": {
-     "id": "802e88d09ffecc9c",
-     "label": "",
-     "since": "2026-10-31T17:25:58Z"
     }
    }
   },
@@ -912,26 +907,16 @@
      "id": "35794b0c99209924",
      "label": "3.0.0",
      "since": "2026-11-15T20:26:34Z"
-    },
-    "url https://npsget.8101987.xyz": {
-     "id": "7cab5667ab374254",
-     "label": "",
-     "since": "2026-11-15T20:28:06Z"
     }
    }
   },
   "ps3i": {
    "keeps_settings": true,
    "sources": {
-    "url https://ps3i.8101987.xyz/install.sh": {
-     "id": "e184eeb10f3f44f0",
-     "label": "",
-     "since": "2026-09-11T03:18:27Z"
-    },
-    "url https://ps3i.8101987.xyz/ps3i.tar.xz": {
-     "id": "81edf1ab0c4460a0",
-     "label": "",
-     "since": "2026-12-13T00:30:56Z"
+    "forgejo codeberg.org/NeverAnswers/ps3i": {
+     "id": "f46f1333f08e2c07",
+     "label": "v2.0.2",
+     "since": "2026-12-12T23:44:57Z"
     }
    }
   },

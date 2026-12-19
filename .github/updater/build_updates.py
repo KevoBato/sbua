@@ -110,9 +110,15 @@ def installer_paths(entry: dict) -> list:
 
 
 def _skip(path: str) -> bool:
-    return (path.endswith("_uninstall.sh")
+    return (path.endswith("_uninstall.sh") or "/__pycache__/" in path
             or (path.startswith("app/") and path.endswith(".json"))
             or not os.path.isfile(os.path.join(ROOT, path)))
+
+
+def tracked_files(folder: str) -> list:
+    out = subprocess.run(["git", "-C", ROOT, "ls-files", "-z", "--", folder],
+                         capture_output=True, text=True, check=True).stdout
+    return [p for p in out.split("\0") if p]
 
 
 def script_files(installer: str, own_folder: bool) -> list:
@@ -121,14 +127,13 @@ def script_files(installer: str, own_folder: bool) -> list:
     the scripts they are)."""
     files, todo = set(), [installer]
     if own_folder:
+        # Files in git only: a local __pycache__ or editor file is no change
         folder = installer.split("/", 1)[0]
-        for base, _dirs, names in os.walk(os.path.join(ROOT, folder)):
-            for name in names:
-                rel = os.path.relpath(os.path.join(base, name), ROOT).replace(os.sep, "/")
-                if not _skip(rel):
-                    files.add(rel)
-                    if rel.endswith(".sh"):
-                        todo.append(rel)
+        for rel in tracked_files(folder):
+            if not _skip(rel):
+                files.add(rel)
+                if rel.endswith(".sh"):
+                    todo.append(rel)
     seen = set()
     while todo:
         path = todo.pop()
