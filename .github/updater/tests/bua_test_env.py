@@ -6,8 +6,7 @@ checkout instead of GitHub:
 
   BUA_BASE_URL / UPDATER_BASE_URL -> file://<repo>, file://<repo>/app/updater
   app list                         -> <repo>/app/apps_x86.json
-  update catalog                   -> BUA_TEST_CATALOG (built by run_tests.sh)
-  latest versions                  -> BUA_TEST_LATEST
+  updates.json                     -> BUA_TEST_UPDATES (built by run_tests.sh)
 
 Usage: from bua_test_env import g, REPO, UPDATER, APPS, check, failures, finish
 """
@@ -19,6 +18,10 @@ REPO = os.environ.get("BUA_REPO") or os.path.dirname(os.path.dirname(os.path.dir
 UPDATER = os.path.join(REPO, "app", "updater")
 sys.path.insert(0, os.path.join(HERE, "stubs"))
 import pygame  # noqa: E402,F401  (stand-in)
+if os.name == "nt":  # a quick run on Windows: stand-ins for Linux-only modules
+    from unittest import mock
+    for _name in ("termios", "tty", "pty", "fcntl", "grp", "pwd", "resource"):
+        sys.modules.setdefault(_name, mock.MagicMock(name=_name))
 
 BUA = os.path.join(REPO, "app", "bua_installerx86.py")
 g = {"__name__": "bua_test", "__file__": BUA}
@@ -34,8 +37,7 @@ APPS = g["APPS"]
 def load_updater():
     """Load the Updater the way BUA does, from this checkout."""
     assert g["load_updater_package"](), g["UPDATER_LOAD_ERROR"]
-    g["REPO_CATALOG_URL"] = "file://" + os.environ["BUA_TEST_CATALOG"]
-    g["LATEST_VERSIONS_URL"] = "file://" + os.environ["BUA_TEST_LATEST"]
+    g["UPDATES_URL"] = "file://" + os.environ["BUA_TEST_UPDATES"]
     assert g["refresh_update_data"](timeout=5) is None
 
 
