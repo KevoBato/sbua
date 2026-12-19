@@ -843,6 +843,13 @@
    "script_since": "2026-12-08T02:05:14Z",
    "sources": {}
   },
+  "Wi-Fi Watchdog": {
+   "folder": "wifiwatchdog",
+   "keeps_settings": true,
+   "script": "6f858840144d61e1",
+   "script_since": "2026-12-19T20:47:30Z",
+   "sources": {}
+  },
   "WinBoat": {
    "flatpaks": [
     "com.freerdp.FreeRDP"
