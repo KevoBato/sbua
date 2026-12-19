@@ -1,5 +1,5 @@
 #!/bin/bash
-# Headless checks for BUA's Updater (app/updater/), run by CI on every pull
+# Headless checks for SBUA's Updater (app/updater/), run by CI on every pull
 # request. Run on a dev machine, a container or CI, NOT on a Batocera box:
 # the Updater uses fixed /userdata paths, so this sets up a throwaway
 # /userdata and removes what it made.
@@ -24,18 +24,12 @@ cleanup() {
 trap cleanup EXIT
 mkdir -p /userdata/system/add-ons/bua
 
-# The update catalog, built the way CI builds it
-BUA_LOCAL_REPO="$REPO" BUA_CATALOG_OUTDIR="$WORK/catalog" BUA_REQUIRE_OFFICIAL_JSON=1 \
-    python3 "$REPO/.github/updater/build_update_catalog.py" > "$WORK/build.log" 2>&1 \
-    || { tail -20 "$WORK/build.log"; exit 1; }
+# updates.json for this checkout: script fingerprints from the checkout,
+# source ids as main last saw them (no lookups)
+cp "$REPO/app/updates.json" "$WORK/updates.json"
+BUA_UPDATES_OUT="$WORK/updates.json" python3 "$REPO/.github/updater/build_updates.py" --offline
 export BUA_REPO="$REPO"
-export BUA_TEST_CATALOG="$WORK/catalog/global-update-manifest.json"
-# latest-versions.json from the checkout when it has one, else the fixture
-if [ -f "$REPO/app/latest-versions.json" ]; then
-    export BUA_TEST_LATEST="$REPO/app/latest-versions.json"
-else
-    export BUA_TEST_LATEST="$HERE/fixtures/latest-versions.json"
-fi
+export BUA_TEST_UPDATES="$WORK/updates.json"
 
 cd "$HERE"
 status=0
