@@ -193,8 +193,8 @@
   "Eglantine (Switch 2)": {
    "folder": "eglantine",
    "keeps_settings": true,
-   "script": "9c76eed420359cec",
-   "script_since": "2026-12-12T22:30:19Z",
+   "script": "d10e9d267c25cb01",
+   "script_since": "2026-12-19T20:04:09Z",
    "sources": {
     "github Eglantine-Community/Eglantine": {
      "id": "63d059568d21d672",
