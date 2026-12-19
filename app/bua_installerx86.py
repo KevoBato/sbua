@@ -401,6 +401,39 @@ BUILTIN_STRINGS: Dict[str, str] = {
     "lib_filter": "Filter",
     "lib_status": "Status",
     "lib_categories": "Categories",
+    "nav_home": "Home",
+    "nav_catalog": "Catalog",
+    "nav_library": "Library",
+    "nav_downloads": "Downloads",
+    "nav_collapse": "Collapse",
+    "nav_expand": "Expand",
+    "nav_page": "Page",
+    "home_new": "New",
+    "home_whats_new": "What's New",
+    "home_whats_new_desc": "Add-ons whose installers changed most recently",
+    "home_loading": "Checking for updated add-ons...",
+    "updated_on": "Updated {date}",
+    "catalog_desc": "Every add-on SBUA can install. You bring the games.",
+    "catalog_count": "{count} add-ons",
+    "sort_label": "Sort",
+    "sort_newest": "Newest",
+    "sort_updated": "Recently updated",
+    "sort_az": "A to Z",
+    "lib_installed": "Installed",
+    "lib_update_ready": "Update ready",
+    "lib_update": "Update",
+    "lib_update_all": "Update all ({count})",
+    "lib_queued_updates": "{count} updates added to the queue",
+    "lib_installed_on": "Installed {date}",
+    "lib_empty": "Nothing installed yet. Find add-ons in the Catalog.",
+    "lib_no_updates": "Everything is up to date.",
+    "library_desc": "{count} installed. An add-on has an update when its installer changed after you installed it.",
+    "dl_desc": "{count} waiting. Start installs them one after another.",
+    "dl_empty": "Nothing in the queue.",
+    "dl_empty_hint": "Press X on any add-on to add it to the queue, then start them all from here.",
+    "dl_start": "Start install",
+    "dl_clear": "Clear",
+    "dl_cleared": "Queue cleared",
 }
 
 def check_language_exists(lang_data: Tuple[str, str, str], results: list, lock: threading.Lock):
@@ -867,10 +900,27 @@ def load_fonts():
 
 FONT, FONT_SMALL, FONT_BIG = load_fonts()
 
+# Rounder, more modern faces that ship with Batocera's EmulationStation.
+MODERN_FONT_BOLD = (
+    "/usr/share/emulationstation/themes/es-theme-carbon/art/fonts/Cabin-Bold.ttf",
+    "/usr/share/emulationstation/resources/Rubik-Regular.ttf",
+)
+MODERN_FONT_REGULAR = (
+    "/usr/share/emulationstation/resources/Rubik-Regular.ttf",
+    "/usr/share/emulationstation/themes/es-theme-carbon/art/fonts/Cabin-Regular.ttf",
+)
+
+
 def load_console_fonts():
     """Fonts for the console-style home and app grids. Unlike load_fonts(),
     these scale with the screen, so tiles look the same at 720p and 4K."""
     def sys_font(size: int, bold: bool = False):
+        for path in (MODERN_FONT_BOLD if bold else MODERN_FONT_REGULAR):
+            if os.path.exists(path):
+                try:
+                    return pygame.font.Font(path, S(size))
+                except Exception:
+                    pass
         return pygame.font.SysFont("DejaVu Sans", S(size), bold=bold)
     return {
         "hero": sys_font(30, bold=True),
@@ -923,12 +973,22 @@ _BLUE_NEUTRALS = {name: globals()[name] for name in (
     "QUEUE_IDLE", "CHIP_FG", "CHIP_BG", "TEXT_SOFT", "TEXT_MSG", "TEXT_FAINT",
     "LOGO_PANEL")}
 
+# The blue theme's own neutrals: deep navy panels, like a game launcher
+_NAVY_NEUTRALS = {
+    "BG": (10, 18, 48), "BG_TOP": (24, 42, 104), "CARD": (26, 42, 100), "CARD_HI": (36, 60, 136),
+    "FG": (240, 244, 255), "MUTED": (150, 166, 208), "FOOTER_BG": (7, 13, 36), "PANEL_DARK": (16, 30, 78),
+    "LINE": (40, 62, 128), "DIALOG_FILL": (22, 38, 94), "DIALOG_BORDER": (56, 84, 160), "TRACK": (42, 66, 138),
+    "FIELD": (12, 24, 64), "ICON_IDLE": (176, 192, 232), "QUEUE_IDLE": (28, 70, 150), "CHIP_FG": (8, 40, 48),
+    "CHIP_BG": (64, 214, 232), "TEXT_SOFT": (200, 212, 242), "TEXT_MSG": (214, 222, 244),
+    "TEXT_FAINT": (100, 120, 172), "LOGO_PANEL": (14, 26, 70),
+}
+
 THEME_FILE = "/userdata/system/add-ons/sbua_theme.txt"
-DEFAULT_THEME = "red"  # SBUA: red by default; Settings > Theme still offers the rest
+DEFAULT_THEME = "red"  # SBUA: red by default; Settings > Theme offers the navy blue and the rest
 # Theme name -> accent color. The dark neutrals take the accent's hue;
 # gray and white use plain grays.
 THEMES: Dict[str, Tuple[int, int, int]] = {
-    "blue": (58, 166, 255),
+    "blue": (64, 214, 232),  # cyan on navy
     "green": (46, 204, 113),
     "red": (240, 72, 72),  # SBUA's red
     "orange": (255, 140, 40),
@@ -965,7 +1025,7 @@ def apply_theme(name: str):
     THEME = name
     accent = THEMES[name]
     if name == "blue":
-        neutrals = dict(_BLUE_NEUTRALS)
+        neutrals = dict(_NAVY_NEUTRALS)
     else:
         hue = colorsys.rgb_to_hsv(*(c / 255 for c in accent))[0]
         sat = 0.0 if name in ("gray", "white") else 1.0
@@ -1909,7 +1969,7 @@ def draw_hints_line(surf, hint_text: str, font, color, pos, sep_text: str = " | 
                         # draw keycap
                         pad_x = 6
                         pad_y = 2
-                        txt_img = font.render(tok, True, color)
+                        txt_img = font.render(tok, True, (30, 34, 42))  # dark on the light keycap
                         kw, kh = txt_img.get_width() + pad_x*2, txt_img.get_height() + pad_y*2
                         rect = pygame.Rect(x, y + (font.get_height() - kh)//2, kw, kh)
                         pygame.draw.rect(surf, (240, 243, 248), rect, border_radius=6)
@@ -2005,7 +2065,7 @@ def draw_hints_block_right(surf, hint_text: str, font, color, pos, line_gap: int
                 if kb:
                     tokens = [t.strip() for t in kb.split("+")]
                     for t_i, tok in enumerate(tokens):
-                        txt_img = font.render(tok, True, color)
+                        txt_img = font.render(tok, True, (30, 34, 42))  # dark on the light keycap
                         kw, kh = txt_img.get_width() + 12, txt_img.get_height() + 4
                         if draw:
                             rect = pygame.Rect(rx - (kw + x_local), y_draw + (font.get_height() - kh)//2, kw, kh)
@@ -2875,6 +2935,32 @@ def _draw_icon_shape(surf, kind: str, center, size: int, color):
         for dx in (-0.12, 0.12):
             px = cx + int(size * dx)
             pygame.draw.line(surf, color, (px, can.top + int(size * 0.12)), (px, can.bottom - int(size * 0.12)), w)
+    elif kind == "home":
+        pygame.draw.lines(surf, color, False, [P(-0.72, -0.02), P(0, -0.68), P(0.72, -0.02)], w + 1)
+        pygame.draw.lines(surf, color, False, [P(-0.5, -0.2), P(-0.5, 0.62), P(0.5, 0.62), P(0.5, -0.2)], w)
+        door = pygame.Rect(0, 0, int(size * 0.24), int(size * 0.34))
+        door.midbottom = P(0, 0.62)
+        pygame.draw.rect(surf, color, door, width=w, border_radius=max(1, int(size * 0.05)))
+    elif kind == "grid":
+        q = int(size * 0.36)
+        gap = int(size * 0.12)
+        for ix in (-1, 1):
+            for iy in (-1, 1):
+                r = pygame.Rect(0, 0, q, q)
+                r.center = (cx + ix * (q + gap) // 2, cy + iy * (q + gap) // 2)
+                pygame.draw.rect(surf, color, r, width=w, border_radius=max(1, int(size * 0.07)))
+    elif kind == "download":
+        pygame.draw.line(surf, color, P(0, -0.7), P(0, 0.24), w + 1)
+        pygame.draw.lines(surf, color, False, [P(-0.36, -0.1), P(0, 0.26), P(0.36, -0.1)], w + 1)
+        pygame.draw.line(surf, color, P(-0.66, 0.62), P(0.66, 0.62), w + 1)
+    elif kind in ("chevron_left", "chevron_right"):
+        d = -1 if kind == "chevron_left" else 1
+        pygame.draw.lines(surf, color, False, [P(-0.18 * d, -0.42), P(0.2 * d, 0), P(-0.18 * d, 0.42)], w + 1)
+    elif kind == "collapse":
+        box = pygame.Rect(0, 0, int(size * 0.9), int(size * 0.74))
+        box.center = (cx, cy)
+        pygame.draw.rect(surf, color, box, width=w, border_radius=max(1, int(size * 0.1)))
+        pygame.draw.line(surf, color, (box.x + box.w // 3, box.y), (box.x + box.w // 3, box.bottom - 1), w)
     elif kind == "search":
         radius = int(size * 0.3)
         lens = (int(cx - size * 0.1), int(cy - size * 0.1))
@@ -2889,9 +2975,10 @@ def _draw_icon_shape(surf, kind: str, center, size: int, color):
         pygame.draw.circle(surf, color, (cx, cy), int(size * 0.35), w)
 
 
-def draw_button_glyph(surf, key: str, center, size: int, fallback_fill=None, fallback_fg=None):
+def draw_button_glyph(surf, key: str, center, size: int, fallback_fill=None, fallback_fg=None, dark: bool = False):
     """One controller button (A, B, X, Y, LB, RB, START) as the current
-    controller draws it: its icon when there is one, else a keycap."""
+    controller draws it: its icon when there is one, else a keycap. dark
+    draws the icon in a dark color, for a light background."""
     mapped = STYLE_ICON_MAP.get(PAD_STYLE, STYLE_ICON_MAP["generic"]).get(key, key)
     icon = BUTTON_ICONS.get("START" if key == "START" else mapped) or BUTTON_ICONS.get(key)
     text = key
@@ -2901,6 +2988,9 @@ def draw_button_glyph(surf, key: str, center, size: int, fallback_fill=None, fal
     if icon is not None:
         w = max(1, int(icon.get_width() * size / max(1, icon.get_height())))
         img = _scale_and_style_icon(icon, w, size)  # lightens dark icons, as the hint bar does
+        if dark:
+            img = img.copy()
+            img.fill((30, 34, 42, 255), special_flags=pygame.BLEND_RGBA_MIN)
         surf.blit(img, img.get_rect(center=center))
         return img.get_width()
     font = UI_FONTS["small"]
@@ -3796,7 +3886,9 @@ def draw_action_button(rect, key: str, label: str, primary: bool, centered: bool
         pygame.draw.rect(screen, DIALOG_BORDER, rect, width=max(1, S(1)), border_radius=h // 2)
     content = glyph + S(12) + text.get_width()
     x = rect.x + (rect.w - content) // 2 if centered else rect.x + S(8)
-    draw_button_glyph(screen, key, (x + glyph // 2, rect.centery), glyph)
+    # On a light accent (white, yellow, cyan...) the button's symbol is dark, like its label
+    draw_button_glyph(screen, key, (x + glyph // 2, rect.centery), glyph,
+                      dark=primary and _luminance(ACCENT) > 0.4)
     screen.blit(text, (x + glyph + S(12), rect.centery - text.get_height() // 2))
 
 
@@ -3804,19 +3896,6 @@ def action_button_width(label: str, font_key: str = "tile", h: int | None = None
     h = h or S(48)
     glyph = h - S(14) if font_key != "tile" else h - S(16)
     return S(8) + glyph + S(12) + UI_FONTS[font_key].size(label)[0] + S(20)
-
-
-def draw_addon_logo(rect, key: str, mono_font):
-    """The add-on's logo on its panel, or its monogram until there is one."""
-    pygame.draw.rect(screen, LOGO_PANEL, rect, border_radius=max(6, rect.h // 6))
-    logo = app_logo(key, (int(rect.w * 0.82), int(rect.h * 0.82)))
-    if logo is not None:
-        screen.blit(logo, logo.get_rect(center=rect.center))
-    else:
-        side = int(min(rect.w, rect.h) * 0.72)  # square, however wide the panel is
-        mono = pygame.Rect(0, 0, side, side)
-        mono.center = rect.center
-        draw_monogram(screen, mono, key, mono_font)
 
 
 _FADE_CACHE: Dict[tuple, pygame.Surface] = {}
@@ -3842,166 +3921,492 @@ def hero_fade(size: Tuple[int, int], radius: int) -> pygame.Surface:
     return fade
 
 
-class DashboardScreen(MenuScreen):
-    """Home screen, console style: category tabs (LB/RB), the focused add-on
-    in a large banner with its actions (A install, X queue, Y details), and
-    a row of the category's add-ons ending in a View all card. Up goes to the
-    category tabs (A opens the category as a library), then to the menu
-    buttons: search and the top-level items that aren't categories (Custom
-    Wine, Updater, Doctor, Settings, Exit), which open as on MenuScreen."""
+# ------------------------------
+# Launcher: a sidebar (Home, Catalog, Library, Downloads, then the tools) and
+# the page it picks. This is SBUA's home screen.
+# ------------------------------
+
+LAUNCHER_PAGES = [  # (id, label key, icon)
+    ("home", "nav_home", "home"),
+    ("catalog", "nav_catalog", "search"),
+    ("library", "nav_library", "grid"),
+    ("downloads", "nav_downloads", "download"),
+]
+CAROUSEL_COUNT = 6          # newly added add-ons in the Home carousel
+CAROUSEL_SECONDS = 7.0      # time on each slide before the next
+WHATS_NEW_ROW = 12          # recently updated add-ons in the What's New row
+CATALOG_SORTS = ("sort_newest", "sort_updated", "sort_az")
+LIBRARY_FILTERS = ("lib_installed", "lib_update_ready", "dash_in_queue")
+
+_GRAD_CACHE: Dict[tuple, pygame.Surface] = {}
+
+
+def launcher_gradient(size, left, right, radius: int = 0, vertical: bool = False):
+    """A rounded box filled with a smooth two-color gradient, cached."""
+    key = (tuple(size), tuple(left), tuple(right), radius, vertical)
+    img = _GRAD_CACHE.get(key)
+    if img is None:
+        w, h = max(1, size[0]), max(1, size[1])
+        g = pygame.Surface((1, 2) if vertical else (2, 1), pygame.SRCALPHA)
+        g.set_at((0, 0), (*left, 255))
+        g.set_at((0, 1) if vertical else (1, 0), (*right, 255))
+        img = pygame.transform.smoothscale(g, (w, h))
+        if radius:
+            mask = pygame.Surface((w, h), pygame.SRCALPHA)
+            pygame.draw.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=radius)
+            img.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MIN)
+        if len(_GRAD_CACHE) > 128:
+            _GRAD_CACHE.clear()
+        _GRAD_CACHE[key] = img
+    return img
+
+
+def mix(a, b, f: float):
+    """a blended toward b by f (0..1)."""
+    return tuple(int(x + (y - x) * f) for x, y in zip(a, b))
+
+
+def nice_date(date: str) -> str:
+    """'2026-12-12' -> 'Dec 12, 2026' ('' stays '')."""
+    try:
+        d = time.strptime(date[:10], "%Y-%m-%d")
+    except (ValueError, TypeError):
+        return ""
+    return f"{time.strftime('%b', d)} {d.tm_mday}, {d.tm_year}"
+
+
+def last_install_cached(app: str) -> str:
+    """The date (YYYY-MM-DD) of the app's last successful install, or ''."""
+    installed_cached(app)  # refreshes the history twice a second at most
+    done = [e for e in _installed_cache["history"].get(app, []) if e.get("success")]
+    return str(done[-1].get("date", ""))[:10] if done else ""
+
+
+def update_ready(app: str) -> bool:
+    """Installed, and its installer changed after the last install."""
+    if not installed_cached(app):
+        return False
+    changed, installed = script_date(app), last_install_cached(app)
+    return bool(changed and installed and changed > installed)
+
+
+_UPDATED_CACHE = {"time": -10.0, "apps": []}
+
+
+def recently_updated() -> List[str]:
+    """Add-ons by the date their installer last changed, newest first."""
+    now = time.time()
+    if now - _UPDATED_CACHE["time"] > 2.0:
+        dated = [(script_date(a), a) for a in APPS]
+        _UPDATED_CACHE["apps"] = [a for d, a in sorted((x for x in dated if x[0]), key=lambda x: (x[0], x[1].lower()),
+                                                       reverse=True)]
+        _UPDATED_CACHE["time"] = now
+    return _UPDATED_CACHE["apps"]
+
+
+def draw_poster(rect, app: str, on: bool, subtitle: str = "", badge: str = ""):
+    """An add-on card: its art on a panel, the name and a subtitle below."""
+    f = UI_FONTS
+    art = pygame.Rect(rect.x, rect.y, rect.w, rect.w)
+    if on:
+        art = art.inflate(S(8), S(8))
+    radius = max(S(10), art.w // 10)
+    shadow = pygame.Surface(art.size, pygame.SRCALPHA)
+    pygame.draw.rect(shadow, (0, 0, 0, 120), shadow.get_rect(), border_radius=radius)
+    screen.blit(shadow, art.move(0, S(6)))
+    tint = monogram_color(app)
+    screen.blit(launcher_gradient(art.size, mix(CARD_HI, tint, 0.22), mix(CARD, BG, 0.3), radius, vertical=True),
+                art.topleft)
+    logo = app_logo(app, (int(art.w * 0.7), int(art.h * 0.7)))
+    if logo is not None:
+        screen.blit(logo, logo.get_rect(center=art.center))
+    else:
+        mono = pygame.Rect(0, 0, int(art.w * 0.56), int(art.w * 0.56))
+        mono.center = art.center
+        draw_monogram(screen, mono, app, f["monogram"])
+    if on:
+        pygame.draw.rect(screen, FG, art, width=max(2, S(3)), border_radius=radius)
+    if badge:
+        img = f["small"].render(badge, True, CHIP_FG)
+        chip = pygame.Rect(0, 0, img.get_width() + S(18), img.get_height() + S(8))
+        chip.topright = (art.right - S(10), art.y + S(10))
+        pygame.draw.rect(screen, CHIP_BG, chip, border_radius=chip.h // 2)
+        screen.blit(img, img.get_rect(center=chip.center))
+    if queued(app):
+        draw_chip(screen, t("queued"), f["small"], (art.x + S(10), art.y + S(10)), ON_ACCENT, ACCENT)
+    y = art.bottom + S(10)
+    name = fit_text(app, f["tile"], rect.w - (S(26) if installed_cached(app) else 0))
+    draw_text(screen, name, f["tile"], FG if on else TEXT_SOFT, (rect.x, y))
+    if installed_cached(app):
+        draw_check_badge(screen, (rect.x + f["tile"].size(name)[0] + S(14), y + f["tile"].get_height() // 2),
+                         S(9), SUCCESS)
+    if subtitle:
+        draw_text(screen, fit_text(subtitle, f["small"], rect.w), f["small"], MUTED,
+                  (rect.x, y + f["tile"].get_height() + S(2)))
+
+
+def poster_height(w: int) -> int:
+    f = UI_FONTS
+    return w + S(10) + f["tile"].get_height() + S(2) + f["small"].get_height()
+
+
+class LauncherScreen(MenuScreen):
+    """SBUA's home: a sidebar and four pages.
+
+    Home: a carousel of the newest add-ons, then What's New (add-ons whose
+    installer changed most recently). Catalog: every add-on, with search,
+    category chips and sort. Library: installed add-ons, with the ones that
+    have an update. Downloads: the install queue.
+
+    Left from a page's first column, or B, goes to the sidebar; Right or A
+    goes back. LB/RB change page anywhere, START opens Downloads and X on the
+    sidebar or the Search chip opens search."""
 
     def __init__(self):
         super().__init__(t("main_title"), TOP_LEVEL or get_top_level())
         self.stats = self.calculate_stats()
-        self.tab = 0
-        self.card = {}           # category -> focused card (len(apps) = View all)
-        self.first = {}          # category -> first card on screen
-        self.zone = "row"        # "row", "tabs" or "menu"
-        self.touch_swipe_x = True  # a sideways swipe scrolls the row of add-ons
-        self.menu_idx = 0
-        self.toast = ""
-        self.toast_time = 0.0
+        self.page = 0
+        self.zone = "content"     # "side" or "content"
+        self.side_idx = 0
+        self.collapsed = None     # None: collapsed only on narrow screens
+        now = pygame.time.get_ticks() / 1000.0
+        self.slide, self.slide_time = 0, now
+        self.home_zone = "hero"   # "hero" or "row"
+        self.row_idx, self.row_first = 0, 0
+        self.bar = {"catalog": False, "library": False, "downloads": True}  # focus on the toolbar
+        self.bar_idx = {"catalog": 1, "library": 0, "downloads": 0}
+        self.grid_idx = {"catalog": 0, "library": 0, "downloads": 0}
+        self.grid_scroll = {"catalog": 0, "library": 0, "downloads": 0}
+        self.grid_cols = {"catalog": 1, "library": 1, "downloads": 1}
+        self.cat_filter = 0       # 0 = All, else DASH_CATEGORIES[i] (What's New skipped)
+        self.sort = 0
+        self.lib_filter = 0
+        self.toast, self.toast_time = "", 0.0
         self.pending_install = None
 
-    # The data on screen
+    # ---- data
 
-    def tabs(self) -> List[Tuple[str, str]]:
-        """(English category, label) for every category, including ones with
-        no add-ons yet: submitted add-ons fill them in later."""
-        return [(cat, t(key)) for cat, key in DASH_CATEGORIES]
+    def page_id(self) -> str:
+        return LAUNCHER_PAGES[self.page][0]
 
-    def category(self) -> str:
-        tabs = self.tabs()
-        self.tab = max(0, min(self.tab, len(tabs) - 1))
-        return tabs[self.tab][0]
-
-    def apps(self) -> List[str]:
-        return category_apps(self.category())
-
-    def focus_index(self) -> int:
-        cat = self.category()
-        i = max(0, min(self.card.get(cat, 0), len(self.apps())))
-        self.card[cat] = i
-        return i
-
-    def focused(self) -> str | None:
-        """The focused add-on, or None on the View all card."""
-        apps = self.apps()
-        i = self.focus_index()
-        return apps[i] if i < len(apps) else None
-
-    def menu_items(self) -> List[Tuple[str, str, str]]:
-        """(id, label, icon) for the menu buttons; id is a TOP_LEVEL name."""
+    def tools(self) -> List[Tuple[str, str, str]]:
+        """(id, label, icon) for the sidebar's lower buttons; id is a TOP_LEVEL name."""
         cats = {t(key) for _cat, key in DASH_CATEGORIES}
         icons = {t("custom_wine"): "wine", t("updater"): "update", t("doctor"): "doctor",
                  t("settings"): "gear", t("exit"): "power"}
-        items = [("__search__", t("search"), "search")]
-        for name, _desc in (self.all_items or []):
-            if name not in cats:
-                items.append((name, name, icons.get(name, "gear")))
+        items = [(name, name, icons.get(name, "gear")) for name, _d in (self.all_items or []) if name not in cats]
+        items.append(("__collapse__", t("nav_expand") if self.is_collapsed() else t("nav_collapse"), "collapse"))
         return items
 
-    # Input
+    def side_items(self) -> List[Tuple[str, str, str]]:
+        return [(pid, t(key), icon) for pid, key, icon in LAUNCHER_PAGES] + self.tools()
+
+    def is_collapsed(self) -> bool:
+        return self.collapsed if self.collapsed is not None else W < S(1180)
+
+    def carousel(self) -> List[str]:
+        apps = [a for a in NEW_APPS if a in APPS][:CAROUSEL_COUNT]
+        return apps or sorted(APPS)[:CAROUSEL_COUNT]
+
+    def whats_new(self) -> List[str]:
+        return recently_updated()[:WHATS_NEW_ROW]
+
+    def catalog_cats(self) -> List[Tuple[str, str]]:
+        return [("", t("lib_all"))] + [(c, t(k)) for c, k in DASH_CATEGORIES if c != WHATS_NEW]
+
+    def catalog_apps(self) -> List[str]:
+        cat = self.catalog_cats()[self.cat_filter][0]
+        apps = list(CATEGORIES.get(cat, [])) if cat else list(APPS)
+        apps = [a for a in dict.fromkeys(apps) if a in APPS]
+        sort = CATALOG_SORTS[self.sort]
+        if sort == "sort_newest":
+            apps.sort(key=lambda a: (ADDED_DATES.get(a, ""), a.lower()), reverse=True)
+        elif sort == "sort_updated":
+            apps.sort(key=lambda a: (script_date(a), a.lower()), reverse=True)
+        else:
+            apps.sort(key=str.lower)
+        return apps
+
+    def library_apps(self, which: int | None = None) -> List[str]:
+        mode = LIBRARY_FILTERS[self.lib_filter if which is None else which]
+        if mode == "lib_update_ready":
+            return sorted((a for a in APPS if update_ready(a)), key=str.lower)
+        if mode == "dash_in_queue":
+            return [k for k, _c in INSTALL_QUEUE]
+        return sorted((a for a in APPS if installed_cached(a)), key=str.lower)
+
+    def page_apps(self) -> List[str]:
+        pid = self.page_id()
+        if pid == "catalog":
+            return self.catalog_apps()
+        if pid == "library":
+            return self.library_apps()
+        if pid == "downloads":
+            return [k for k, _c in INSTALL_QUEUE]
+        return []
+
+    def toolbar(self) -> List[str]:
+        """The focusable items above a grid page, as ids."""
+        pid = self.page_id()
+        if pid == "catalog":
+            return ["search"] + [f"cat:{i}" for i in range(len(self.catalog_cats()))] + ["sort"]
+        if pid == "library":
+            items = [f"lib:{i}" for i in range(len(LIBRARY_FILTERS))]
+            if self.library_apps(1):
+                items.append("update_all")
+            return items
+        if pid == "downloads":
+            return ["start", "clear"] if INSTALL_QUEUE else []
+        return []
+
+    def focused(self) -> str | None:
+        """The add-on under the cursor on the current page, if any."""
+        if self.zone != "content":
+            return None
+        pid = self.page_id()
+        if pid == "home":
+            if self.home_zone == "hero":
+                apps = self.carousel()
+                return apps[self.slide % len(apps)] if apps else None
+            apps = self.whats_new()
+            return apps[self.row_idx] if 0 <= self.row_idx < len(apps) else None
+        if self.bar.get(pid):
+            return None
+        apps = self.page_apps()
+        i = self.grid_idx[pid]
+        return apps[i] if 0 <= i < len(apps) else None
+
+    # ---- actions
 
     def show_toast(self, message: str):
         if message:
-            self.toast = message
-            self.toast_time = pygame.time.get_ticks() / 1000.0
+            self.toast, self.toast_time = message, pygame.time.get_ticks() / 1000.0
 
-    def nav(self, dx: int, dy: int):
-        if self.zone == "menu":
-            if dy > 0:
-                self.zone = "tabs"
-            elif dx:
-                self.menu_idx = max(0, min(self.menu_idx + dx, len(self.menu_items()) - 1))
+    def set_page(self, i: int, focus: bool = True):
+        self.page = i % len(LAUNCHER_PAGES)
+        self.side_idx = self.page
+        if focus:
+            self.zone = "content"
+        pid = self.page_id()
+        if pid in self.bar and pid != "home":
+            self.bar[pid] = pid == "downloads" or not self.page_apps()
+
+    def go_side(self):
+        self.zone = "side"
+        self.side_idx = self.page
+
+    def next_slide(self, step: int):
+        n = len(self.carousel())
+        if n:
+            self.slide = (self.slide + step) % n
+        self.slide_time = pygame.time.get_ticks() / 1000.0
+
+    def activate_side(self):
+        ident = self.side_items()[self.side_idx][0]
+        pages = [p for p, _k, _i in LAUNCHER_PAGES]
+        if ident in pages:
+            self.set_page(pages.index(ident))
             return
-        if self.zone == "tabs":
-            if dy < 0:
-                self.zone = "menu"
-            elif dy > 0:
-                self.zone = "row"
-            elif dx:
-                self.tab = (self.tab + dx) % len(self.tabs())
+        if ident == "__collapse__":
+            self.collapsed = not self.is_collapsed()
             return
-        if dy < 0:
-            self.zone = "tabs"
-            return
-        if dx:
-            cat = self.category()
-            self.card[cat] = max(0, min(self.focus_index() + dx, len(self.apps())))
-
-    def switch_tab(self, step: int):
-        self.tab = (self.tab + step) % len(self.tabs())
-        if self.zone == "menu":
-            self.zone = "row"
-
-    # Touch: a tap selects; installing stays a tap on the Install hint (A)
-
-    def touch_menu(self, i: int):
-        self.zone, self.menu_idx = "menu", i
-        self.open_menu_item()
-
-    def touch_tab(self, i: int):
-        self.tab, self.zone = i, "row"
-
-    def touch_card(self, i: int):
-        """First tap selects a card; a tap on the selected one opens its
-        details (or, on View all, the library)."""
-        cat = self.category()
-        if self.zone == "row" and self.focus_index() == i:
-            if i >= len(self.apps()):
-                self.open_library()
-            else:
-                addon_details(self.apps()[i])
-            return
-        self.zone = "row"
-        self.card[cat] = i
-
-    def open_library(self):
-        push_screen(LibraryScreen(self.category(), dashboard=self, app=self.focused()))
-
-    def press_a(self):
-        if self.zone == "menu":
-            self.open_menu_item()
-            return
-        if self.zone == "tabs":
-            self.open_library()
-            return
-        key = self.focused()
-        if key is None:
-            if self.apps():
-                self.open_library()
-        else:
-            addon_install(self, key)
-
-    def press_x(self):
-        key = self.focused()
-        if self.zone == "row" and key:
-            self.show_toast(addon_toggle_queue(key))
-
-    def press_y(self):
-        key = self.focused()
-        if self.zone == "row" and key:
-            addon_details(key)
-
-    def open_menu_item(self):
-        items = self.menu_items()
-        ident = items[max(0, min(self.menu_idx, len(items) - 1))][0]
-        if ident == "__search__":
-            self.search_mode = True
-            self.search_query = ""
-            return
-        # The same actions as the old home screen
-        names = [name for name, _desc in self.items]
+        names = [name for name, _d in self.items]
         if ident in names:
             self.idx = names.index(ident)
             MenuScreen.activate(self)
 
+    def open_search(self):
+        self.search_mode = True
+        self.search_query = ""
+
+    def start_queue(self):
+        if INSTALL_QUEUE:
+            jobs = list(INSTALL_QUEUE)
+            INSTALL_QUEUE.clear()
+            push_screen(RunListScreen(jobs, title=t("installing_from_queue")))
+
+    def press_bar(self):
+        pid = self.page_id()
+        items = self.toolbar()
+        if not items:
+            return
+        ident = items[max(0, min(self.bar_idx[pid], len(items) - 1))]
+        if ident == "search":
+            self.open_search()
+        elif ident.startswith("cat:"):
+            self.cat_filter = int(ident[4:])
+            self.grid_idx[pid] = self.grid_scroll[pid] = 0
+        elif ident == "sort":
+            self.sort = (self.sort + 1) % len(CATALOG_SORTS)
+            self.grid_idx[pid] = self.grid_scroll[pid] = 0
+        elif ident.startswith("lib:"):
+            self.lib_filter = int(ident[4:])
+            self.grid_idx[pid] = self.grid_scroll[pid] = 0
+        elif ident == "update_all":
+            added = 0
+            for a in self.library_apps(1):
+                if not queued(a):
+                    INSTALL_QUEUE.append((a, APPS[a]))
+                    added += 1
+            self.show_toast(t("lib_queued_updates").format(count=added))
+        elif ident == "start":
+            self.start_queue()
+        elif ident == "clear":
+            INSTALL_QUEUE.clear()
+            self.show_toast(t("dl_cleared"))
+
+    def press_a(self):
+        if self.zone == "side":
+            self.activate_side()
+            return
+        pid = self.page_id()
+        if pid != "home" and self.bar.get(pid):
+            self.press_bar()
+            return
+        key = self.focused()
+        if key:
+            addon_install(self, key)
+
+    def press_x(self):
+        if self.zone == "side":
+            self.open_search()
+            return
+        key = self.focused()
+        if key:
+            self.show_toast(addon_toggle_queue(key))
+
+    def press_y(self):
+        key = self.focused()
+        if key:
+            addon_details(key)
+
     def back(self):
-        if self.zone == "menu":
-            self.zone = "tabs"
-        elif self.zone == "tabs":
-            self.zone = "row"
+        if self.zone == "content":
+            pid = self.page_id()
+            if pid == "home" and self.home_zone == "row":
+                self.home_zone = "hero"
+            else:
+                self.go_side()
+
+    # ---- movement
+
+    def nav(self, dx: int, dy: int):
+        if self.zone == "side":
+            items = self.side_items()
+            if dy:
+                self.side_idx = max(0, min(self.side_idx + dy, len(items) - 1))
+                if self.side_idx < len(LAUNCHER_PAGES):  # moving over a page shows it
+                    self.set_page(self.side_idx, focus=False)
+            elif dx > 0:
+                if self.side_idx < len(LAUNCHER_PAGES):
+                    self.set_page(self.side_idx)
+                else:
+                    self.zone = "content"
+            return
+        pid = self.page_id()
+        if pid == "home":
+            self.nav_home(dx, dy)
+        else:
+            self.nav_grid(pid, dx, dy)
+
+    def nav_home(self, dx: int, dy: int):
+        if self.home_zone == "hero":
+            if dy > 0 and self.whats_new():
+                self.home_zone = "row"
+            elif dx < 0 and self.slide == 0:
+                self.go_side()
+            elif dx:
+                self.next_slide(dx)
+            return
+        cols = max(1, getattr(self, "home_cols", 1))
+        rows = getattr(self, "home_rows", 1)
+        n = len(self.whats_new())
+        if dy < 0 and (rows == 1 or self.row_idx < cols):
+            self.home_zone = "hero"
+        elif dy and rows > 1:
+            new = self.row_idx + dy * cols
+            if 0 <= new < n:
+                self.row_idx = new
+            elif dy > 0 and (n - 1) // cols > self.row_idx // cols:
+                self.row_idx = n - 1
+        elif dx < 0 and (self.row_idx == 0 or (rows > 1 and self.row_idx % cols == 0)):
+            self.go_side()
+        elif dx:
+            self.row_idx = max(0, min(self.row_idx + dx, n - 1))
+
+    def nav_grid(self, pid: str, dx: int, dy: int):
+        apps = self.page_apps()
+        items = self.toolbar()
+        if self.bar[pid]:
+            i = self.bar_idx[pid]
+            if dy > 0 and apps:
+                self.bar[pid] = False
+            elif dx < 0 and i == 0:
+                self.go_side()
+            elif dx and items:
+                self.bar_idx[pid] = max(0, min(i + dx, len(items) - 1))
+            return
+        cols = max(1, self.grid_cols[pid])
+        i = self.grid_idx[pid]
+        if not apps:
+            if dy < 0 and items:
+                self.bar[pid] = True
+            elif dx < 0:
+                self.go_side()
+            return
+        if dx < 0 and i % cols == 0:
+            self.go_side()
+            return
+        if dx:
+            new = i + dx
+            if 0 <= new < len(apps) and new // cols == i // cols:
+                self.grid_idx[pid] = new
+        if dy:
+            new = i + dy * cols
+            if dy < 0 and new < 0:
+                if items:
+                    self.bar[pid] = True
+                return
+            if dy > 0 and new >= len(apps) and (len(apps) - 1) // cols > i // cols:
+                new = len(apps) - 1
+            if 0 <= new < len(apps):
+                self.grid_idx[pid] = new
+
+    # ---- touch
+
+    def touch_side(self, i: int):
+        self.zone, self.side_idx = "side", i
+        self.activate_side()
+
+    def touch_slide(self, step: int):
+        self.zone, self.home_zone = "content", "hero"
+        self.next_slide(step)
+
+    def touch_row(self, i: int):
+        if self.zone == "content" and self.home_zone == "row" and self.row_idx == i:
+            addon_details(self.whats_new()[i])
+            return
+        self.zone, self.home_zone, self.row_idx = "content", "row", i
+
+    def touch_bar(self, i: int):
+        pid = self.page_id()
+        self.zone, self.bar[pid], self.bar_idx[pid] = "content", True, i
+        self.press_bar()
+
+    def touch_grid(self, i: int):
+        pid = self.page_id()
+        if self.zone == "content" and not self.bar[pid] and self.grid_idx[pid] == i:
+            apps = self.page_apps()
+            if i < len(apps):
+                addon_details(apps[i])
+            return
+        self.zone, self.bar[pid], self.grid_idx[pid] = "content", False, i
+
+    def touch_press(self, button: int):
+        self.zone = "content"
+        return [TOUCH.press(button)]
+
+    # ---- input
 
     def handle(self, events):
         if self.search_mode:
@@ -4023,23 +4428,22 @@ class DashboardScreen(MenuScreen):
                 if e.key == pygame.K_DOWN:
                     self.nav(0, 1)
                 if e.key in (pygame.K_q, pygame.K_PAGEUP):
-                    self.switch_tab(-1)
+                    self.set_page(self.page - 1)
                 if e.key in (pygame.K_e, pygame.K_PAGEDOWN, pygame.K_TAB):
-                    self.switch_tab(1)
+                    self.set_page(self.page + 1)
                 if e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
                     self.press_a()
                 if e.key == pygame.K_x:
                     self.press_x()
-                if e.key == pygame.K_y:
+                if e.key in (pygame.K_y, pygame.K_a):  # the keyboard hint for Y is A
                     self.press_y()
                 if e.key == pygame.K_SPACE:
-                    push_screen(QueueScreen())
+                    self.set_page(3)
                 if e.key == pygame.K_SLASH:
-                    self.search_mode = True
-                    self.search_query = ""
+                    self.open_search()
                     return
                 if e.key == pygame.K_ESCAPE:
-                    if self.zone == "row":
+                    if self.zone == "side":
                         clean_exit(0)
                     self.back()
             if e.type == pygame.JOYHATMOTION:
@@ -4054,637 +4458,427 @@ class DashboardScreen(MenuScreen):
                 if e.button == BTN_Y:
                     self.press_y()
                 if e.button == BTN_START:
-                    push_screen(QueueScreen())
+                    if self.page_id() == "downloads":
+                        self.start_queue()
+                    else:
+                        self.set_page(3)
                 if e.button == BTN_LB:
-                    self.switch_tab(-1)
+                    self.set_page(self.page - 1)
                 if e.button == BTN_RB:
-                    self.switch_tab(1)
+                    self.set_page(self.page + 1)
                 if e.button == BTN_B:
                     self.back()
 
     def update(self):
         addon_start_pending(self)
+        now = pygame.time.get_ticks() / 1000.0
+        if now - self.slide_time > CAROUSEL_SECONDS:
+            self.next_slide(1)
 
-    # Drawing
+    # ---- drawing
 
     def draw(self):
         draw_background(screen)
         f = UI_FONTS
-        m = S(48)
-        top = S(24)
-        header_h = S(46)
-        now = pygame.time.get_ticks() / 1000.0
-
-        # Header, left: the BUA logo (or name)
-        x = m
-        drew_logo = False
-        if WHEEL_SURF is not None:
-            try:
-                trimmed = WHEEL_SURF.subsurface(WHEEL_SURF.get_bounding_rect()).copy()
-                scale = header_h / trimmed.get_height()
-                logo = pygame.transform.smoothscale(trimmed, (int(trimmed.get_width() * scale), header_h))
-                screen.blit(logo, (x, top))
-                drew_logo = True
-            except Exception:
-                pass
-        if not drew_logo:
-            img = f["hero"].render("BUA", True, FG)
-            screen.blit(img, (x, top + (header_h - img.get_height()) // 2))
-
-        # Header, right: the menu buttons; the focused one shows its name
-        items = self.menu_items()
-        self.menu_idx = max(0, min(self.menu_idx, len(items) - 1))
-        btn = S(44)
-        widths = []
-        for i, (_ident, label, _icon) in enumerate(items):
-            on = self.zone == "menu" and i == self.menu_idx
-            widths.append(btn + S(10) + f["body"].size(label)[0] + S(18) if on else btn)
-        bx = W - m - sum(widths) - S(10) * (len(items) - 1)
-        for i, (ident, label, icon) in enumerate(items):
-            on = self.zone == "menu" and i == self.menu_idx
-            rect = pygame.Rect(bx, top + (header_h - btn) // 2, widths[i], btn)
-            touch_action(self, rect, lambda i=i: self.touch_menu(i))
-            if on:
-                pygame.draw.rect(screen, ACCENT, rect, border_radius=btn // 2)
-                color = ON_ACCENT
-            else:
-                pygame.draw.rect(screen, CARD, rect, border_radius=btn // 2)
-                pygame.draw.rect(screen, DIALOG_BORDER, rect, width=max(1, S(1)), border_radius=btn // 2)
-                color = (240, 96, 96) if ident == t("exit") else ICON_IDLE
-            draw_icon(screen, icon, (rect.x + btn // 2, rect.centery), S(22), color)
-            if on:
-                text = f["body"].render(label, True, ON_ACCENT)
-                screen.blit(text, (rect.x + btn + S(2), rect.centery - text.get_height() // 2))
-            bx += widths[i] + S(10)
-
-        # The category tabs, on their own row: LB, tabs, RB
-        tabs = self.tabs()
-        cat = self.category()
-        stats = (self.stats or {}).get("category_stats", {})
-        glyph_h = S(26)
-        lb_w = draw_button_glyph(pygame.Surface((1, 1), pygame.SRCALPHA), "LB", (0, 0), glyph_h)
-        rb_w = draw_button_glyph(pygame.Surface((1, 1), pygame.SRCALPHA), "RB", (0, 0), glyph_h)
-        tab_h = S(40)
-        avail = (W - 2 * m) - lb_w - rb_w - S(16)
-        # Each tab is as wide as its label in the selected tab's bold font,
-        # whichever tab is selected, so the row never changes width as the
-        # selection moves. If six such tabs don't fit, a smaller bold is used.
-        totals = [len(category_apps(c)) for c, _l in tabs]
-
-        def slot(label: str, total: int, bold: str) -> int:
-            name_w = max(f[bold].size(label)[0], f["body"].size(label)[0])
-            return name_w + S(6) + f["small"].size(str(total))[0] + S(26)
-
-        gaps = S(6) * (len(tabs) - 1)
-        bold = "button"
-        for candidate in ("tile", "button"):
-            if sum(slot(l, n, candidate) for (_c, l), n in zip(tabs, totals)) + gaps <= avail:
-                bold = candidate
-                break
-        labels = []
-        for i, (c, label) in enumerate(tabs):
-            on = i == self.tab
-            name_img = f[bold if on else "body"].render(label, True, ON_ACCENT if on else TEXT_SOFT)
-            count_img = f["small"].render(str(totals[i]), True, ON_ACCENT if on else MUTED)
-            labels.append((name_img, count_img, slot(label, totals[i], bold)))
-        start, end = 0, len(tabs)
-        while sum(w for _n, _c, w in labels[start:end]) + S(6) * (end - start - 1) > avail and end - start > 1:
-            if self.tab - start > end - 1 - self.tab:
-                start += 1
-            else:
-                end -= 1
-        tx = m
-        cy = top + header_h + S(18) + tab_h // 2
-        tx += draw_button_glyph(screen, "LB", (tx + lb_w // 2, cy), glyph_h) + S(8)
-        for i in range(start, end):
-            name_img, count_img, w = labels[i]
-            rect = pygame.Rect(tx, cy - tab_h // 2, w, tab_h)
-            touch_action(self, rect, lambda i=i: self.touch_tab(i))
-            if i == self.tab:
-                pygame.draw.rect(screen, ACCENT, rect, border_radius=tab_h // 2)
-                if self.zone == "tabs":
-                    pygame.draw.rect(screen, FG, rect.inflate(S(8), S(8)), width=max(2, S(2)), border_radius=tab_h // 2 + S(4))
-            content_x = rect.x + (w - name_img.get_width() - S(6) - count_img.get_width()) // 2
-            screen.blit(name_img, (content_x, rect.centery - name_img.get_height() // 2))
-            screen.blit(count_img, (content_x + name_img.get_width() + S(6), rect.centery - count_img.get_height() // 2 + S(1)))
-            tx += w + S(6)
-        draw_button_glyph(screen, "RB", (tx + S(2) + rb_w // 2, cy), glyph_h)
-
-        # The focused add-on, large (or, on View all, the category)
         footer_h = slim_footer_height()
-        hero = pygame.Rect(m, cy + tab_h // 2 + S(18), W - 2 * m, S(236))
-        draw_tile(screen, hero, radius=S(24))
-        apps = self.apps()
-        key = self.focused()
-        pad = S(26)
-        box = pygame.Rect(hero.x + pad, hero.y + pad, hero.h - 2 * pad, hero.h - 2 * pad)
-        tx0 = box.right + S(36)
-        text_w = hero.right - pad - tx0
-        cat_label = dict(tabs).get(cat, cat)
-        line_h = f["body"].get_height() + S(4)
-        if key is None:
-            pygame.draw.rect(screen, LOGO_PANEL, box, border_radius=S(20))
-            draw_icon(screen, HOME_ICONS.get(cat, "games"), box.center, box.w // 2, ACCENT)
-            kicker = f["small"].render(t("lib_categories").upper(), True, ACCENT)
-            lines = ([fit_text(t("dash_view_all_desc").format(category=cat_label), f["body"], text_w)] if apps
-                     else wrap(t("dash_empty_desc"), text_w, f["body"])[:2])
-            block = kicker.get_height() + S(6) + f["display"].get_height() + S(6) + line_h * len(lines)
-            y = box.centery - block // 2
-            screen.blit(kicker, (tx0, y))
-            y += kicker.get_height() + S(6)
-            draw_text(screen, fit_text(cat_label, f["display"], text_w), f["display"], FG, (tx0, y))
-            y += f["display"].get_height() + S(6)
-            for line in lines:
-                draw_text(screen, line, f["body"], TEXT_SOFT, (tx0, y))
-                y += line_h
+        side = self.draw_sidebar(H - footer_h)
+        area = pygame.Rect(side.right + S(32), S(28), W - side.right - S(32) - S(40), H - footer_h - S(28))
+        pid = self.page_id()
+        if pid == "home":
+            self.draw_home(area)
+        elif pid == "catalog":
+            self.draw_catalog(area)
+        elif pid == "library":
+            self.draw_library(area)
         else:
-            hero_img = app_hero(key, hero.size, S(24))
-            if hero_img is not None:
-                screen.blit(hero_img, hero.topleft)
-                screen.blit(hero_fade(hero.size, S(24)), hero.topleft)
-                logo = app_logo(key, (int(box.w * 0.9), int(box.h * 0.9)))
-                if logo is not None:
-                    screen.blit(logo, logo.get_rect(center=box.center))
-                else:
-                    draw_addon_logo(box, key, f["monogram_big"])
-            else:
-                draw_addon_logo(box, key, f["monogram_big"])
-            installed = installed_cached(key)
-            is_queued = queued(key)
-            lines = wrap(DESCRIPTIONS.get(key, ""), text_w, f["body"])[:2]
-            added = added_label(key) if cat == WHATS_NEW else ""
-            chips_h = f["small"].get_height() + S(6) if installed or is_queued or added else 0
-            block = chips_h + f["display"].get_height() + S(6) + line_h * len(lines)
-            y = box.centery - block // 2 + S(4)
-            cx = tx0
-            if installed:
-                chip = draw_chip(screen, t("installed"), f["small"], (cx, y - S(4)), BG, SUCCESS)
-                cx = chip.right + S(8)
-            if is_queued:
-                chip = draw_chip(screen, t("dash_in_queue"), f["small"], (cx, y - S(4)), ON_ACCENT, ACCENT)
-                cx = chip.right + S(8)
-            if added:
-                draw_text(screen, added, f["small"], ACCENT, (cx, y - S(1)))
-            y += chips_h
-            draw_text(screen, fit_text(key, f["display"], text_w), f["display"], FG, (tx0, y))
-            y += f["display"].get_height() + S(6)
-            for line in lines:
-                draw_text(screen, line, f["body"], TEXT_SOFT, (tx0, y))
-                y += line_h
+            self.draw_downloads(area)
 
-        # The category's add-ons in a row, then View all
-        # The row sits centered between the banner and the footer
-        name_h = f["body"].get_height() + S(10)
-        room = H - footer_h - hero.bottom
-        cw = max(S(90), min(S(160), room - 2 * S(20) - name_h))
-        cards_top = hero.bottom + max(S(20), (room - cw - name_h) // 2)
-        gap = S(18)
-        full = max(1, (W - 2 * m + gap) // (cw + gap))
-        count = len(apps) + 1 if apps else 0  # the add-ons and View all; nothing when empty
-        focus = self.focus_index()
-        first = self.first.get(cat, 0)
-        if focus < first:
-            first = focus
-        if focus >= first + full:
-            first = focus - full + 1
-        first = max(0, min(first, max(0, count - full)))
-        self.first[cat] = first
-        cx = m
-        for i in range(first, count):
-            if cx > W:
-                break
-            on = self.zone == "row" and i == focus
-            rect = pygame.Rect(cx, cards_top, cw, cw)
-            touch_action(self, rect, lambda i=i: self.touch_card(i))
-            draw_tile(screen, rect, on, radius=S(18))
-            if i == len(apps):
-                draw_icon(screen, HOME_ICONS.get(cat, "games"), (rect.centerx, rect.centery - S(10)), int(cw * 0.34),
-                          ACCENT if on else ICON_IDLE)
-                more = f["small"].render(f"{len(apps)} {t('addons')}", True, MUTED)
-                screen.blit(more, more.get_rect(center=(rect.centerx, rect.bottom - S(26))))
-                draw_text(screen, fit_text(t("dash_view_all"), f["body"], cw), f["body"], FG if on else TEXT_SOFT,
-                          (rect.x, rect.bottom + S(8)))
-            else:
-                app = apps[i]
-                logo = app_logo(app, (int(cw * 0.62), int(cw * 0.62)))
-                if logo is not None:
-                    screen.blit(logo, logo.get_rect(center=rect.center))
-                else:
-                    mono = pygame.Rect(0, 0, int(cw * 0.55), int(cw * 0.55))
-                    mono.center = rect.center
-                    draw_monogram(screen, mono, app, f["monogram"])
-                if installed_cached(app):
-                    draw_check_badge(screen, (rect.right - S(20), rect.y + S(20)), S(12), SUCCESS)
-                if queued(app):
-                    draw_chip(screen, t("queued"), f["small"], (rect.x + S(10), rect.y + S(10)), ON_ACCENT, ACCENT)
-                draw_text(screen, fit_text(app, f["body"], cw), f["body"], FG if on else TEXT_SOFT,
-                          (rect.x, rect.bottom + S(8)))
-            cx += cw + gap
-
+        now = pygame.time.get_ticks() / 1000.0
         if self.toast and now - self.toast_time < 2.0:
-            draw_toast_at(self.toast, (hero.right - S(22), hero.y + S(22)))
+            draw_toast_at(self.toast, (area.right, S(20)))
 
         status = f"{t('queue')}: {len(INSTALL_QUEUE)}" if INSTALL_QUEUE else ""
-        if self.zone == "menu":
-            hints = f"A={t('hint_open')} | B={t('hint_return')}"
-        elif self.zone == "tabs":
-            hints = f"A={t('dash_open')} | LB+RB={t('dash_category')} | B={t('hint_return')}"
-        elif key is None and not apps:
-            hints = f"LB+RB={t('dash_category')} | START={t('queue')}"
-        elif key is None:
-            hints = f"A={t('dash_open')} | LB+RB={t('dash_category')} | START={t('queue')}"
-        else:
-            a_label = t("dash_reinstall") if installed_cached(key) else t("dash_install")
+        key = self.focused()
+        if self.zone == "side":
+            hints = f"A={t('hint_open')} | X={t('hint_search')} | LB+RB={t('nav_page')}"
+        elif key:
+            a_label = t("lib_update") if update_ready(key) else (
+                t("dash_reinstall") if installed_cached(key) else t("dash_install"))
             x_label = t("dash_remove_queue") if queued(key) else t("dash_add_queue")
-            hints = (f"A={a_label} | X={x_label} | Y={t('dash_details')} | "
-                     f"LB+RB={t('dash_category')} | START={t('queue')}")
+            hints = f"A={a_label} | X={x_label} | Y={t('dash_details')} | LB+RB={t('nav_page')} | START={t('nav_downloads')}"
+        elif self.page_id() != "home" and self.bar.get(self.page_id()) and self.toolbar():
+            hints = f"A={t('hint_select')} | B={t('hint_return')} | LB+RB={t('nav_page')}"
+        else:
+            hints = f"B={t('hint_return')} | LB+RB={t('nav_page')}"
         draw_footer(screen, hints, status, footer_h)
 
         if self.search_mode:
             self.keyboard.draw(screen, self.search_query)
 
-
-class LibraryScreen(BaseScreen):
-    """A category as a library: the categories down the left, the category's
-    add-ons as a grid of cards, and the selected one's details on the right.
-    Opened from the dashboard (its category tabs, or a row's View all card);
-    B goes back to the dashboard on the same category and add-on."""
-
-    FILTERS = ("all", "installed", "not_installed")
-
-    def __init__(self, category: str, dashboard=None, app: str | None = None):
-        self.cats = [c for c, _k in DASH_CATEGORIES]  # every category, empty ones too
-        self.cat_idx = self.cats.index(category) if category in self.cats else 0
-        self.dashboard = dashboard
-        self.zone = "grid"       # "grid" or "side"
-        self.filter = 0
-        self.idx = 0
-        self.scroll_row = 0
-        self.cols = 1
-        self.toast = ""
-        self.toast_time = 0.0
-        self.pending_install = None
-        apps = self.apps()
-        if app in apps:
-            self.idx = apps.index(app)
-
-    def category(self) -> str:
-        return self.cats[self.cat_idx]
-
-    def apps(self) -> List[str]:
-        apps = category_apps(self.category())
-        mode = self.FILTERS[self.filter]
-        if mode == "installed":
-            apps = [a for a in apps if installed_cached(a)]
-        elif mode == "not_installed":
-            apps = [a for a in apps if not installed_cached(a)]
-        return apps
-
-    def focused(self) -> str | None:
-        apps = self.apps()
-        if not apps:
-            return None
-        self.idx = max(0, min(self.idx, len(apps) - 1))
-        return apps[self.idx]
-
-    def set_category(self, i: int):
-        self.cat_idx = i % len(self.cats)
-        self.idx = 0
-        self.scroll_row = 0
-
-    def move(self, dx: int, dy: int):
-        if self.zone == "side":
-            if dy:
-                self.set_category(self.cat_idx + dy)
-            if dx > 0:
-                self.zone = "grid"
-            return
-        apps = self.apps()
-        if not apps:
-            if dx < 0:
-                self.zone = "side"
-            return
-        cols = max(1, self.cols)
-        if dx < 0 and self.idx % cols == 0:
-            self.zone = "side"
-            return
-        if dx:
-            new = self.idx + dx
-            if 0 <= new < len(apps) and new // cols == self.idx // cols:
-                self.idx = new
-        if dy:
-            new = self.idx + dy * cols
-            if dy > 0 and new >= len(apps) and (len(apps) - 1) // cols > self.idx // cols:
-                new = len(apps) - 1
-            if 0 <= new < len(apps):
-                self.idx = new
-
-    def close(self):
-        """Back to the dashboard, on this category and add-on."""
-        dash = self.dashboard
-        if dash is not None:
-            cats = [c for c, _l in dash.tabs()]
-            if self.category() in cats:
-                dash.tab = cats.index(self.category())
-                key = self.focused()
-                full = dash.apps()
-                if key in full:
-                    dash.card[self.category()] = full.index(key)
-                dash.zone = "row"
-        pop_screen()
-
-    def press_a(self):
-        if self.zone == "side":
-            self.zone = "grid"
-            return
-        key = self.focused()
-        if key:
-            addon_install(self, key)
-
-    def press_x(self):
-        key = self.focused()
-        if self.zone == "grid" and key:
-            msg = addon_toggle_queue(key)
-            if msg:
-                self.toast, self.toast_time = msg, pygame.time.get_ticks() / 1000.0
-
-    def press_y(self):
-        self.filter = (self.filter + 1) % len(self.FILTERS)
-        self.idx = 0
-        self.scroll_row = 0
-
-    # Touch: a tap selects; installing is a tap on the Install button
-
-    def touch_category(self, i: int):
-        if i != self.cat_idx:
-            self.set_category(i)
-        self.zone = "grid"
-
-    def touch_card(self, i: int):
-        self.zone, self.idx = "grid", i
-
-    def touch_filter(self, i: int):
-        self.filter, self.idx, self.scroll_row = i, 0, 0
-
-    def touch_grid_then(self, button: int) -> list:
-        self.zone = "grid"
-        return [TOUCH.press(button)]
-
-    def handle(self, events):
-        analog_v, analog_h = process_analog_navigation(events)
-        if analog_v or analog_h:
-            self.move(analog_h, analog_v)
-        for e in events:
-            if e.type == pygame.QUIT:
-                clean_exit(0)
-            if e.type == pygame.KEYDOWN:
-                if e.key == pygame.K_LEFT:
-                    self.move(-1, 0)
-                if e.key == pygame.K_RIGHT:
-                    self.move(1, 0)
-                if e.key == pygame.K_UP:
-                    self.move(0, -1)
-                if e.key == pygame.K_DOWN:
-                    self.move(0, 1)
-                if e.key in (pygame.K_q, pygame.K_PAGEUP):
-                    self.set_category(self.cat_idx - 1)
-                if e.key in (pygame.K_e, pygame.K_PAGEDOWN, pygame.K_TAB):
-                    self.set_category(self.cat_idx + 1)
-                if e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
-                    self.press_a()
-                if e.key == pygame.K_x:
-                    self.press_x()
-                if e.key == pygame.K_y:
-                    self.press_y()
-                if e.key == pygame.K_SPACE:
-                    push_screen(QueueScreen())
-                if e.key == pygame.K_ESCAPE:
-                    self.close()
-                    return
-            if e.type == pygame.JOYHATMOTION:
-                x, y = e.value
-                if x or y:
-                    self.move(x, -y)
-            if e.type == pygame.JOYBUTTONDOWN:
-                if e.button == BTN_A:
-                    self.press_a()
-                if e.button == BTN_X:
-                    self.press_x()
-                if e.button == BTN_Y:
-                    self.press_y()
-                if e.button == BTN_START:
-                    push_screen(QueueScreen())
-                if e.button == BTN_LB:
-                    self.set_category(self.cat_idx - 1)
-                if e.button == BTN_RB:
-                    self.set_category(self.cat_idx + 1)
-                if e.button == BTN_B:
-                    self.close()
-                    return
-
-    def update(self):
-        addon_start_pending(self)
-
-    def draw(self):
-        draw_background(screen)
+    def draw_sidebar(self, bottom: int) -> pygame.Rect:
         f = UI_FONTS
-        footer_h = S(54)
-        body_bottom = H - footer_h
-        now = pygame.time.get_ticks() / 1000.0
-        labels = dict((c, t(k)) for c, k in DASH_CATEGORIES)
-
-        # Left: BUA, then the categories
-        side = pygame.Rect(0, 0, S(250), body_bottom)
-        pygame.draw.rect(screen, PANEL_DARK, side)
+        collapsed = self.is_collapsed()
+        side = pygame.Rect(0, 0, S(84) if collapsed else S(264), bottom)
+        screen.blit(launcher_gradient(side.size, mix(PANEL_DARK, BG_TOP, 0.35), PANEL_DARK, vertical=True), side.topleft)
         pygame.draw.line(screen, LINE, (side.right - 1, 0), (side.right - 1, side.bottom))
-        x, y = S(28), S(28)
-        drew_logo = False
-        if WHEEL_SURF is not None:
-            try:
-                trimmed = WHEEL_SURF.subsurface(WHEEL_SURF.get_bounding_rect()).copy()
-                lh = S(36)
-                logo = pygame.transform.smoothscale(trimmed, (int(trimmed.get_width() * lh / trimmed.get_height()), lh))
-                if logo.get_width() > side.w - 2 * x:
-                    lw = side.w - 2 * x
-                    logo = pygame.transform.smoothscale(trimmed, (lw, int(trimmed.get_height() * lw / trimmed.get_width())))
-                screen.blit(logo, (x, y))
-                y += logo.get_height()
-                drew_logo = True
-            except Exception:
-                pass
-        if not drew_logo:
-            img = f["hero"].render("BUA", True, FG)
-            screen.blit(img, (x, y))
-            y += img.get_height()
-        total_inst = sum(1 for a in APPS if installed_cached(a))
-        info = f["small"].render(f"{total_inst} {t('of')} {len(APPS)} {t('installed').lower()}", True, MUTED)
-        screen.blit(info, (x, y + S(6)))
-        y += info.get_height() + S(30)
-        row_h, pitch = S(44), S(50)
-        for i, c in enumerate(self.cats):
-            rect = pygame.Rect(S(14), y, side.w - S(28), row_h)
-            touch_action(self, rect, lambda i=i: self.touch_category(i))
-            current = i == self.cat_idx
+        pad = S(14)
+        y = S(26)
+        # Logo, or a small mark when collapsed
+        if collapsed:
+            mark = pygame.Rect(0, 0, S(48), S(48))
+            mark.midtop = (side.centerx, y)
+            screen.blit(launcher_gradient(mark.size, mix(ACCENT, FG, 0.2), mix(ACCENT, BG, 0.45), S(12)), mark.topleft)
+            img = f["tile"].render("S", True, ON_ACCENT)
+            screen.blit(img, img.get_rect(center=mark.center))
+            y = mark.bottom + S(26)
+        else:
+            drew = False
+            if WHEEL_SURF is not None:
+                try:
+                    trimmed = WHEEL_SURF.subsurface(WHEEL_SURF.get_bounding_rect()).copy()
+                    lw = side.w - 2 * S(24)
+                    lh = int(trimmed.get_height() * lw / trimmed.get_width())
+                    if lh > S(64):
+                        lh, lw = S(64), int(trimmed.get_width() * S(64) / trimmed.get_height())
+                    logo = pygame.transform.smoothscale(trimmed, (lw, lh))
+                    screen.blit(logo, (S(24), y))
+                    y += lh
+                    drew = True
+                except Exception:
+                    pass
+            if not drew:
+                img = f["hero"].render("SBUA", True, FG)
+                screen.blit(img, (S(24), y))
+                y += img.get_height()
+            y += S(30)
+
+        items = self.side_items()
+        row_h, pitch = S(48), S(56)
+        n_pages = len(LAUNCHER_PAGES)
+        tools = items[n_pages:]
+        tools_top = bottom - S(18) - len(tools) * pitch + (pitch - row_h)
+        for i, (ident, label, icon) in enumerate(items):
+            if i < n_pages:
+                ry = y + i * pitch
+            else:
+                ry = tools_top + (i - n_pages) * pitch
+                if i == n_pages:
+                    pygame.draw.line(screen, LINE, (pad + S(6), ry - S(14)), (side.right - pad - S(6), ry - S(14)))
+            rect = pygame.Rect(pad, ry, side.w - 2 * pad, row_h)
+            touch_action(self, rect, lambda i=i: self.touch_side(i))
+            current = i < n_pages and i == self.page
+            cursor = self.zone == "side" and i == self.side_idx
             if current:
-                pygame.draw.rect(screen, CARD_HI, rect, border_radius=S(10))
-                pygame.draw.rect(screen, ACCENT, (rect.x, rect.y + S(8), S(4), rect.h - S(16)), border_radius=S(2))
-                if self.zone == "side":
-                    pygame.draw.rect(screen, ACCENT, rect, width=max(2, S(2)), border_radius=S(10))
-            count = f["small"].render(str(len(category_apps(c))), True, ACCENT if current else MUTED)
-            screen.blit(count, (rect.right - S(14) - count.get_width(), rect.centery - count.get_height() // 2))
-            name = fit_text(labels.get(c, c), f["body"], rect.w - S(40) - count.get_width())
-            draw_text(screen, name, f["body"], FG if current else TEXT_SOFT, (rect.x + S(16), rect.centery - f["body"].get_height() // 2))
-            y += pitch
+                screen.blit(launcher_gradient(rect.size, mix(CARD_HI, ACCENT, 0.42), mix(CARD_HI, ACCENT, 0.18),
+                                              S(12)), rect.topleft)
+            elif cursor:
+                pygame.draw.rect(screen, CARD_HI, rect, border_radius=S(12))
+            if cursor:
+                pygame.draw.rect(screen, FG, rect, width=max(2, S(2)), border_radius=S(12))
+            color = FG if (current or cursor) else ICON_IDLE
+            if ident == t("exit") and not current:
+                color = (240, 110, 110)
+            isz = S(24)
+            icx = rect.centerx if collapsed else rect.x + S(16) + isz // 2
+            draw_icon(screen, icon, (icx, rect.centery), isz, color)
+            if not collapsed:
+                lx = rect.x + S(16) + isz + S(16)
+                draw_text(screen, fit_text(label, f["tile"] if current else f["body"], rect.right - S(52) - lx),
+                          f["tile"] if current else f["body"], color, (lx, rect.centery - (f["tile"] if current else f["body"]).get_height() // 2))
+            if ident == "downloads" and INSTALL_QUEUE:
+                r = S(12)
+                c = (rect.right - S(22), rect.centery) if not collapsed else (rect.right - S(8), rect.y + S(8))
+                pygame.draw.circle(screen, ACCENT, c, r)
+                img = f["small"].render(str(len(INSTALL_QUEUE)), True, ON_ACCENT)
+                screen.blit(img, img.get_rect(center=c))
+        return side
 
-        # Right: the selected add-on's details
-        panel = pygame.Rect(W - S(360), 0, S(360), body_bottom)
-        pygame.draw.rect(screen, PANEL_DARK, panel)
-        pygame.draw.line(screen, LINE, (panel.x, 0), (panel.x, panel.bottom))
-        key = self.focused()
-        px, pw = panel.x + S(28), panel.w - S(56)
-        py = S(28)
-        if key:
-            box = pygame.Rect(px, py, pw, S(180))
-            hero_img = app_hero(key, box.size, max(6, box.h // 6))
+    def draw_section_title(self, area, y: int, title: str, sub: str = "") -> int:
+        f = UI_FONTS
+        draw_text(screen, title, f["hero"], FG, (area.x, y))
+        y += f["hero"].get_height()
+        if sub:
+            draw_text(screen, fit_text(sub, f["body"], area.w), f["body"], MUTED, (area.x, y + S(2)))
+            y += f["body"].get_height() + S(2)
+        return y
+
+    # Home
+
+    def draw_home(self, area):
+        f = UI_FONTS
+        slides = self.carousel()
+        hero_h = max(S(250), min(S(400) if W >= H else S(560), int(area.h * (0.5 if W >= H else 0.34))))
+        hero = pygame.Rect(area.x, area.y, area.w, hero_h)
+        radius = S(22)
+        if slides:
+            app = slides[self.slide % len(slides)]
+            tint = monogram_color(app)
+            hero_img = app_hero(app, hero.size, radius)
             if hero_img is not None:
-                screen.blit(hero_img, box.topleft)
+                screen.blit(hero_img, hero.topleft)
+                screen.blit(hero_fade(hero.size, radius), hero.topleft)
             else:
-                draw_addon_logo(box, key, f["monogram_big"])
-            py = box.bottom + S(20)
-            kicker = f["small"].render(labels.get(self.category(), self.category()).upper(), True, ACCENT)
-            screen.blit(kicker, (px, py))
-            py += kicker.get_height() + S(6)
-            for line in wrap(key, pw, f["hero"])[:2]:
-                draw_text(screen, line, f["hero"], FG, (px, py))
-                py += f["hero"].get_height()
-            py += S(8)
-            for line in wrap(DESCRIPTIONS.get(key, ""), pw, f["body"])[:4]:
-                draw_text(screen, line, f["body"], TEXT_SOFT, (px, py))
-                py += f["body"].get_height() + S(3)
-            py += S(14)
-            installed = installed_cached(key)
-            status = t("installed") if installed else t("lib_not_installed")
-            if queued(key):
-                status += f"  ·  {t('dash_in_queue')}"
-            rows = [(t("lib_status"), status)]
-            if installed:
-                rows.append((t("last_installed").rstrip(":"), get_last_install_date(key)))
-            updated = script_date(key)
-            if updated:
-                rows.append((t("dash_script_updated"), updated))
-            label_w = max(f["small"].size(r[0])[0] for r in rows) + S(14)
-            for label, value in rows:
-                draw_text(screen, label, f["small"], MUTED, (px, py + S(2)))
-                draw_text(screen, fit_text(value, f["body"], pw - label_w), f["body"], FG, (px + label_w, py))
-                py += f["body"].get_height() + S(8)
-            bh = S(48)
-            second = pygame.Rect(px, body_bottom - S(24) - bh, pw, bh)
-            first = pygame.Rect(px, second.y - S(12) - bh, pw, bh)
-            draw_action_button(first, "A", t("dash_reinstall") if installed else t("dash_install"), True, centered=True)
-            draw_action_button(second, "X", t("dash_remove_queue") if queued(key) else t("dash_add_queue"), False, centered=True)
-            touch_action(self, first, lambda: [TOUCH.press(BTN_A)] if self.zone == "grid" else self.touch_grid_then(BTN_A))
-            touch_action(self, second, lambda: self.touch_grid_then(BTN_X))
+                # The theme's colors, with just a hint of the add-on's own
+                left = mix(mix(BG, BG_TOP, 0.6), tint, 0.06)
+                right = mix(mix(CARD_HI, ACCENT, 0.32), tint, 0.12)
+                screen.blit(launcher_gradient(hero.size, left, right, radius), hero.topleft)
+            if self.zone == "content" and self.home_zone == "hero":
+                pygame.draw.rect(screen, FG, hero, width=max(2, S(3)), border_radius=radius)
 
-        # Middle: the category name, the filter, and the grid
-        gx0, gx1 = side.right + S(28), panel.x - S(24)
-        gy = S(28)
-        cat_label = labels.get(self.category(), self.category())
-        title = f["hero"].render(cat_label, True, FG)
-        all_apps = category_apps(self.category())
-        inst = sum(1 for a in all_apps if installed_cached(a))
-        sub = f["small"].render(t("dash_installed_of").format(installed=inst, total=len(all_apps)), True, MUTED)
-        # The filter chips on the right; Y cycles them
-        chips = [t("lib_all"), t("installed"), t("lib_not_installed")]
-        chip_imgs = [f["small"].render(c, True, BG if i == self.filter else TEXT_SOFT) for i, c in enumerate(chips)]
-        chip_h = f["small"].get_height() + S(14)
-        cx = gx1
-        chip_rects = []
-        for img in reversed(chip_imgs):
-            w = img.get_width() + S(28)
-            cx -= w
-            chip_rects.insert(0, pygame.Rect(cx, gy + (title.get_height() - chip_h) // 2, w, chip_h))
-            cx -= S(8)
-        y_w = draw_button_glyph(pygame.Surface((1, 1), pygame.SRCALPHA), "Y", (0, 0), S(24))
-        draw_button_glyph(screen, "Y", (cx - y_w // 2 - S(2), gy + title.get_height() // 2), S(24))
-        for i, (rect, img) in enumerate(zip(chip_rects, chip_imgs)):
-            touch_action(self, rect, lambda i=i: self.touch_filter(i))
-            if i == self.filter:
-                pygame.draw.rect(screen, FG, rect, border_radius=rect.h // 2)
+            # Poster on the right (room permitting)
+            pad = S(32)
+            poster_w = int(hero.h * 0.62) if hero.w > S(760) else 0
+            if poster_w:
+                # Below the arrows (centered S(36) down, S(21) radius), with a gap
+                top = hero.y + S(36) + S(21) + S(16)
+                poster = pygame.Rect(0, 0, poster_w, hero.bottom - S(32) - top)
+                poster.topright = (hero.right - S(40), top)
+                shadow = pygame.Surface(poster.size, pygame.SRCALPHA)
+                pygame.draw.rect(shadow, (0, 0, 0, 120), shadow.get_rect(), border_radius=S(16))
+                screen.blit(shadow, poster.move(S(4), S(8)))
+                screen.blit(launcher_gradient(poster.size, mix(mix(CARD_HI, ACCENT, 0.22), tint, 0.12),
+                                              mix(CARD, BG, 0.4), S(16), vertical=True), poster.topleft)
+                side = min(poster.w, poster.h)
+                logo = app_logo(app, (int(side * 0.8), int(side * 0.8)))
+                if logo is not None:
+                    screen.blit(logo, logo.get_rect(center=poster.center))
+                else:
+                    mono = pygame.Rect(0, 0, int(side * 0.62), int(side * 0.62))
+                    mono.center = poster.center
+                    draw_monogram(screen, mono, app, f["monogram_big"])
+
+            # Slide dots, top left; arrows top right
+            dx = hero.x + pad
+            dy = hero.y + S(26)
+            for i in range(len(slides)):
+                w = S(44) if i == self.slide % len(slides) else S(24)
+                seg = pygame.Rect(dx, dy, w, S(5))
+                pygame.draw.rect(screen, FG if i == self.slide % len(slides) else mix(FG, BG, 0.6), seg,
+                                 border_radius=seg.h // 2)
+                dx += w + S(8)
+            for n, (icon, step) in enumerate((("chevron_left", -1), ("chevron_right", 1))):
+                c = (hero.right - S(40) - (1 - n) * S(52), hero.y + S(36))
+                if poster_w:
+                    c = (c[0], c[1])
+                r = S(21)
+                circ = pygame.Surface((2 * r, 2 * r), pygame.SRCALPHA)
+                pygame.draw.circle(circ, (*BG, 170), (r, r), r)
+                screen.blit(circ, (c[0] - r, c[1] - r))
+                draw_icon(screen, icon, c, S(20), FG)
+                touch_action(self, pygame.Rect(c[0] - r, c[1] - r, 2 * r, 2 * r), lambda s=step: self.touch_slide(s))
+
+            # Text block, bottom left
+            text_right = (hero.right - S(40) - poster_w - S(32)) if poster_w else hero.right - pad
+            tw = text_right - (hero.x + pad)
+            lines = wrap(DESCRIPTIONS.get(app, ""), tw, f["body"])[:2]
+            btn_h = S(46)
+            block = (f["small"].get_height() + S(8) + f["display"].get_height() + S(4) +
+                     f["body"].get_height() + S(10) + len(lines) * (f["body"].get_height() + S(3)) + S(16) + btn_h)
+            y = hero.bottom - pad - block
+            # Kicker: NEW · Added <date>
+            kx = hero.x + pad
+            pygame.draw.circle(screen, (255, 92, 120), (kx + S(5), y + f["small"].get_height() // 2), S(5))
+            kick = f["button"].render(t("home_new").upper(), True, (255, 120, 140))
+            screen.blit(kick, (kx + S(16), y))
+            added = added_label(app)
+            if added:
+                img = f["small"].render(f"·  {added}", True, FG)
+                screen.blit(img, (kx + S(16) + kick.get_width() + S(10), y + (kick.get_height() - img.get_height()) // 2))
+            y += f["small"].get_height() + S(8)
+            draw_text(screen, fit_text(app, f["display"], tw), f["display"], FG, (kx, y))
+            y += f["display"].get_height() + S(4)
+            cat = app_category_label(app)
+            if cat:
+                draw_text(screen, cat, f["body"], ACCENT, (kx, y))
+            y += f["body"].get_height() + S(10)
+            for line in lines:
+                draw_text(screen, line, f["body"], TEXT_SOFT, (kx, y))
+                y += f["body"].get_height() + S(3)
+            y += S(16)
+            label = t("lib_update") if update_ready(app) else (
+                t("dash_reinstall") if installed_cached(app) else t("dash_install"))
+            b1 = pygame.Rect(kx, y, action_button_width(label, h=btn_h) + S(8), btn_h)
+            draw_action_button(b1, "A", label, True, centered=True)
+            touch_action(self, b1, lambda: self.touch_press(BTN_A))
+            label2 = t("dash_details")
+            b2 = pygame.Rect(b1.right + S(14), y, action_button_width(label2, h=btn_h) + S(8), btn_h)
+            draw_action_button(b2, "Y", label2, False, centered=True)
+            touch_action(self, b2, lambda: self.touch_press(BTN_Y))
+            if installed_cached(app):
+                draw_chip(screen, t("installed"), f["small"], (b2.right + S(14), b2.centery - S(12)), BG, SUCCESS)
+
+        # What's New: recently updated add-ons
+        y = hero.bottom + S(26)
+        row = self.whats_new()
+        y = self.draw_section_title(area, y, t("home_whats_new"))
+        sub = t("home_whats_new_desc") if row else t("home_loading")
+        draw_text(screen, sub, f["body"], MUTED, (area.x, y + S(2)))
+        y += f["body"].get_height() + S(16)
+        if not row:
+            return
+        room = area.bottom - y - S(8)
+        gap = S(22)
+        cw = max(S(100), min(S(190), room - poster_height(0)))
+        cols = max(1, (area.w + gap) // (cw + gap))
+        ch = poster_height(cw)
+        rows = max(1, min(math.ceil(len(row) / cols), (room + gap) // (ch + gap)))
+        self.home_cols, self.home_rows = cols, rows
+        per_page = cols * rows
+        self.row_idx = max(0, min(self.row_idx, len(row) - 1))
+        if self.row_idx < self.row_first:
+            self.row_first = self.row_idx - self.row_idx % cols
+        if self.row_idx >= self.row_first + per_page:
+            self.row_first = (self.row_idx // cols - rows + 1) * cols
+        self.row_first = max(0, self.row_first)
+        for n, i in enumerate(range(self.row_first, min(len(row), self.row_first + per_page))):
+            r, c = divmod(n, cols)
+            app = row[i]
+            rect = pygame.Rect(area.x + c * (cw + gap), y + r * (ch + gap), cw, ch)
+            touch_action(self, rect, lambda i=i: self.touch_row(i))
+            on = self.zone == "content" and self.home_zone == "row" and i == self.row_idx
+            sub = t("updated_on").format(date=nice_date(script_date(app)))
+            draw_poster(rect, app, on, sub, t("lib_update") if update_ready(app) else "")
+        # "1 of N" pager on the right of the title
+        pages = math.ceil(len(row) / per_page)
+        if pages > 1:
+            img = f["small"].render(f"{self.row_first // per_page + 1} {t('of')} {pages}", True, MUTED)
+            screen.blit(img, (area.right - img.get_width(), y - f["body"].get_height() - S(16) - f["hero"].get_height() // 2))
+
+    # Catalog, Library, Downloads
+
+    def draw_chip_row(self, pid: str, x: int, y: int, right: int, chips: List[Tuple[str, str, bool]]) -> int:
+        """Chips (id, label, active) in a row from x; the toolbar cursor is
+        outlined. Returns the row's height."""
+        f = UI_FONTS
+        h = f["body"].get_height() + S(16)
+        items = self.toolbar()
+        sel = items[self.bar_idx[pid]] if self.bar.get(pid) and self.zone == "content" and items else None
+        # Scroll the row so the cursor stays in view
+        widths = [f["body"].size(label)[0] + S(30) + (S(26) if ident == "search" else 0) for ident, label, _a in chips]
+        start = 0
+        if sel in [c[0] for c in chips]:
+            k = [c[0] for c in chips].index(sel)
+            while start < k and x + sum(widths[start:k + 1]) + S(10) * (k - start) > right:
+                start += 1
+        cx = x
+        for n in range(start, len(chips)):
+            ident, label, active = chips[n]
+            w = widths[n]
+            if cx + w > right:
+                break
+            rect = pygame.Rect(cx, y, w, h)
+            touch_action(self, rect, lambda i=items.index(ident): self.touch_bar(i))
+            if active:
+                pygame.draw.rect(screen, ACCENT, rect, border_radius=h // 2)
             else:
-                pygame.draw.rect(screen, DIALOG_BORDER, rect, width=max(1, S(1)), border_radius=rect.h // 2)
-            screen.blit(img, img.get_rect(center=rect.center))
-        title_room = cx - y_w - S(24) - gx0
-        draw_text(screen, fit_text(cat_label, f["hero"], title_room), f["hero"], FG, (gx0, gy))
-        draw_text(screen, sub.get_width() <= title_room and t("dash_installed_of").format(installed=inst, total=len(all_apps)) or "",
-                  f["small"], MUTED, (gx0, gy + title.get_height() + S(2)))
+                pygame.draw.rect(screen, CARD, rect, border_radius=h // 2)
+                pygame.draw.rect(screen, DIALOG_BORDER, rect, width=max(1, S(1)), border_radius=h // 2)
+            if ident == sel:
+                pygame.draw.rect(screen, FG, rect.inflate(S(8), S(8)), width=max(2, S(2)), border_radius=h // 2 + S(4))
+            color = ON_ACCENT if active else FG
+            tx = rect.x + S(15)
+            if ident == "search":
+                draw_icon(screen, "search", (tx + S(9), rect.centery), S(18), color)
+                tx += S(26)
+            draw_text(screen, label, f["body"], color, (tx, rect.centery - f["body"].get_height() // 2))
+            cx += w + S(10)
+        return h
 
-        apps = self.apps()
-        grid_top = gy + title.get_height() + sub.get_height() + S(22)
-        gap = S(14)
-        grid_w = gx1 - gx0
-        cols = max(1, (grid_w + gap) // (S(250) + gap))
-        self.cols = cols
-        card_w = (grid_w - (cols - 1) * gap) // cols
-        card_h = S(76)
-        rows_visible = max(1, (body_bottom - S(20) - grid_top + gap) // (card_h + gap))
+    def draw_grid(self, pid: str, area, top: int, apps: List[str], subtitle, badge=None, empty: str = ""):
+        f = UI_FONTS
         if not apps:
-            draw_text(screen, t("no_addons_category"), f["body"], MUTED, (gx0, grid_top))
-        else:
-            total_rows = math.ceil(len(apps) / cols)
-            sel_row = self.idx // cols
-            if sel_row < self.scroll_row:
-                self.scroll_row = sel_row
-            if sel_row >= self.scroll_row + rows_visible:
-                self.scroll_row = sel_row - rows_visible + 1
-            self.scroll_row = max(0, min(self.scroll_row, max(0, total_rows - rows_visible)))
-            first_i = self.scroll_row * cols
-            for i in range(first_i, min(len(apps), first_i + rows_visible * cols)):
-                r, c = divmod(i - first_i, cols)
-                rect = pygame.Rect(gx0 + c * (card_w + gap), grid_top + r * (card_h + gap), card_w, card_h)
-                touch_action(self, rect, lambda i=i: self.touch_card(i))
-                app = apps[i]
-                on = self.zone == "grid" and i == self.idx
-                draw_tile(screen, rect, on, radius=S(16))
-                icon = pygame.Rect(rect.x + S(12), rect.centery - S(26), S(52), S(52))
-                draw_addon_logo(icon, app, f["monogram_small"])
-                tx = icon.right + S(14)
-                tw = rect.right - S(14) - tx
-                name_w = tw
-                badges = []
-                if installed_cached(app):
-                    badges.append("installed")
-                if queued(app):
-                    badges.append("queued")
-                name_w -= S(26) * len(badges)
-                ny = rect.centery - f["tile"].get_height() // 2
-                name = fit_text(app, f["tile"], name_w)
-                draw_text(screen, name, f["tile"], FG, (tx, ny))
-                bxx = tx + f["tile"].size(name)[0] + S(16)
-                for b in badges:
-                    color = SUCCESS if b == "installed" else ACCENT
-                    if b == "installed":
-                        draw_check_badge(screen, (bxx, ny + f["tile"].get_height() // 2), S(10), color)
-                    else:
-                        pygame.draw.circle(screen, color, (bxx, ny + f["tile"].get_height() // 2), S(7))
-                    bxx += S(26)
-            if total_rows > rows_visible:
-                track = pygame.Rect(gx1 + S(10), grid_top, S(4), rows_visible * (card_h + gap) - gap)
-                pygame.draw.rect(screen, CARD, track, border_radius=track.w // 2)
-                thumb = track.copy()
-                thumb.h = max(S(24), track.h * rows_visible // total_rows)
-                thumb.y = track.y + (track.h - thumb.h) * self.scroll_row // max(1, total_rows - rows_visible)
-                pygame.draw.rect(screen, MUTED, thumb, border_radius=track.w // 2)
+            for i, line in enumerate(wrap(empty, area.w, f["body"])[:3]):
+                draw_text(screen, line, f["body"], MUTED, (area.x, top + i * (f["body"].get_height() + S(4))))
+            return
+        gap_x, gap_y = S(20), S(20)
+        target = S(132)
+        cols = max(2, (area.w + gap_x) // (target + gap_x))
+        cw = (area.w - (cols - 1) * gap_x) // cols
+        ch = poster_height(cw)
+        self.grid_cols[pid] = cols
+        rows_vis = max(1, (area.bottom - top + gap_y) // (ch + gap_y))
+        total_rows = math.ceil(len(apps) / cols)
+        i = max(0, min(self.grid_idx[pid], len(apps) - 1))
+        self.grid_idx[pid] = i
+        sel_row = i // cols
+        scroll = self.grid_scroll[pid]
+        if sel_row < scroll:
+            scroll = sel_row
+        if sel_row >= scroll + rows_vis:
+            scroll = sel_row - rows_vis + 1
+        scroll = max(0, min(scroll, max(0, total_rows - rows_vis)))
+        self.grid_scroll[pid] = scroll
+        first = scroll * cols
+        for n in range(first, min(len(apps), first + rows_vis * cols)):
+            r, c = divmod(n - first, cols)
+            rect = pygame.Rect(area.x + c * (cw + gap_x), top + r * (ch + gap_y), cw, ch)
+            touch_action(self, rect, lambda n=n: self.touch_grid(n))
+            app = apps[n]
+            on = self.zone == "content" and not self.bar[pid] and n == i
+            draw_poster(rect, app, on, subtitle(app), badge(app) if badge else "")
+        if total_rows > rows_vis:
+            track = pygame.Rect(area.right + S(14), top, S(4), rows_vis * (ch + gap_y) - gap_y)
+            pygame.draw.rect(screen, CARD, track, border_radius=track.w // 2)
+            thumb = track.copy()
+            thumb.h = max(S(24), track.h * rows_vis // total_rows)
+            thumb.y = track.y + (track.h - thumb.h) * scroll // max(1, total_rows - rows_vis)
+            pygame.draw.rect(screen, MUTED, thumb, border_radius=track.w // 2)
 
-        if self.toast and now - self.toast_time < 2.0:
-            draw_toast_at(self.toast, (gx1, S(24)))
+    def draw_catalog(self, area):
+        f = UI_FONTS
+        apps = self.catalog_apps()
+        y = self.draw_section_title(area, area.y, t("nav_catalog"), t("catalog_desc"))
+        y += S(18)
+        chips = [("search", t("search"), False)]
+        chips += [(f"cat:{i}", label, i == self.cat_filter) for i, (_c, label) in enumerate(self.catalog_cats())]
+        sort_label = f"{t('sort_label')}: {t(CATALOG_SORTS[self.sort])}"
+        sort_w = f["body"].size(sort_label)[0] + S(30)
+        h = self.draw_chip_row("catalog", area.x, y, area.right - sort_w - S(16), chips)
+        self.draw_chip_row("catalog", area.right - sort_w, y, area.right + S(1), [("sort", sort_label, False)])
+        y += h + S(16)
+        count = f["small"].render(t("catalog_count").format(count=len(apps)), True, MUTED)
+        screen.blit(count, (area.x, y))
+        y += count.get_height() + S(12)
 
-        status = f"{t('queue')}: {len(INSTALL_QUEUE)}" if INSTALL_QUEUE else ""
-        if self.zone == "side":
-            hints = f"A={t('hint_open')} | LB+RB={t('dash_category')} | B={t('hint_return')}"
-        else:
-            hints = (f"A={t('dash_install')} | X={t('dash_add_queue')} | Y={t('lib_filter')} | "
-                     f"LB+RB={t('dash_category')} | START={t('queue')} | B={t('hint_return')}")
-        draw_footer(screen, hints, status)
+        def sub(a):
+            return app_category_label(a) or (t("updated_on").format(date=nice_date(script_date(a))) if script_date(a) else "")
+        self.draw_grid("catalog", area, y, apps, sub,
+                       lambda a: t("lib_update") if update_ready(a) else "")
+
+    def draw_library(self, area):
+        installed = self.library_apps(0)
+        y = self.draw_section_title(area, area.y, t("nav_library"),
+                                    t("library_desc").format(count=len(installed)))
+        y += S(18)
+        chips = []
+        for i, key in enumerate(LIBRARY_FILTERS):
+            chips.append((f"lib:{i}", f"{t(key)}  {len(self.library_apps(i))}", i == self.lib_filter))
+        ready = self.library_apps(1)
+        if ready:
+            chips.append(("update_all", t("lib_update_all").format(count=len(ready)), True))
+        h = self.draw_chip_row("library", area.x, y, area.right, chips)
+        y += h + S(24)
+        mode = LIBRARY_FILTERS[self.lib_filter]
+        empty = {"lib_installed": t("lib_empty"), "lib_update_ready": t("lib_no_updates"),
+                 "dash_in_queue": t("dl_empty")}[mode]
+
+        def sub(a):
+            d = last_install_cached(a)
+            return t("lib_installed_on").format(date=nice_date(d)) if d else app_category_label(a)
+        self.draw_grid("library", area, y, self.library_apps(), sub,
+                       lambda a: t("lib_update") if update_ready(a) else "", empty)
+
+    def draw_downloads(self, area):
+        jobs = [k for k, _c in INSTALL_QUEUE]
+        y = self.draw_section_title(area, area.y, t("nav_downloads"),
+                                    t("dl_desc").format(count=len(jobs)) if jobs else t("dl_empty"))
+        y += S(18)
+        if jobs:
+            chips = [("start", t("dl_start"), True), ("clear", t("dl_clear"), False)]
+            h = self.draw_chip_row("downloads", area.x, y, area.right, chips)
+            y += h + S(24)
+        self.draw_grid("downloads", area, y, jobs,
+                       lambda a: app_category_label(a), None, t("dl_empty_hint"))
 
 
 class ConfirmDialog(BaseScreen):
@@ -9037,7 +9231,7 @@ def pop_screen():
 
 
 def main():
-    push_screen(DashboardScreen())
+    push_screen(LauncherScreen())
 
     # Check for controller mapping before showing changelog
     if not _apply_saved_button_map_if_any():
