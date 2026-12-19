@@ -13,7 +13,8 @@
 
 **SBUA is a fork of [Batocera Unofficial Add-Ons (BUA)](https://github.com/batocera-unofficial-addons/batocera-unofficial-addons): the same add-ons and app, with its own look and extras.**  
 **Unofficial add-ons for Batocera, in no way affiliated with the Batocera development team or with BUA! Install at your own risk.**  
-**You will find no support in the official Batocera Discord.**
+**You will find no support in the official Batocera Discord.**  
+**Heavy AI Use Involved in this project.**
 
 **Contributions welcome — please provide evidence of your addition working to speed up the process.**
 
