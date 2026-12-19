@@ -83,6 +83,10 @@
   "Riverhorse": [
    "thenotoriousfox/riverhorse"
   ],
+  "SPELUNKR": [
+   "Weigh13/spelunkr-pc",
+   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages"
+  ],
   "ShadPS4": [
    "AzaharPlus/shadPS4Plus@SHAD_PS4_PLUS_0_12_0_A"
   ],
@@ -207,6 +211,13 @@
    "prerelease": false,
    "published_at": "2026-11-27T18:08:27Z",
    "tag": "v1.7.2"
+  },
+  "Weigh13/spelunkr-pc": {
+   "assets_updated_at": "2026-12-15T21:56:42Z",
+   "id": 483939147,
+   "prerelease": false,
+   "published_at": "2026-12-15T21:53:05Z",
+   "tag": "v1.1.1"
   },
   "batocera-unofficial-addons/batocera-unofficial-addons@AppImages": {
    "assets": {
