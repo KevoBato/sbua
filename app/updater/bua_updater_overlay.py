@@ -241,7 +241,7 @@ def describe(found: Dict) -> Tuple[str, bool, str]:
     if found["flatpaks"]:
         reasons.append(tr("updater_flatpak_update", "Flatpak update"))
     if not reasons:
-        return t("up_to_date"), False, ""
+        return tr("updater_up_to_date", "Up to date"), False, ""
     detail = ""
     if (found["script"] or found["releases"]) and not found.get("keeps_settings", True):
         detail = tr("updater_may_reset", "reinstalling may reset its settings")
@@ -251,6 +251,16 @@ def describe(found: Dict) -> Tuple[str, bool, str]:
 # ------------------------------
 # The Updater screen
 # ------------------------------
+
+ADDONS_ROOT = "/userdata/system/add-ons"
+
+
+def _has_files(path: str) -> bool:
+    for _root, _dirs, files in os.walk(path):
+        if files:
+            return True
+    return False
+
 
 GITHUB_CACHE: Dict[str, tuple] = {}
 
@@ -274,7 +284,13 @@ class UpdaterScreen(BaseScreen):
         self._start_scan()
 
     def _installed_apps(self) -> List[str]:
+        """Installed by SBUA's history, a folder named after the add-on, or
+        its folder from updates.json (spelunkr for SPELUNKR) holding files."""
         names = {k for k in APPS if is_installed(k)} | set(scan_installed_addons_directory())
+        for app, entry in (_UPDATES or {}).items():
+            folder = entry.get("folder")
+            if app in APPS and folder and _has_files(os.path.join(ADDONS_ROOT, folder)):
+                names.add(app)
         return sorted((n for n in names if n in APPS), key=str.lower)
 
     def _start_scan(self):

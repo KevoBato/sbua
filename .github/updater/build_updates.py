@@ -15,6 +15,9 @@ For every add-on in app/apps_x86.json it records:
                  new, a "label" to show (a tag) and "since", when this
                  file first had that id
   flatpaks       Flatpak app ids, which boxes check themselves
+  folder         the add-on's own folder in the repo, which is also its
+                 folder in /userdata/system/add-ons: boxes count the add-on
+                 as installed when that folder has files
 
 A box records "script" and every source "id" when an add-on installs, and
 offers an update when any of them differs on a later scan, unless the add-on
@@ -369,6 +372,9 @@ def main() -> int:
         record = {"keeps_settings": True}
         installers = installer_paths(entry)
         if installers:
+            own = [p.split("/", 1)[0] for p in installers if folder_count[p.split("/", 1)[0]] == 1]
+            if own:
+                record["folder"] = own[0]
             files = sorted({f for path in installers
                             for f in script_files(path, folder_count[path.split("/", 1)[0]] == 1)})
             if files:

@@ -1,6 +1,7 @@
 {
  "apps": {
   "7zip": {
+   "folder": "7zip",
    "keeps_settings": true,
    "script": "814a63dabb140cec",
    "script_since": "2026-11-28T05:11:23Z",
@@ -13,12 +14,14 @@
    "sources": {}
   },
   "Amazon Luna": {
+   "folder": "amazonluna",
    "keeps_settings": true,
    "script": "38a6c4a40beccb2b",
    "script_since": "2026-12-08T02:05:14Z",
    "sources": {}
   },
   "Android": {
+   "folder": "lunaria",
    "keeps_settings": true,
    "script": "a8b2ab1a21fb0217",
    "script_since": "2026-12-19T03:47:53Z",
@@ -31,6 +34,7 @@
    }
   },
   "Arcade Manager": {
+   "folder": "arcademanager",
    "keeps_settings": true,
    "script": "de0fe35d4d7b430c",
    "script_since": "2026-11-28T04:12:14Z",
@@ -61,6 +65,7 @@
    "sources": {}
   },
   "AzaharPlus": {
+   "folder": "azaharplus",
    "keeps_settings": false,
    "script": "b2601e285c9aa889",
    "script_since": "2026-12-14T12:52:25Z",
@@ -73,6 +78,7 @@
    }
   },
   "Boot to Other OS": {
+   "folder": "bootos",
    "keeps_settings": true,
    "script": "0d5084bc3e9766ec",
    "script_since": "2026-12-12T18:02:06Z",
@@ -82,12 +88,14 @@
    "flatpaks": [
     "com.usebottles.bottles"
    ],
+   "folder": "bottles",
    "keeps_settings": true,
    "script": "ff5ac221defef13b",
    "script_since": "2026-11-28T03:18:20Z",
    "sources": {}
   },
   "Brave": {
+   "folder": "brave",
    "keeps_settings": true,
    "script": "df2f021fd2d60731",
    "script_since": "2026-12-19T03:47:53Z",
@@ -118,6 +126,7 @@
    "sources": {}
   },
   "Chiaki": {
+   "folder": "chiaki",
    "keeps_settings": true,
    "script": "a99588d8b823e147",
    "script_since": "2026-12-08T02:05:14Z",
@@ -130,6 +139,7 @@
    }
   },
   "Chrome": {
+   "folder": "chrome",
    "keeps_settings": true,
    "script": "7a8c9785e56d9c3c",
    "script_since": "2026-12-08T02:05:14Z",
@@ -142,6 +152,7 @@
    }
   },
   "Conty": {
+   "folder": "conty",
    "keeps_settings": true,
    "script": "cb8c8c30c19ae502",
    "script_since": "2026-11-28T03:18:20Z",
@@ -154,12 +165,14 @@
    }
   },
   "Custom Wine": {
+   "folder": "wine-custom",
    "keeps_settings": true,
    "script": "1fdd233256b2f26a",
    "script_since": "2026-12-08T02:05:14Z",
    "sources": {}
   },
   "Dark Mode": {
+   "folder": "dark",
    "keeps_settings": true,
    "script": "c97904b21396d77b",
    "script_since": "2026-11-28T03:18:20Z",
@@ -178,6 +191,7 @@
    }
   },
   "Eglantine (Switch 2)": {
+   "folder": "eglantine",
    "keeps_settings": true,
    "script": "9c76eed420359cec",
    "script_since": "2026-12-12T22:30:19Z",
@@ -201,6 +215,7 @@
    "sources": {}
   },
   "Extras": {
+   "folder": "extra",
    "keeps_settings": true,
    "script": "f24927b2d21159ee",
    "script_since": "2025-05-22T16:48:53Z",
@@ -213,18 +228,21 @@
    }
   },
   "F1": {
+   "folder": "f1",
    "keeps_settings": true,
    "script": "2ac8d5b5c6f7cf7e",
    "script_since": "2026-12-19T06:37:31Z",
    "sources": {}
   },
   "FileZilla": {
+   "folder": "filezilla",
    "keeps_settings": true,
    "script": "aa56d776b31827e7",
    "script_since": "2026-11-03T21:50:41Z",
    "sources": {}
   },
   "Firefox": {
+   "folder": "firefox",
    "keeps_settings": true,
    "script": "63eb325462407a6e",
    "script_since": "2026-11-28T04:44:07Z",
@@ -237,18 +255,21 @@
    }
   },
   "Firewall": {
+   "folder": "firewall",
    "keeps_settings": true,
    "script": "48d304a463f05499",
    "script_since": "2026-12-19T04:26:28Z",
    "sources": {}
   },
   "Flathub": {
+   "folder": "flathub",
    "keeps_settings": true,
    "script": "2c0acb31b801bcb7",
    "script_since": "2026-12-08T02:05:14Z",
    "sources": {}
   },
   "FreeTube": {
+   "folder": "freetube",
    "keeps_settings": true,
    "script": "ed40c17318f7409b",
    "script_since": "2026-12-19T03:47:53Z",
@@ -261,6 +282,7 @@
    }
   },
   "GParted": {
+   "folder": "gparted",
    "keeps_settings": true,
    "script": "c32bb1a5ce87971b",
    "script_since": "2026-12-19T03:47:53Z",
@@ -273,6 +295,7 @@
    }
   },
   "Game Content Manager (GCM)": {
+   "folder": "gcm",
    "keeps_settings": true,
    "script": "013f62bd5eaa7e51",
    "script_since": "2026-12-19T03:47:53Z",
@@ -285,12 +308,14 @@
    }
   },
   "Gamescope": {
+   "folder": "gamescope",
    "keeps_settings": true,
    "script": "74de4cc3d022e38f",
    "script_since": "2026-11-03T21:50:41Z",
    "sources": {}
   },
   "Greenlight": {
+   "folder": "greenlight",
    "keeps_settings": true,
    "script": "4f109e1dd28561e8",
    "script_since": "2026-11-28T05:11:23Z",
@@ -303,6 +328,7 @@
    }
   },
   "Heroic": {
+   "folder": "heroic",
    "keeps_settings": false,
    "script": "26a03638e41ee1e4",
    "script_since": "2026-12-19T03:47:53Z",
@@ -315,6 +341,7 @@
    }
   },
   "IPTV Nator": {
+   "folder": "iptvnator",
    "keeps_settings": true,
    "script": "c8969c5f30378371",
    "script_since": "2026-12-19T03:47:53Z",
@@ -330,6 +357,7 @@
    "flatpaks": [
     "io.github.input_leap.input-leap"
    ],
+   "folder": "inputleap",
    "keeps_settings": true,
    "script": "67094576cc8293b1",
    "script_since": "2026-12-08T02:05:14Z",
@@ -339,18 +367,21 @@
    "flatpaks": [
     "io.itch.itch"
    ],
+   "folder": "itchio",
    "keeps_settings": true,
    "script": "05bb59b521d3beef",
    "script_since": "2026-12-08T02:05:14Z",
    "sources": {}
   },
   "JDownloader": {
+   "folder": "jdownloader",
    "keeps_settings": true,
    "script": "c4c15c4af5f709c5",
    "script_since": "2026-12-08T02:05:14Z",
    "sources": {}
   },
   "Java Runtime": {
+   "folder": "java",
    "keeps_settings": true,
    "script": "035b62f86e465390",
    "script_since": "2026-11-28T03:18:20Z",
@@ -363,6 +394,7 @@
    "sources": {}
   },
   "Jellyfin Player": {
+   "folder": "jellyfin-client",
    "keeps_settings": true,
    "script": "a80f4f612657e292",
    "script_since": "2026-12-19T03:47:53Z",
@@ -375,12 +407,14 @@
    }
   },
   "KDE Plasma Desktop": {
+   "folder": "kdeplasma",
    "keeps_settings": true,
    "script": "fb606a73d290d581",
    "script_since": "2026-12-19T04:35:43Z",
    "sources": {}
   },
   "KytyPS5": {
+   "folder": "kytyps5",
    "keeps_settings": true,
    "script": "6d23ea87abd6e317",
    "script_since": "2026-12-08T04:25:27Z",
@@ -393,12 +427,14 @@
    }
   },
   "Legion Go Fixes": {
+   "folder": "legiongofixes",
    "keeps_settings": true,
    "script": "b3dd89c59c7e8bf7",
    "script_since": "2026-12-16T06:59:48Z",
    "sources": {}
   },
   "LocalSend": {
+   "folder": "localsend",
    "keeps_settings": true,
    "script": "85e69c9e424233ac",
    "script_since": "2026-12-11T01:13:01Z",
@@ -411,6 +447,7 @@
    }
   },
   "Lutris": {
+   "folder": "lutris",
    "keeps_settings": true,
    "script": "f03aaf8c4c87acd6",
    "script_since": "2026-12-19T03:47:53Z",
@@ -423,12 +460,14 @@
    }
   },
   "Modern Control Center": {
+   "folder": "bcc-custom",
    "keeps_settings": true,
    "script": "a567299a67b281c2",
    "script_since": "2026-12-17T03:46:12Z",
    "sources": {}
   },
   "Moonlight": {
+   "folder": "moonlight",
    "keeps_settings": true,
    "script": "e3cde5e49415c3ea",
    "script_since": "2026-12-19T03:47:53Z",
@@ -441,6 +480,7 @@
    }
   },
   "Mubi": {
+   "folder": "mubi",
    "keeps_settings": true,
    "script": "74fa700e293e788e",
    "script_since": "2026-12-19T03:47:53Z",
@@ -457,24 +497,28 @@
    }
   },
   "NVIDIA Patcher": {
+   "folder": "nvidiapatch",
    "keeps_settings": true,
    "script": "c9f9591624f9853e",
    "script_since": "2026-11-28T05:11:23Z",
    "sources": {}
   },
   "Native Desktop": {
+   "folder": "native-desktop",
    "keeps_settings": true,
    "script": "ed310256cc819552",
    "script_since": "2026-12-10T06:17:10Z",
    "sources": {}
   },
   "NetWatch": {
+   "folder": "netwatch",
    "keeps_settings": true,
    "script": "d878bfdb03ea399b",
    "script_since": "2026-11-03T21:50:41Z",
    "sources": {}
   },
   "OBS": {
+   "folder": "obs",
    "keeps_settings": true,
    "script": "18900b61c2604f20",
    "script_since": "2026-12-19T03:47:53Z",
@@ -487,12 +531,14 @@
    }
   },
   "OpenRGB": {
+   "folder": "openrgb",
    "keeps_settings": true,
    "script": "fffb6c392374ee54",
    "script_since": "2026-12-08T02:05:14Z",
    "sources": {}
   },
   "Overlay Remove": {
+   "folder": "overlay-remove",
    "keeps_settings": true,
    "script": "95190a3d6b18c572",
    "script_since": "2026-11-28T03:18:20Z",
@@ -502,12 +548,14 @@
    "flatpaks": [
     "com.parsecgaming.parsec"
    ],
+   "folder": "parsec",
    "keeps_settings": true,
    "script": "8b569a4798f4caf2",
    "script_since": "2026-11-28T05:20:47Z",
    "sources": {}
   },
   "PeaZip": {
+   "folder": "peazip",
    "keeps_settings": true,
    "script": "ab6e660af900a308",
    "script_since": "2026-12-19T03:47:53Z",
@@ -523,12 +571,14 @@
    "flatpaks": [
     "tv.plex.PlexHTPC"
    ],
+   "folder": "plex",
    "keeps_settings": true,
    "script": "1f3f62c884e3ec2b",
    "script_since": "2026-11-28T06:05:34Z",
    "sources": {}
   },
   "PortMaster": {
+   "folder": "portmaster",
    "keeps_settings": true,
    "script": "5285f972a2b8a2ce",
    "script_since": "2026-12-08T02:05:14Z",
@@ -541,12 +591,14 @@
    }
   },
   "QEMU GA": {
+   "folder": "qga",
    "keeps_settings": true,
    "script": "e4982f0f82014eea",
    "script_since": "2026-11-28T05:11:23Z",
    "sources": {}
   },
   "Quiver Launcher": {
+   "folder": "quiverlauncher",
    "keeps_settings": true,
    "script": "42c98881c9976b2c",
    "script_since": "2026-12-08T02:05:14Z",
@@ -569,6 +621,7 @@
    }
   },
   "Raspberry Pi Imager": {
+   "folder": "rpi",
    "keeps_settings": true,
    "script": "dfd3222f4bbd9d5a",
    "script_since": "2026-12-08T02:05:14Z",
@@ -581,6 +634,7 @@
    }
   },
   "Riverhorse": {
+   "folder": "riverhorse",
    "keeps_settings": true,
    "script": "f6823ef9a31a6bfd",
    "script_since": "2026-11-28T04:12:14Z",
@@ -593,6 +647,7 @@
    }
   },
   "SPELUNKR": {
+   "folder": "spelunkr",
    "keeps_settings": false,
    "script": "6ebb4f3a571ce439",
    "script_since": "2026-12-19T19:58:04Z",
@@ -610,6 +665,7 @@
    }
   },
   "ShadPS4": {
+   "folder": "shadps4plus",
    "keeps_settings": false,
    "script": "b3d41c5c06641458",
    "script_since": "2026-11-28T03:18:20Z",
@@ -622,6 +678,7 @@
    }
   },
   "Soar": {
+   "folder": "soar",
    "keeps_settings": true,
    "script": "0cf04b7d0a5c1f70",
    "script_since": "2026-11-28T05:11:23Z",
@@ -634,6 +691,7 @@
    }
   },
   "Steam": {
+   "folder": "steam",
    "keeps_settings": true,
    "script": "5ae8d4d105d4615c",
    "script_since": "2026-12-19T03:47:53Z",
@@ -649,18 +707,21 @@
    "flatpaks": [
     "com.stremio.Stremio"
    ],
+   "folder": "stremio",
    "keeps_settings": true,
    "script": "edeaf7a1989dae14",
    "script_since": "2026-11-28T06:05:34Z",
    "sources": {}
   },
   "Stremio Menu Entry": {
+   "folder": "stremiomenu",
    "keeps_settings": true,
    "script": "9eeeb7b2e6ecb5a7",
    "script_since": "2026-12-12T18:02:06Z",
    "sources": {}
   },
   "Sunshine": {
+   "folder": "sunshine",
    "keeps_settings": true,
    "script": "a44bd0f3d61e3705",
    "script_since": "2026-12-08T02:05:14Z",
@@ -673,6 +734,7 @@
    }
   },
   "Switch": {
+   "folder": "switch",
    "keeps_settings": true,
    "script": "d1ced7cb80ca7d3a",
    "script_since": "2026-12-12T22:45:51Z",
@@ -690,6 +752,7 @@
    }
   },
   "Tailscale": {
+   "folder": "tailscale",
    "keeps_settings": true,
    "script": "6d60430045ac6f54",
    "script_since": "2026-11-28T04:44:07Z",
@@ -702,6 +765,7 @@
    }
   },
   "Telegraf": {
+   "folder": "telegraf",
    "keeps_settings": true,
    "script": "9fe04fbca1461af1",
    "script_since": "2026-12-08T02:05:14Z",
@@ -726,12 +790,14 @@
    "sources": {}
   },
   "VClean": {
+   "folder": "vclean",
    "keeps_settings": true,
    "script": "11096cec302ad0dc",
    "script_since": "2026-11-03T21:50:41Z",
    "sources": {}
   },
   "VLC": {
+   "folder": "vlc",
    "keeps_settings": true,
    "script": "69d294367566915d",
    "script_since": "2026-12-19T03:47:53Z",
@@ -744,6 +810,7 @@
    }
   },
   "Vesktop": {
+   "folder": "vesktop",
    "keeps_settings": true,
    "script": "04e704896b2aaeab",
    "script_since": "2026-11-28T06:05:34Z",
@@ -756,12 +823,14 @@
    }
   },
   "WayVNC": {
+   "folder": "wayvnc",
    "keeps_settings": true,
    "script": "4945e10b6b4519ea",
    "script_since": "2026-11-28T04:12:14Z",
    "sources": {}
   },
   "WayVNC Headless": {
+   "folder": "wayvnc_headless",
    "keeps_settings": true,
    "script": "ce68593097df2a5e",
    "script_since": "2026-12-08T02:05:14Z",
@@ -771,6 +840,7 @@
    "flatpaks": [
     "com.freerdp.FreeRDP"
    ],
+   "folder": "winboat",
    "keeps_settings": true,
    "script": "fb4319d01f951699",
    "script_since": "2026-12-15T04:50:59Z",
@@ -783,24 +853,28 @@
    }
   },
   "Windows Game Tools": {
+   "folder": "windowsgametools",
    "keeps_settings": true,
    "script": "849f239a2b436cf4",
    "script_since": "2026-12-19T06:06:51Z",
    "sources": {}
   },
   "WonderFitter Lightgun": {
+   "folder": "wflightgun",
    "keeps_settings": true,
    "script": "af4a35b310c7718d",
    "script_since": "2026-12-02T21:11:25Z",
    "sources": {}
   },
   "X11VNC": {
+   "folder": "x11vnc",
    "keeps_settings": true,
    "script": "a6bd3b6834fa3f39",
    "script_since": "2026-11-28T04:12:14Z",
    "sources": {}
   },
   "YouTube": {
+   "folder": "youtubetv",
    "keeps_settings": false,
    "script": "792ad43308d5d261",
    "script_since": "2026-12-08T02:05:14Z",
@@ -862,6 +936,7 @@
    }
   },
   "qBittorrent": {
+   "folder": "qbittorrent",
    "keeps_settings": true,
    "script": "0732bc61f5894628",
    "script_since": "2026-12-08T02:05:14Z",
@@ -874,6 +949,7 @@
    }
   },
   "x86-64-v3 Migration": {
+   "folder": "v3-migrate",
    "keeps_settings": true,
    "script": "1bad1aa8c6eaf8b4",
    "script_since": "2026-11-28T03:18:20Z",
@@ -886,6 +962,7 @@
    }
   },
   "xbased": {
+   "folder": "xbased",
    "keeps_settings": true,
    "script": "767ab3af20d20b1d",
    "script_since": "2026-12-08T03:57:07Z",

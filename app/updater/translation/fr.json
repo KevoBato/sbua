@@ -14,5 +14,6 @@
   "updater_new_release": "Nouvelle version {version}",
   "updater_new_download": "Nouveau téléchargement",
   "updater_flatpak_update": "Mise à jour Flatpak",
-  "updater_may_reset": "la réinstallation peut réinitialiser ses réglages"
+  "updater_may_reset": "la réinstallation peut réinitialiser ses réglages",
+  "updater_up_to_date": "À jour"
 }

@@ -14,5 +14,6 @@
   "updater_new_release": "Новый выпуск {version}",
   "updater_new_download": "Новая загрузка",
   "updater_flatpak_update": "Обновление Flatpak",
-  "updater_may_reset": "переустановка может сбросить настройки"
+  "updater_may_reset": "переустановка может сбросить настройки",
+  "updater_up_to_date": "Актуально"
 }
