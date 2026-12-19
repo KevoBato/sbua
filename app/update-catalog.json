@@ -1266,6 +1266,48 @@
     },
     {
       "adapter_files": [],
+      "addon_dirs": [],
+      "all_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/firewall"
+      ],
+      "app": "Firewall",
+      "candidate_app_version_strategy": "provider_version_if_available",
+      "candidate_update_identity_strategy": "etag_last_modified_or_content_hash",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/firewall/firewall.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://github.com/KevoBato/sbua/raw/main/firewall"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": null,
+      "installer_path": "firewall/firewall.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/firewall/firewall.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "move_replace",
+        "service_changes"
+      ],
+      "sha256": "132da6086075809cf0d3ae2f5f925ea383afe8bde460fbffb11f405ab3be5cad",
+      "source_family": "direct_web",
+      "version_signals": [
+        "html_scrape"
+      ]
+    },
+    {
+      "adapter_files": [],
       "addon_dirs": [
         "f1"
       ],
@@ -1854,7 +1896,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "fc85944aa7f240c751cb7413e158fd92bfffd7d8be7259b7d2e3e28763cb7eb0",
+      "sha256": "72a91acda0b84f80f0bf7e4cac5b544214c8dad242fddb58c72e7599a7a93183",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -2550,7 +2592,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "39a2d2a0aece552f4aa7e9367a2464a0e56e214f3da2e0b32c569f84f650e335",
+      "sha256": "bf1663ed4db0fd97d978b7cc17b21e39dc73415d21050963bd276058d778af0d",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -4448,21 +4490,21 @@
       "custom_required": 3,
       "family_adapter_candidate": 25,
       "high_confidence_auto_candidate": 18,
-      "inspect_then_family_adapter": 43
+      "inspect_then_family_adapter": 44
     },
     "fetch_status": {
-      "ok": 91,
+      "ok": 92,
       "unresolved": 1
     },
     "registration_status": {
-      "not_supported": 83,
+      "not_supported": 84,
       "partial_register_only": 5,
       "supported": 3,
       "unknown": 1
     },
     "source_families": {
       "direct_archive": 9,
-      "direct_web": 29,
+      "direct_web": 30,
       "flathub": 7,
       "github_raw": 3,
       "github_release_api": 18,
@@ -4471,5 +4513,5 @@
       "unknown": 3
     }
   },
-  "total_apps": 92
+  "total_apps": 93
 }
