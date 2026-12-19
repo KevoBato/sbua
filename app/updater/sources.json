@@ -94,6 +94,7 @@
     "X11VNC": ["none"],
     "WayVNC": ["none"],
     "WayVNC Headless": ["none"],
+    "Wi-Fi Watchdog": ["none"],
     "x86-64-v3 Migration": ["github klova5/batocera-wayland-v3-migrate"],
     "YouTube": ["none"],
     "Game Content Manager (GCM)": ["github klova5/Game-Content-Manager-GCM-for-Batocera"]

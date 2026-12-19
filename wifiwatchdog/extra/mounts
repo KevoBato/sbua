@@ -1,0 +1,11 @@
+# Network shares (CIFS/SMB) the Wi-Fi Watchdog checks after Wi-Fi comes back,
+# and remounts when they are gone or not answering. None by default.
+#
+# One per line: source  target  mount options
+# Use the same share, folder and options as Batocera's own network share
+# settings (sharenetwork_* in /boot/batocera-boot.conf). For example:
+#
+#   //nas/roms                /userdata/roms         guest,vers=3.0
+#   //nas/saves/psvita        /userdata/saves/psvita guest,vers=3.0
+#
+# Then run: batocera-services restart wifi_watchdog

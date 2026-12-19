@@ -11,3 +11,5 @@ stremiomenu/extra/menulabels.json text eol=lf
 bootos/extra/* text eol=lf
 windowsgametools/extra/*.py text eol=lf
 ipv6fix/extra/ipv6fix-service text eol=lf
+wifiwatchdog/extra/wifi_watchdog text eol=lf
+wifiwatchdog/extra/mounts text eol=lf
