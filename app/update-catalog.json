@@ -420,6 +420,53 @@
     {
       "adapter_files": [],
       "addon_dirs": [
+        "legiongofixes"
+      ],
+      "all_urls": [
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/legiongofixes",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/legiongofixes/legiongofixes.sh"
+      ],
+      "app": "Legion Go Fixes",
+      "candidate_app_version_strategy": "custom",
+      "candidate_update_identity_strategy": "custom",
+      "catalog_expression": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/legiongofixes/legiongofixes.sh | bash",
+      "conversion_status": "inspect_then_family_adapter",
+      "declared_payload_sha256": {},
+      "external_urls": [
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/legiongofixes",
+        "https://raw.githubusercontent.com/KevoBato/sbua/main/legiongofixes/legiongofixes.sh"
+      ],
+      "fetch_error": null,
+      "fetch_status": "ok",
+      "github_owner": "KevoBato",
+      "github_repo": "sbua",
+      "install_root": "/userdata/system/add-ons/legiongofixes",
+      "installer_path": "legiongofixes/legiongofixes.sh",
+      "installer_url": "https://github.com/KevoBato/sbua/raw/refs/heads/main/legiongofixes/legiongofixes.sh",
+      "payload_urls_by_arch": {},
+      "post_install_registration": "not_present",
+      "referenced_scripts": [
+        "legiongofixes/legiongofixes.sh"
+      ],
+      "registration_adapter": null,
+      "registration_status": "not_supported",
+      "reinstall_safety": {
+        "paths": [],
+        "verdict": "keeps_settings"
+      },
+      "rolling_release_candidate": false,
+      "safety_flags": [
+        "rm_rf",
+        "delete_addons",
+        "service_changes"
+      ],
+      "sha256": "de45c20831b4bf902bcc333ca57ac853f8fe3863bd1f593416d533b5f3575cfb",
+      "source_family": "github_raw",
+      "version_signals": []
+    },
+    {
+      "adapter_files": [],
+      "addon_dirs": [
         "riverhorse"
       ],
       "all_urls": [
@@ -673,8 +720,8 @@
       "catalog_expression": "curl -fsSL https://chdress.8101987.xyz/install.sh | sh",
       "conversion_status": "inspect_then_family_adapter",
       "declared_payload_sha256": {
-        "arm64": "10f6877983eef20971f30cacb0d7d7cc4185d028be4f0091a92ff01774dfb051",
-        "x86_64": "5f4f04449e8bf188b6a61135ce3aec864c6c672a8ddebedddaa90c5808d22470"
+        "arm64": "a943fef1e32351c1122ffd18580e59001b09d21d2bb35fab9223a5cac81d0723",
+        "x86_64": "d1cd1328c78a3a25118596f8f1264f40d295f409fa5c3f477cc4ff60fef9eb20"
       },
       "external_urls": [
         "https://chdress.8101987.xyz"
@@ -705,7 +752,7 @@
         "recursive_copy",
         "service_changes"
       ],
-      "sha256": "c466c5361f0d117084f64f82046a0415d74a41c2a82783ef3a4b8e1d169a7882",
+      "sha256": "2200a4ecdd5968b7312c8f59b31a3fcf2a25fe1f64738c0fe1eedfa198c6f320",
       "source_family": "direct_web",
       "version_signals": [
         "version_variable",
@@ -1850,7 +1897,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "04ea174cf0bc692c13ea4dcececb0413efa22669cdf0d16ab59af023e4bdbe52",
+      "sha256": "2c578ffcea12ca9987260c7d8d76ec9201b05613b7278b1207837fef32577e55",
       "source_family": "direct_web",
       "version_signals": []
     },
@@ -2127,11 +2174,12 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [
+        "rm_rf",
         "delete_addons",
         "recursive_copy",
         "service_changes"
       ],
-      "sha256": "0ee5662d5f14cf1e43934bc88fbaf28bb5be376e5edd32f9174b662b336c29ea",
+      "sha256": "8826c9424610ddfeffe32f27cdbd027406df1457fab3bb536ec2eaed97155594",
       "source_family": "direct_web",
       "version_signals": [
         "version_variable"
@@ -2542,7 +2590,7 @@
       },
       "rolling_release_candidate": false,
       "safety_flags": [],
-      "sha256": "f44c16422936711c56c018307779c0ec70f9fd0bb1f9d594d63c3b4305a73c7a",
+      "sha256": "b329a8b7b07975c91e062d1651348969bdeb3f7eaf55c476739f90575bac287b",
       "source_family": "direct_web",
       "version_signals": [
         "github_release_id",
@@ -4584,14 +4632,14 @@
       "custom_required": 3,
       "family_adapter_candidate": 29,
       "high_confidence_auto_candidate": 17,
-      "inspect_then_family_adapter": 43
+      "inspect_then_family_adapter": 44
     },
     "fetch_status": {
-      "ok": 94,
+      "ok": 95,
       "unresolved": 1
     },
     "registration_status": {
-      "not_supported": 87,
+      "not_supported": 88,
       "partial_register_only": 4,
       "supported": 3,
       "unknown": 1
@@ -4600,12 +4648,12 @@
       "direct_archive": 10,
       "direct_web": 29,
       "flathub": 7,
-      "github_raw": 2,
+      "github_raw": 3,
       "github_release_api": 17,
       "github_release_download": 25,
       "other_api": 2,
       "unknown": 3
     }
   },
-  "total_apps": 95
+  "total_apps": 96
 }
