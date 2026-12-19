@@ -4956,7 +4956,7 @@ def detail_fade(size: Tuple[int, int]) -> pygame.Surface:
         w, h = size
         img = pygame.Surface((w, h), pygame.SRCALPHA)
         for y in range(h):
-            f = max(0.0, (y / max(1, h - 1) - 0.35) / 0.65)
+            f = max(0.0, (y / max(1, h - 1) - 0.45) / 0.55)
             pygame.draw.line(img, (*DIALOG_FILL, int(255 * min(1.0, f ** 1.3))), (0, y), (w, y))
         _DETAIL_FADE.clear()
         _DETAIL_FADE[key] = img
@@ -5153,7 +5153,8 @@ class DetailsPopup(BaseScreen):
         ls = S(120) if portrait else S(150)
         pw = W - S(48) if portrait else min(W - S(120), S(1240))
         max_h = H - footer_h - (S(60) if portrait else S(50))
-        bh = int(min(pw * (0.42 if portrait else 0.34), max_h * 0.42))
+        # About 3:1 at most, like the carousel, so a 16:9 banner keeps its middle
+        bh = int(min(pw * 0.42, max_h * 0.42) if portrait else min(pw / 3.0, max_h * 0.55))
         tags = self.tags(app)
         cat = app_category_label(app)
         title_end = (S(8) + (f["body"].get_height() + S(8) if cat else 0)
