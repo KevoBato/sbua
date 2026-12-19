@@ -353,6 +353,13 @@
     }
    }
   },
+  "IPv6 Fix": {
+   "folder": "ipv6fix",
+   "keeps_settings": true,
+   "script": "76b961b9e12853ce",
+   "script_since": "2026-12-19T20:33:11Z",
+   "sources": {}
+  },
   "Input Leap": {
    "flatpaks": [
     "io.github.input_leap.input-leap"
