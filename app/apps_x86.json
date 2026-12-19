@@ -112,6 +112,16 @@
       "added": "2026-11-26"
     },
     {
+      "name": "SPELUNKR",
+      "description": "Free 24/7 retro cable TV from spelunkr.tv",
+      "categories": [
+        "System Utilities"
+      ],
+      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/spelunkr/spelunkr.sh | bash",
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/spelunkr/spelunkr_uninstall.sh | bash",
+      "added": "2026-12-19"
+    },
+    {
       "name": "xbased",
       "description": "xbased Original Xbox emulator - selectable alongside xemu in EmulationStation, plays CHD too.",
       "categories": [
