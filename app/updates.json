@@ -278,9 +278,9 @@
    "script_since": "2026-12-19T03:47:53Z",
    "sources": {
     "github klova5/Game-Content-Manager-GCM-for-Batocera": {
-     "id": "c945547ef8c8961f",
-     "label": "GCM-v4.3",
-     "since": "2026-12-12T21:34:12Z"
+     "id": "1021aa4550f8cbfe",
+     "label": "GCM-v4.4",
+     "since": "2026-12-19T19:58:04Z"
     }
    }
   },
@@ -586,9 +586,26 @@
    "script_since": "2026-11-28T04:12:14Z",
    "sources": {
     "github thenotoriousfox/riverhorse": {
-     "id": "cee724d39f19d211",
-     "label": "v1.5.0",
-     "since": "2026-12-04T07:10:57Z"
+     "id": "632b1299ad164c60",
+     "label": "v1.5.1",
+     "since": "2026-12-19T19:58:04Z"
+    }
+   }
+  },
+  "SPELUNKR": {
+   "keeps_settings": false,
+   "script": "6ebb4f3a571ce439",
+   "script_since": "2026-12-19T19:58:04Z",
+   "sources": {
+    "github Weigh13/spelunkr-pc": {
+     "id": "d1d7d386f0a2e9d2",
+     "label": "v1.1.1",
+     "since": "2026-12-15T21:56:42Z"
+    },
+    "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/spelunkr-libs.tar.xz": {
+     "id": "1bf35b52400cbedf",
+     "label": "2026-12-19",
+     "since": "2026-12-19T07:52:02Z"
     }
    }
   },

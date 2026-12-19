@@ -73,6 +73,7 @@
     "RGSX": ["url https://bit.ly/rgsx-install"],
     "ShadPS4": ["github AzaharPlus/shadPS4Plus@SHAD_PS4_PLUS_0_12_0_A"],
     "Soar": ["github pkgforge/soar"],
+    "SPELUNKR": ["github Weigh13/spelunkr-pc", "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/spelunkr-libs.tar.xz"],
     "Steam": ["github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/steam.AppImage"],
     "Stremio": ["flatpak com.stremio.Stremio"],
     "Stremio Menu Entry": ["none"],
