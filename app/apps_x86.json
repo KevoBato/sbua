@@ -35,7 +35,7 @@
       "name": "Android",
       "description": "Android games in their own system, with controllers and APKPure downloads (Lunaria). Replaces the BlissOS Android.",
       "categories": [
-        "Game Utilities"
+        "Emulators"
       ],
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/lunaria/lunaria.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/lunaria/lunaria_uninstall.sh | bash",
