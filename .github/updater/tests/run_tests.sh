@@ -18,7 +18,7 @@ WORK="$(mktemp -d)"
 # turned out to hold something else.
 cleanup() {
     rm -rf /userdata/system/add-ons/bua/.updater-cache "$WORK"
-    rm -f /userdata/system/add-ons/bua_packages.json /userdata/system/add-ons/bua_history.json
+    rm -f /userdata/system/add-ons/sbua_updater.json /userdata/system/add-ons/bua_packages.json /userdata/system/add-ons/bua_history.json
     rmdir /userdata/system/add-ons/bua /userdata/system/add-ons /userdata/system /userdata 2>/dev/null || true
 }
 trap cleanup EXIT

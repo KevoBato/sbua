@@ -32,7 +32,8 @@ new release.
 
 - **On the box**: when an install or update succeeds, the add-on's
   fingerprint and source ids are saved in
-  `/userdata/system/add-ons/bua_packages.json`. Opening the Updater
+  `/userdata/system/add-ons/sbua_updater.json` (BUA's `bua_packages.json`
+  stays BUA's). Opening the Updater
   downloads `updates.json` and compares: anything different is offered as
   an update, unless the add-on was installed after it appeared (the
   install already had it). Add-ons installed before this Updater have

@@ -1,14 +1,14 @@
 """The Updater's check: an add-on is offered an update when its script
 fingerprint or a source id differs from what its install saved, unless it
 was installed after that appeared. Loaded through BUA's own loader from
-this checkout; bua_packages.json and the install times are stand-ins."""
+this checkout; sbua_updater.json and the install times are stand-ins."""
 import json
 import os
 import tempfile
 import time
 
 work = tempfile.mkdtemp(prefix="sbua-check-")
-os.environ["BUA_PACKAGE_STATE_FILE"] = os.path.join(work, "bua_packages.json")
+os.environ["BUA_PACKAGE_STATE_FILE"] = os.path.join(work, "sbua_updater.json")
 
 from bua_test_env import g, APPS, check, finish, load_updater  # noqa: E402
 
@@ -108,22 +108,19 @@ found, (status, needs, _d) = run()
 check("not in updates.json: not tracked, not offered", not found["tracked"] and not needs)
 
 # Install hooks
-setup({"installed_at": "2020-01-01 00:00:00", "app_version": "1.0"}, installed=NOW - 3 * 86400)
+setup({"installed_at": "2020-01-01 00:00:00"}, installed=NOW - 3 * 86400)
 g["_hook_job_finished"](APP, True)
 saved = g["get_package_state"](APP)
 check("a successful install saves the fingerprint and source ids",
       saved.get("script") == "new-script" and saved.get("sources") == {SRC: "new-id"}, str(saved))
-check("... keeps installed_at, drops the old Updater's fields",
-      saved.get("installed_at") == "2020-01-01 00:00:00" and "app_version" not in saved and saved.get("updated_at"))
+check("... keeps installed_at, sets updated_at",
+      saved.get("installed_at") == "2020-01-01 00:00:00" and saved.get("updated_at"))
 g["_hook_job_finished"](APP + " (Uninstall)", False)
 check("a failed uninstall keeps it", g["get_package_state"](APP) != {})
 g["_hook_job_finished"](APP + " (Uninstall)", True)
 check("an uninstall forgets it", g["get_package_state"](APP) == {})
 
-# Old bua_packages.json (schema 1) loads
-json.dump({"_schema": 1, "packages": {"Firefox": {"package_revision": "x"}}},
-          open(os.environ["BUA_PACKAGE_STATE_FILE"], "w"))
-check("an old bua_packages.json loads", g["get_package_state"]("Firefox") == {"package_revision": "x"})
+check("BUA's bua_packages.json is left alone", g["PACKAGE_STATE_FILE"].endswith("sbua_updater.json"))
 
 # The screen: scans on open, lists updates first, ticks
 setup(dict(old), installed=NOW - 3 * 86400)

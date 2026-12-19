@@ -13,7 +13,8 @@ How updates are found:
   it uses, and "sources", an id for each place it downloads from
   (app/updater/sources.json), each with "since": when that id appeared.
 - When an install (or update) succeeds, the add-on's fingerprint and
-  source ids are saved in bua_packages.json.
+  source ids are saved in sbua_updater.json (not BUA's bua_packages.json,
+  which BUA's own Updater keeps in its own format on boxes with both).
 - A scan downloads updates.json and compares. Anything different is an
   update, unless the add-on was installed after it appeared (then the
   install already had it, and what it installed is saved instead). Add-ons
@@ -32,17 +33,18 @@ from datetime import datetime, timezone
 
 
 # ------------------------------
-# Saved installs (bua_packages.json)
+# Saved installs (sbua_updater.json)
 # ------------------------------
 #
 # {"_schema": 2, "packages": {"Firefox": {
 #     "script": "...", "sources": {"github ...": "<id>"},
 #     "installed_at": "YYYY-MM-DD HH:MM:SS", "updated_at": "..."}}}
 #
-# Times are the box's local time, like bua_history.json.
+# Times are the box's local time, like bua_history.json, which SBUA shares
+# with BUA.
 
 PACKAGE_STATE_FILE = os.environ.get(
-    "BUA_PACKAGE_STATE_FILE", "/userdata/system/add-ons/bua_packages.json")
+    "BUA_PACKAGE_STATE_FILE", "/userdata/system/add-ons/sbua_updater.json")
 PACKAGE_STATE_SCHEMA = 2
 _STATE_LOCK = threading.Lock()
 
@@ -199,9 +201,6 @@ def _current_record(app_name: str, record: Dict) -> Dict:
     """record with this add-on's fingerprint and source ids from updates.json."""
     entry = (_UPDATES or {}).get(app_name) or {}
     record = dict(record)
-    for old in ("package_revision", "app_version", "update_identity", "installer_source",
-                "update_method", "version_probe", "registration_source"):
-        record.pop(old, None)   # what the previous Updater kept
     if entry.get("script"):
         record["script"] = entry["script"]
     record["sources"] = {spec: s.get("id") for spec, s in (entry.get("sources") or {}).items()}
