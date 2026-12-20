@@ -1,0 +1,99 @@
+diff --git a/es-app/CMakeLists.txt b/es-app/CMakeLists.txt
+index caaf9c641..5cac81c4e 100644
+--- a/es-app/CMakeLists.txt
++++ b/es-app/CMakeLists.txt
+@@ -112,6 +112,7 @@ set(ES_HEADERS
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/ArcadeDBJSONScraper.h
+ 	${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/HfsDBScraper.h
+ 	${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/IGDBScraper.h
++	${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/SteamGridDBScraper.h
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/ScreenScraper.h    
+ 
+     # Views
+@@ -217,6 +218,7 @@ set(ES_SOURCES
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/ArcadeDBJSONScraper.cpp
+ 	${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/HfsDBScraper.cpp
+ 	${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/IGDBScraper.cpp
++	${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/SteamGridDBScraper.cpp
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/ScreenScraper.cpp	
+ 
+     # Views
+diff --git a/es-app/src/ApiSystem.cpp b/es-app/src/ApiSystem.cpp
+index 154688cb3..f3ea86cc4 100644
+--- a/es-app/src/ApiSystem.cpp
++++ b/es-app/src/ApiSystem.cpp
+@@ -1771,7 +1771,7 @@ bool ApiSystem::isScriptingSupported(ScriptId script)
+ 		return true;
+ 	case ApiSystem::RETROACHIVEMENTS:
+ #ifdef CHEEVOS_DEV_LOGIN
+-		return true;
++		return sbuaHasKey("CHEEVOS_DEV_LOGIN");
+ #endif
+ 		break;
+ 	case ApiSystem::KODI:
+diff --git a/es-app/src/guis/GuiScraperStart.cpp b/es-app/src/guis/GuiScraperStart.cpp
+index 1a5d63f04..1112e98ab 100644
+--- a/es-app/src/guis/GuiScraperStart.cpp
++++ b/es-app/src/guis/GuiScraperStart.cpp
+@@ -347,6 +347,9 @@ void GuiScraperStart::loadAccountsPage()
+ 	addGroup(_("IGDB"));
+ 	addInputTextConfigRow(_("CLIENT ID"), "IGDBClientID", false, true);
+ 	addInputTextConfigRow(_("CLIENT SECRET"), "IGDBSecret", true, true);
++
++	addGroup(_("STEAMGRIDDB"));
++	addInputTextConfigRow(_("API KEY"), "SteamGridDBApiKey", true, true);
+ }
+ 
+ void GuiScraperStart::pressedStart()
+diff --git a/es-app/src/scrapers/Scraper.cpp b/es-app/src/scrapers/Scraper.cpp
+index 5691f112d..1b0168708 100644
+--- a/es-app/src/scrapers/Scraper.cpp
++++ b/es-app/src/scrapers/Scraper.cpp
+@@ -15,6 +15,7 @@
+ #include <SDL_timer.h>
+ #include "HfsDBScraper.h"
+ #include "IGDBScraper.h"
++#include "SteamGridDBScraper.h"
+ #include "utils/Uri.h"
+ 
+ #define OVERQUOTA_RETRY_DELAY 15000
+@@ -35,9 +36,19 @@ std::vector<std::pair<std::string, Scraper*>> Scraper::scrapers
+ #endif
+ 
+ 	{ "IGDB", new IGDBScraper() },
+-	{ "ArcadeDB", new ArcadeDBScraper() }
++	{ "ArcadeDB", new ArcadeDBScraper() },
++	{ "SteamGridDB", new SteamGridDBScraper() }
+ };
+ 
++// SBUA build: a scraper whose service key is not in keys.txt is left out (SbuaKeys.h).
++static bool scraperAvailable(const std::string& name)
++{
++	if (name == "ScreenScraper") return sbuaHasKey("SCREENSCRAPER_DEV_LOGIN");
++	if (name == "TheGamesDB") return sbuaHasKey("GAMESDB_APIKEY");
++	if (name == "HfsDB") return sbuaHasKey("HFS_DEV_LOGIN");
++	return true;
++}
++
+ std::string Scraper::getScraperName(Scraper* scraper)
+ {
+ 	for (auto engine : scrapers)
+@@ -71,7 +82,7 @@ Scraper* Scraper::getScraper(const std::string name)
+ 		scraper = Settings::getInstance()->getString("Scraper");
+ 	
+ 	for (auto scrap : Scraper::scrapers)
+-		if (scrap.first == scraper)
++		if (scrap.first == scraper && scraperAvailable(scrap.first))
+ 			return scrap.second;
+ 
+ 	return nullptr;
+@@ -198,7 +209,8 @@ std::vector<std::string> Scraper::getScraperList()
+ {
+ 	std::vector<std::string> list;
+ 	for(auto& it : Scraper::scrapers)
+-		list.push_back(it.first);
++		if (scraperAvailable(it.first))
++			list.push_back(it.first);
+ 
+ 	return list;
+ }
