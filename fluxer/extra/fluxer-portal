@@ -1,0 +1,91 @@
+#!/bin/bash
+# fluxer-portal: screen sharing for Fluxer on Batocera's Wayland builds (v44+).
+#
+# On Wayland an app can capture the screen only through xdg-desktop-portal,
+# and Batocera ships neither the portal nor a session D-Bus. This starts a
+# private D-Bus for Fluxer and the portal (bundled in add-ons/fluxer/portal:
+# Debian's xdg-desktop-portal + xdg-desktop-portal-wlr), set up to share
+# the whole screen with no chooser. The bus starts the portal on demand.
+#
+#   fluxer-portal address   start the bus if needed, print its address
+#   fluxer-portal stop      stop the bus and the portal
+
+portal_dir="/userdata/system/add-ons/fluxer/portal"
+run="/var/run/fluxer-portal"
+bus="unix:path=$run/bus"
+
+while IFS= read -r line; do export "$line"; done < <(tr '\0' '\n' < /proc/1/environ 2>/dev/null \
+    | grep -E '^(WAYLAND_DISPLAY|XDG_RUNTIME_DIR)=')
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/var/run}"
+export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}"
+
+alive() {
+    DBUS_SESSION_BUS_ADDRESS="$bus" dbus-send --session --print-reply --dest=org.freedesktop.DBus \
+        /org/freedesktop/DBus org.freedesktop.DBus.GetId >/dev/null 2>&1
+}
+
+stop() {
+    [ -f "$run/pid" ] && kill "$(cat "$run/pid")" 2>/dev/null
+    pkill -f "^$portal_dir/usr/libexec/" 2>/dev/null
+    rm -rf "$run"
+}
+
+start() {
+    [ -x "$portal_dir/usr/libexec/xdg-desktop-portal" ] || return 1
+    alive && return 0
+    stop
+    mkdir -p "$run/services"
+
+    # The portals, with what each needs to run from the add-on folder
+    cat > "$run/env" <<EOF
+export XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR"
+export WAYLAND_DISPLAY="$WAYLAND_DISPLAY"
+# wlr.portal serves desktops named wlroots (labwc is one, but not listed)
+export XDG_CURRENT_DESKTOP=wlroots
+export XDG_DESKTOP_PORTAL_DIR="$portal_dir/usr/share/xdg-desktop-portal/portals"
+export XDG_CONFIG_HOME="$run/config"
+export LD_LIBRARY_PATH="$portal_dir/lib"
+export DBUS_SESSION_BUS_ADDRESS="$bus"
+EOF
+    mkdir -p "$run/config/xdg-desktop-portal-wlr"
+    # Share the whole screen straight away: no chooser on a TV
+    cat > "$run/config/xdg-desktop-portal-wlr/config" <<EOF
+[screencast]
+chooser_type=none
+EOF
+    local name exe
+    for pair in \
+        "org.freedesktop.portal.Desktop:xdg-desktop-portal" \
+        "org.freedesktop.impl.portal.desktop.wlr:xdg-desktop-portal-wlr" \
+        "org.freedesktop.impl.portal.PermissionStore:xdg-permission-store"; do
+        name="${pair%%:*}"; exe="${pair#*:}"
+        printf '#!/bin/sh\n. "%s/env"\nexec "%s/usr/libexec/%s" "$@"\n' "$run" "$portal_dir" "$exe" > "$run/$exe"
+        chmod +x "$run/$exe"
+        printf '[D-BUS Service]\nName=%s\nExec=%s/%s\n' "$name" "$run" "$exe" > "$run/services/$name.service"
+    done
+
+    cat > "$run/bus.conf" <<EOF
+<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig>
+  <type>session</type>
+  <listen>$bus</listen>
+  <auth>EXTERNAL</auth>
+  <servicedir>$run/services</servicedir>
+  <policy context="default">
+    <allow send_destination="*" eavesdrop="true"/>
+    <allow eavesdrop="true"/>
+    <allow own="*"/>
+  </policy>
+</busconfig>
+EOF
+    dbus-daemon --config-file="$run/bus.conf" --fork --print-pid > "$run/pid" || return 1
+    for _ in 1 2 3 4 5 6 7 8 9 10; do alive && return 0; sleep 0.2; done
+    return 1
+}
+
+case "$1" in
+    address) start && echo "$bus" ;;
+    stop) stop ;;
+    *) echo "usage: $0 address|stop" >&2; exit 1 ;;
+esac

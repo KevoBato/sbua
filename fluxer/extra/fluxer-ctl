@@ -2,10 +2,12 @@
 # fluxer-ctl: drives the running Fluxer app for the BCC Fluxer tab.
 #
 # It talks to Fluxer over its two debug ports, which listen on 127.0.0.1
-# only: the Electron main process (9230) and the app page (9229). Joining,
-# mute, deafen, camera and leave go through the app's own global-shortcut
-# events, so they act exactly like the app's keybinds. Servers and channels
-# are read from the app's own local cache; the login token is never read.
+# only: the Electron main process (9230) and the app page (9229). Joining and
+# the camera call the app's voice engine, as its own buttons do; mute, deafen
+# and leave use its tray menu actions; the call state comes from its voice
+# stores. Servers and channels
+# are read from the app's own stores in the running page (and kept in
+# state/servers.json for when Fluxer is closed); the login token is never read.
 # Volumes are set on Fluxer's PipeWire streams with pactl.
 #
 #   fluxer-ctl status                 one line for the BCC
@@ -20,12 +22,12 @@
 #   fluxer-ctl corner top-left|top-right|bottom-left|bottom-right
 #   fluxer-ctl open                   show the Fluxer window (and the pointer)
 #   fluxer-ctl mouse-watch            hide the pointer once that window closes
+#   fluxer-ctl overlay-watch          keep the overlay inside a game's bezel
 #   fluxer-ctl start                  start Fluxer with no window
 
 import asyncio
 import json
 import os
-import sqlite3
 import subprocess
 import sys
 import time
@@ -34,10 +36,65 @@ import urllib.request
 ADDON = "/userdata/system/add-ons/fluxer"
 LAUNCH = f"{ADDON}/fluxer-launch"
 STATE_DIR = f"{ADDON}/state"
-CACHE_DB = "/userdata/system/.config/fluxer/account-engine-cache.sqlite3"
 MAIN_PORT = 9230
 PAGE_PORT = 9229
 POP_OUT = '[data-flx="voice.voice-call-corner-controls.channel-header-icon.pop-out"]'
+
+# The call pop-out is drawn by the main window's page, and that page gets no
+# animation frames while its window is hidden or covered (Wayland and X11
+# only send frames to windows on screen). Fluxer's menus and dialogs wait
+# for their opening animation before they take clicks, so in the overlay
+# they never would (the screen share picker ignored every click). This lets
+# a frame that doesn't come within 34 ms run on a timer instead, and runs
+# Fluxer's animation loop on a timer while it gets no frames.
+RAF_FALLBACK_JS = r"""
+if (!window.__bccRaf) {
+  const nativeRaf = window.requestAnimationFrame.bind(window);
+  const nativeCancel = window.cancelAnimationFrame.bind(window);
+  let id = 1;
+  const pending = new Map();
+  window.requestAnimationFrame = (cb) => {
+    const my = id++;
+    const n = nativeRaf((t) => { const p = pending.get(my); if (p) { clearTimeout(p); pending.delete(my); cb(t); } });
+    pending.set(my, setTimeout(() => { if (pending.has(my)) { pending.delete(my); nativeCancel(n); cb(performance.now()); } }, 34));
+    return my;
+  };
+  window.cancelAnimationFrame = (my) => { const p = pending.get(my); if (p) { clearTimeout(p); pending.delete(my); } };
+  window.__bccRaf = true;
+}
+// Fluxer's animation library (motion) keeps the browser's own frame function
+// from startup, so the wrapper above can't reach it: run its frame loop on a
+// timer whenever it hasn't run for 100 ms. Found by shape (module ids change
+// with every Fluxer build).
+if (!window.__bccPump) {
+  let req;
+  rspackChunkfluxer_app.push([[Symbol('bcc')], {}, r => { req = r; }]);
+  let steps = null, state = null;
+  for (const id of Object.keys(req.m)) {
+    const src = req.m[id].toString();
+    if (!steps && src.length < 2000 && /typeof requestAnimationFrame\?requestAnimationFrame:/.test(src) && src.includes('.steps')) {
+      const ex = req(id);
+      for (const k of Object.keys(ex)) { const v = ex[k]; if (v && typeof v === 'object' && v.read && v.render && v.postRender) steps = v; }
+    }
+    if (!state && src.length < 400 && src.includes('delta:0,timestamp:0,isProcessing:!1')) {
+      const ex = req(id);
+      for (const k of Object.keys(ex)) { const v = ex[k]; if (v && typeof v === 'object' && 'isProcessing' in v && 'timestamp' in v) state = v; }
+    }
+  }
+  if (steps && state) {
+    const order = ['setup', 'read', 'resolveKeyframes', 'preUpdate', 'update', 'preRender', 'render', 'postRender'].filter(k => steps[k]);
+    window.__bccPump = setInterval(() => {
+      const now = performance.now();
+      if (now - state.timestamp < 100 || state.isProcessing) return;
+      state.delta = Math.max(Math.min(now - state.timestamp, 40), 1);
+      state.timestamp = now;
+      state.isProcessing = true;
+      try { for (const k of order) steps[k].process(state); } finally { state.isProcessing = false; }
+    }, 33);
+  }
+}
+return true;
+"""
 
 try:
     import websockets
@@ -117,30 +174,49 @@ const G = globalThis;
 if (!G.__bcc) {
   G.__bcc = {state: {}, overlay: false, corner: 'top-right'};
   E.ipcMain.on('tray-runtime-state-update', (_e, s) => { Object.assign(G.__bcc.state, s || {}); });
-  E.app.on('browser-window-created', (_e, win) => {
-    // A new call pop-out while the overlay is on: never let it take focus
-    setTimeout(() => { if (G.__bcc.overlay && G.__bcc.isPopout(win)) G.__bcc.dress(win); }, 0);
-  });
+}
+// Replaced whenever this helper changes (Fluxer keeps running across updates)
+if (G.__bcc.hookVersion !== 4) {
+  if (G.__bcc.hook) E.app.removeListener('browser-window-created', G.__bcc.hook);
+  G.__bcc.hookVersion = 4;
+  G.__bcc.hook = (_e, win) => {
+    if (!G.__bcc.overlay) return;
+    // A new call pop-out while the overlay is on: small, never focused
+    // (on Wayland labwc's window rule places it, see labwc_rule)
+    setTimeout(() => { if (G.__bcc.isPopout(win)) G.__bcc.dress(win); }, 0);
+  };
+  E.app.on('browser-window-created', G.__bcc.hook);
 }
 const B = G.__bcc;
 B.mainWin = () => E.BrowserWindow.getAllWindows().filter(w => !w.isDestroyed()).sort((a, b) => a.id - b.id)[0] || null;
-B.isPopout = (w) => { try { return w !== B.mainWin() && /popout|fluxer-voice-popout/i.test(w.webContents.getURL() + ' ' + w.getTitle()); } catch (e) { return false; } };
+// Every other window of the app is a pop-out (the call pop-out is about:blank)
+B.isPopout = (w) => { try { return !w.isDestroyed() && w !== B.mainWin(); } catch (e) { return false; } };
 B.popout = () => E.BrowserWindow.getAllWindows().find(w => !w.isDestroyed() && B.isPopout(w)) || null;
-B.shortcut = (action) => {
-  const w = B.mainWin(); if (!w) return false;
-  const sourceId = 'bcc-fluxer';
-  w.webContents.send('global-shortcut-event', {action, sourceId, phase: 'press'});
-  w.webContents.send('global-shortcut-event', {action, sourceId, phase: 'release'});
-  return true;
-};
 B.xid = (win) => { try { return win.getNativeWindowHandle().readUInt32LE(0); } catch (e) { return 0; } };
-B.dress = (win) => {
-  // Small, always on top, never focused, clicks pass through to the game
-  const d = E.screen.getPrimaryDisplay().bounds;
-  const w = Math.round(Math.min(d.width, d.height) * 0.42), h = Math.round(w * 0.62), m = 16;
+B.geom = () => {
+  // Box in the chosen corner, big enough for Fluxer's grid to show
+  // everyone (it drops tiles that would get too small: 3 people need
+  // about 500x310); bigger when more people are in the call. With a bezel
+  // on screen, B.area is the game picture inside it: the bezel is drawn
+  // above every window, so the box goes in a corner of the picture
+  const s = E.screen.getPrimaryDisplay().bounds;
+  const d = B.area || s;
+  const k = (B.people || 0) > 3 ? 0.66 : 0.52, m = 16;
+  const w = Math.min(Math.round(Math.min(s.width, s.height) * k), d.width - 2 * m), h = Math.round(w * 0.62);
   const x = B.corner.endsWith('left') ? d.x + m : d.x + d.width - w - m;
   const y = B.corner.startsWith('top') ? d.y + m : d.y + d.height - h - m;
+  return {x, y, w, h};
+};
+B.dress = (win) => {
+  // Always on top, never focused on its own
+  const {x, y, w, h} = B.geom();
   if (win.isFullScreen()) win.setFullScreen(false);
+  if (B.wayland) {
+    // labwc's rule places it; here only what Wayland lets a client do.
+    // The mouse works on it (its title bar drags it)
+    win.setSize(w, h);
+    return {xid: 0, x, y, w, h};
+  }
   win.setFocusable(false);
   win.setSkipTaskbar(true);
   win.setMenuBarVisibility(false);
@@ -158,23 +234,51 @@ B.dress = (win) => {
 
 # ---------------------------------------------------------------- state
 
+# The app's voice stores in the page, found like STORES_JS by method names:
+# VoiceRuntime (the call: connection, engine) and LocalVoiceState (your own
+# mute, deafen and camera).
+VOICE_JS = r"""
+if (!window.__bccVoice) {
+  let req; rspackChunkfluxer_app.push([[Symbol('bccv')], {}, r => { req = r; }]);
+  const find = (test, pick) => {
+    for (const id of Object.keys(req.m)) {
+      let s; try { s = req.m[id].toString(); } catch (e) { continue; }
+      if (!test(s)) continue;
+      for (const v of Object.values(req(id))) if (v && typeof v === 'object' && pick(v)) return v;
+    }
+    return null;
+  };
+  const runtime = find(s => s.includes('getParticipantByUserIdAndConnectionId') && s.includes('isVoiceConnectionIgnored')
+                            && s.includes('getMuteReason'), v => 'connection' in v);
+  const local = find(s => s.includes('getHasUserSetMute') && s.includes('updateViewerStreamKeys'),
+                     v => typeof v.getSelfMute === 'function');
+  const channels = find(s => s.includes('getGuildChannels') && s.includes('getPrivateChannels')
+                             && s.includes('handleGuildRoleDelete'), v => typeof v.getChannel === 'function');
+  if (!runtime || !local) return null;
+  window.__bccVoice = {runtime, local, channels};
+}
+const V = window.__bccVoice;
+"""
+VOICE_STATE_JS = VOICE_JS + r"""
+const c = V.runtime.connection || {};
+const ch = c.channelId && V.channels ? V.channels.getChannel(c.channelId) : null;
+return {voiceConnected: !!c.connected, voiceConnecting: !!c.connecting, guildId: c.guildId, channelId: c.channelId,
+        voiceChannelLabel: ch ? ch.name : null, selfMute: V.local.getSelfMute(), selfDeaf: V.local.getSelfDeaf(),
+        selfVideo: V.local.getSelfVideo()};
+"""
+
+
 def voice_state():
     if not running():
         return None
     try:
-        return main_eval("return B.state;") or {}
+        return page_eval(VOICE_STATE_JS) or {}
     except Exception:
         return {}
 
 
 def camera_on():
-    # The camera button in the call bar is pressed while the camera is on
-    try:
-        return bool(page_eval(
-            "const b = document.querySelector('[data-flx*=\"camera\"][aria-pressed]');"
-            "return b ? b.getAttribute('aria-pressed') === 'true' : false;"))
-    except Exception:
-        return False
+    return bool((voice_state() or {}).get("selfVideo"))
 
 
 def overlay_on():
@@ -186,50 +290,81 @@ def overlay_on():
 
 # ---------------------------------------------------------------- servers and channels
 
-def _cache_rows(entity_names):
-    if not os.path.exists(CACHE_DB):
-        return []
-    con = sqlite3.connect(f"file:{CACHE_DB}?mode=ro", uri=True, timeout=2)
+# The app's own Guilds and Channels stores (MobX singletons), found through
+# its module registry by their method names: module numbers change with every
+# Fluxer build, the method names do not.
+STORES_JS = r"""
+if (!window.__bccStores) {
+  let req; rspackChunkfluxer_app.push([[Symbol('bcc')], {}, r => { req = r; }]);
+  const find = (test) => {
+    for (const id of Object.keys(req.m)) {
+      let s; try { s = req.m[id].toString(); } catch (e) { continue; }
+      if (!test(s)) continue;
+      for (const v of Object.values(req(id))) if (v && typeof v === 'object') return v;
+    }
+    return null;
+  };
+  const guilds = find(s => s.includes('getGuildIds') && s.includes('getOwnedGuilds') && s.includes('handleGuildCreate'));
+  const channels = find(s => s.includes('getGuildChannels') && s.includes('getPrivateChannels') && s.includes('handleGuildRoleDelete'));
+  if (!guilds || !channels) return null;
+  window.__bccStores = {guilds, channels};
+}
+const {guilds, channels} = window.__bccStores;
+let gs = guilds.getGuilds(); gs = Array.isArray(gs) ? gs : Object.values(gs || {});
+return {
+  guilds: gs.map(g => ({id: String(g.id), name: g.name || String(g.id)})),
+  channels: (channels.allChannels || []).filter(c => c.guildId).map(c => ({
+    id: String(c.id), guild: String(c.guildId), name: c.name || '', type: c.type,
+    position: c.position || 0, parent: c.parentId ? String(c.parentId) : null})),
+};
+"""
+STORE_CACHE = f"{STATE_DIR}/servers.json"
+VOICE_TYPES = {2, 13}  # voice, stage
+CATEGORY = 4
+
+
+def _store_data():
+    """Servers and channels from the running app; the last ones seen when
+    Fluxer is not running (BCC Settings, the Control Center before a call)."""
+    data = None
+    if running():
+        try:
+            data = page_eval(STORES_JS)
+        except Exception:
+            data = None
+    if data and data.get("guilds"):
+        try:
+            os.makedirs(STATE_DIR, exist_ok=True)
+            with open(STORE_CACHE + ".tmp", "w") as f:
+                json.dump(data, f)
+            os.replace(STORE_CACHE + ".tmp", STORE_CACHE)
+        except OSError:
+            pass
+        return data
     try:
-        q = "SELECT entity, key, value FROM rows WHERE entity IN (%s)" % ",".join("?" * len(entity_names))
-        out = []
-        for entity, key, value in con.execute(q, entity_names):
-            try:
-                out.append((entity, key, json.loads(value)))
-            except Exception:
-                pass
-        return out
-    finally:
-        con.close()
+        with open(STORE_CACHE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {"guilds": [], "channels": []}
 
 
-GUILD_ENTITIES = ["guild", "guilds"]
-CHANNEL_ENTITIES = ["channel", "channels", "guild_channel", "guild_channels"]
-VOICE_TYPES = {2, 13, "GUILD_VOICE", "GUILD_STAGE_VOICE", "voice", "stage"}
-
-
-def servers():
-    seen = {}
-    for _, key, g in _cache_rows(GUILD_ENTITIES):
-        if isinstance(g, dict):
-            gid = str(g.get("id") or key)
-            seen[gid] = g.get("name") or gid
-    return sorted(seen.items(), key=lambda kv: kv[1].lower())
+def servers(data=None):
+    data = data or _store_data()
+    return sorted(((g["id"], g["name"]) for g in data.get("guilds", [])), key=lambda kv: kv[1].lower())
 
 
 def voice_channels(only=None):
-    names = dict(servers())
+    data = _store_data()
+    names = dict(servers(data))
+    chans = data.get("channels", [])
+    cat_pos = {c["id"]: c.get("position", 0) for c in chans if c.get("type") == CATEGORY}
     out = []
-    for _, key, c in _cache_rows(CHANNEL_ENTITIES):
-        if not isinstance(c, dict):
+    for c in chans:
+        gid = c.get("guild")
+        if c.get("type") not in VOICE_TYPES or (only and gid not in only):
             continue
-        gid = str(c.get("guild_id") or c.get("guildId") or "")
-        if not gid or (only and gid not in only):
-            continue
-        if c.get("type") not in VOICE_TYPES:
-            continue
-        cid = str(c.get("id") or key)
-        out.append((gid, cid, f"{names.get(gid, gid)} › {c.get('name') or cid}", c.get("position", 0)))
+        order = (cat_pos.get(c.get("parent"), -1), c.get("position", 0))
+        out.append((gid, c["id"], f"{names.get(gid, gid)} › {c.get('name') or c['id']}", order))
     out.sort(key=lambda x: (x[2].split(" › ")[0].lower(), x[3]))
     return out
 
@@ -287,29 +422,39 @@ def ensure_running(timeout=40):
     return False
 
 
+def tray_action(action):
+    """The app's tray menu actions (toggle-mute, toggle-deafen,
+    disconnect-voice): the same full commands as its own buttons, server
+    update and sounds included. Fluxer's global-shortcut events only reach
+    the page once global shortcuts are set up, so those are not used."""
+    return main_eval(f"const w = B.mainWin(); if (!w) return false;"
+                     f"w.webContents.send('tray-action', {{action: {json.dumps(action)}}}); return true;")
+
+
 def set_flag(flag, want):
-    action = {"mute": "voice_toggle_mute", "deaf": "voice_toggle_deafen", "camera": "voice_toggle_camera"}[flag]
-    if want == "toggle":
-        current = None
-    elif flag == "camera":
-        current = camera_on()
-    else:
-        current = bool((voice_state() or {}).get("selfMute" if flag == "mute" else "selfDeaf"))
-    if current is not None and current == (want == "on"):
+    st = voice_state() or {}
+    key = {"mute": "selfMute", "deaf": "selfDeaf", "camera": "selfVideo"}[flag]
+    if want != "toggle" and bool(st.get(key)) == (want == "on"):
         return
-    main_eval(f"return B.shortcut({json.dumps(action)});")
+    if flag == "camera":
+        if st.get("voiceConnected"):
+            page_eval(VOICE_JS + "const e = V.runtime.engine; if (e) await e.toggleCameraFromKeybind(); return true;")
+    else:
+        tray_action("toggle-mute" if flag == "mute" else "toggle-deafen")
 
 
 def join(target):
     gid, cid = target.split("/", 1)
     if not ensure_running():
         sys.exit("Fluxer did not start.")
-    # Open the channel in the app, then use the app's own "switch voice channel"
-    page_eval(f"history.pushState(null, '', '/channels/{gid}/{cid}'); dispatchEvent(new PopStateEvent('popstate')); return true;")
-    time.sleep(1.5)
-    main_eval("return B.shortcut('voice_switch_channel');")
+    # What a click on the channel in the app does
+    page_eval(VOICE_JS + f"await V.runtime.withEngine('join', e => e.connectToVoiceChannel({json.dumps(gid)}, "
+                         f"{json.dumps(cid)})); return true;")
     setting_set("fluxer.lastchannel", target)
-    time.sleep(2)
+    for _ in range(20):
+        time.sleep(0.5)
+        if (voice_state() or {}).get("voiceConnected"):
+            break
     apply_volumes()
     if setting_get("fluxer.overlay") == "1":
         overlay("on")
@@ -317,7 +462,8 @@ def join(target):
 
 def leave():
     stop_raiser()
-    main_eval("B.overlay = false; const p = B.popout(); if (p) p.close(); return B.shortcut('voice_disconnect');")
+    main_eval("B.overlay = false; const p = B.popout(); if (p) p.close(); return true;")
+    tray_action("disconnect-voice")
 
 
 def x11():
@@ -340,39 +486,235 @@ def place_overlay(g):
                      env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
 
-def overlay(want):
+# ---- Wayland (labwc): a window rule places the overlay
+
+LABWC_RC = "/userdata/system/.config/labwc/rc.xml"
+RULE_BEGIN = "<!-- fluxer-overlay begin: written by the Fluxer add-on -->"
+RULE_END = "<!-- fluxer-overlay end -->"
+
+
+def labwc_rule(g):
+    """Write (g = x, y, w, h) or remove (g = None) labwc's rule for the call
+    overlay in Batocera's labwc config, then have labwc reload it. The rule:
+    that size and place, always on top, no focus, not in the task switcher.
+    It matches every Fluxer window (the pop-out has no title of its own to
+    match), so it is only there while the pop-out opens: labwc applies rules
+    when a window first appears, and what they set stays."""
+    try:
+        with open(LABWC_RC) as f:
+            rc = f.read()
+    except OSError:
+        return False
+    start, end = rc.find(RULE_BEGIN), rc.find(RULE_END)
+    if start != -1 and end != -1:
+        rc_clean = rc[:start].rstrip(" \t") + rc[end + len(RULE_END):].lstrip("\n")
+    else:
+        rc_clean = rc
+    new = rc_clean
+    if g:
+        rule = (f"{RULE_BEGIN}\n"
+                f'    <windowRule identifier="app.fluxer.FluxerDesktop" serverDecoration="no"'
+                f' skipTaskbar="yes" skipWindowSwitcher="yes" ignoreFocusRequest="yes">\n'
+                f'      <action name="ResizeTo" width="{g["w"]}" height="{g["h"]}" />\n'
+                f'      <action name="MoveTo" x="{g["x"]}" y="{g["y"]}" />\n'
+                f'      <action name="ToggleAlwaysOnTop" />\n'
+                f"    </windowRule>\n    {RULE_END}\n")
+        if "</windowRules>" in rc_clean:
+            new = rc_clean.replace("</windowRules>", "  " + rule + "  </windowRules>", 1)
+        elif "</labwc_config>" in rc_clean:
+            new = rc_clean.replace("</labwc_config>", f"  <windowRules>\n  {rule}  </windowRules>\n</labwc_config>", 1)
+        else:
+            return False
+    if new != rc:
+        with open(LABWC_RC + ".fluxer-tmp", "w") as f:
+            f.write(new)
+        os.replace(LABWC_RC + ".fluxer-tmp", LABWC_RC)
+        # labwc reloads its config on SIGHUP (the main process: the oldest)
+        subprocess.run(["pkill", "-HUP", "-o", "-x", "labwc"], capture_output=True)
+        time.sleep(0.5)
+    return True
+
+
+def active_toplevel():
+    try:
+        out = subprocess.run(["wlrctl", "toplevel", "list", "state:active"], capture_output=True, text=True,
+                             timeout=3, env=_wl_env()).stdout.strip().splitlines()
+    except Exception:
+        return None
+    if not out or ":" not in out[0]:
+        return None
+    app_id, title = out[0].split(":", 1)
+    return app_id.strip(), title.strip()
+
+
+def refocus(win):
+    """Give focus back to what had it before the overlay opened (the game)."""
+    if not win or win[0] == "app.fluxer.FluxerDesktop":
+        return
+    subprocess.run(["wlrctl", "toplevel", "focus", f"app_id:{win[0]}", f"title:{win[1]}"],
+                   capture_output=True, timeout=3, env=_wl_env())
+
+
+def open_popout():
+    """Show the call in the app, then press its pop-out button."""
+    st = voice_state() or {}
+    gid, cid = st.get("guildId"), st.get("channelId")
+    if not cid:
+        last = setting_get("fluxer.lastchannel")
+        if last and "/" in last:
+            gid, cid = last.split("/", 1)
+    if cid:
+        page_eval(f"history.pushState(null, '', '/channels/{gid}/{cid}'); dispatchEvent(new PopStateEvent('popstate')); return true;")
+        time.sleep(1.5)
+    page_eval(f"const b = document.querySelector({json.dumps(POP_OUT)}); if (b) b.click(); return !!b;")
+    for _ in range(20):
+        time.sleep(0.25)
+        g = main_eval("const p = B.popout(); return p ? B.dress(p) : null;")
+        if g:
+            return g
+    return None
+
+
+_bezel_cache = {}
+
+
+def _bezel_hole(png, sw, sh):
+    """The game picture inside a bezel image shown at sw x sh: from the
+    bezel's .info file (its border sizes), or else from the PNG's
+    transparent hole."""
+    try:
+        key = (png, os.path.getmtime(png), sw, sh)
+    except OSError:
+        return None
+    if key in _bezel_cache:
+        return _bezel_cache[key]
+    area = None
+    try:
+        with open(os.path.splitext(png)[0] + ".info") as f:
+            info = json.load(f)
+        iw, ih = info.get("width") or sw, info.get("height") or sh
+        sx, sy = sw / iw, sh / ih
+        left, top = info.get("left", 0) * sx, info.get("top", 0) * sy
+        right, bottom = info.get("right", 0) * sx, info.get("bottom", 0) * sy
+        area = {"x": round(left), "y": round(top),
+                "width": round(sw - left - right), "height": round(sh - top - bottom)}
+    except (OSError, ValueError, TypeError, ZeroDivisionError):
+        try:
+            from PIL import Image
+            with Image.open(png) as im:
+                iw, ih = im.size
+                box = im.convert("RGBA").getchannel("A").point(lambda a: 255 if a < 16 else 0).getbbox()
+            if box:
+                sx, sy = sw / iw, sh / ih
+                area = {"x": round(box[0] * sx), "y": round(box[1] * sy),
+                        "width": round((box[2] - box[0]) * sx), "height": round((box[3] - box[1]) * sy)}
+        except Exception:
+            area = None
+    if area and (area["width"] < 200 or area["height"] < 150):
+        area = None
+    _bezel_cache[key] = area
+    return area
+
+
+def bezel_area():
+    """Where the game shows while Batocera's bezel overlay is up, or None."""
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        try:
+            with open(f"/proc/{pid}/cmdline", "rb") as f:
+                args = [a.decode(errors="replace") for a in f.read().split(b"\0") if a]
+        except OSError:
+            continue
+        script = next((i for i, a in enumerate(args[:3]) if a.endswith("/batocera-bezel-overlay")), None)
+        if script is None:
+            continue
+        # batocera-bezel-overlay [--options] <image> <width> <height>
+        rest = [a for a in args[script + 1:] if not a.startswith("-")]
+        try:
+            return _bezel_hole(rest[0], int(rest[1]), int(rest[2]))
+        except (IndexError, ValueError):
+            return None
+    return None
+
+
+def overlay_watch():
+    """While the overlay is on, move it into the game picture when a bezel
+    comes up, and back to the screen corner when it goes."""
+    last = json.dumps(bezel_area())
+    while True:
+        time.sleep(2)
+        if setting_get("fluxer.overlay", "0") != "1" or not running():
+            return
+        cur = json.dumps(bezel_area())
+        if cur == last:
+            continue
+        last = cur
+        try:
+            if (voice_state() or {}).get("voiceConnected"):
+                overlay("on", watch=False)
+        except Exception:
+            pass
+
+
+def overlay(want, watch=True):
     if want == "toggle":
         want = "off" if overlay_on() else "on"
     corner = setting_get("fluxer.overlay.corner", "top-right")
     setting_set("fluxer.overlay", "1" if want == "on" else "0")
+    wayland = not x11()
     if want == "off":
         stop_raiser()
         main_eval("B.overlay = false; const p = B.popout(); if (p) p.close(); return true;")
+        if wayland:
+            labwc_rule(None)
+            # Hide the pointer again, unless the Fluxer window is open
+            if not main_eval("const m = B.mainWin(); return !!(m && m.isVisible());"):
+                wins = _toplevels() or []
+                if all(w in ("", "emulationstation", "app.fluxer.fluxerdesktop") for w in wins):
+                    mouse(False)
         return
     st = voice_state() or {}
     if not st.get("voiceConnected"):
         return  # turns on with the next call
-    main_eval(f"B.overlay = true; B.corner = {json.dumps(corner)}; return true;")
-    g = main_eval("const p = B.popout(); return p ? B.dress(p) : null;")
-    if not g:
-        # Show the call in the app, then press its pop-out button
-        last = setting_get("fluxer.lastchannel")
-        if last and "/" in last:
-            gid, cid = last.split("/", 1)
-            page_eval(f"history.pushState(null, '', '/channels/{gid}/{cid}'); dispatchEvent(new PopStateEvent('popstate')); return true;")
-            time.sleep(1.5)
-        page_eval(f"const b = document.querySelector({json.dumps(POP_OUT)}); if (b) b.click(); return !!b;")
-        for _ in range(20):
-            time.sleep(0.25)
-            g = main_eval("const p = B.popout(); return p ? B.dress(p) : null;")
-            if g:
-                break
+    page_eval(RAF_FALLBACK_JS)
+    people = page_eval(VOICE_JS + "const p = V.runtime.participants; return p ? (p.size ?? Object.keys(p).length) : 0;") or 0
+    area = bezel_area()
+    g = main_eval(f"B.overlay = true; B.people = {int(people)}; B.wayland = {json.dumps(wayland)}; "
+                  f"B.corner = {json.dumps(corner)}; B.area = {json.dumps(area)}; return B.geom();")
+    if watch:
+        subprocess.run(["pkill", "-f", f"{ADDON}/fluxer-ctl overlay-watch"], capture_output=True)
+        subprocess.Popen([f"{ADDON}/fluxer-ctl", "overlay-watch"], stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True)
+    if wayland:
+        # labwc places a window only when it opens: close the pop-out, write
+        # the rule, open the pop-out again under it, take the rule away, and
+        # hand focus back to the game
+        main_eval("const p = B.popout(); if (p) p.close(); return true;")
+        time.sleep(0.5)
+        before = active_toplevel()
+        # Batocera 44 hides the pointer while EmulationStation is in front:
+        # show it so the overlay can be used with the mouse
+        mouse(True)
+        labwc_rule(g)
+        try:
+            open_popout()
+            time.sleep(1)
+        finally:
+            labwc_rule(None)
+        refocus(before)
+        return
+    g = main_eval("const p = B.popout(); return p ? B.dress(p) : null;") or open_popout()
     time.sleep(0.5)
     place_overlay(g)
 
 
 def corner(where):
     setting_set("fluxer.overlay.corner", where)
+    if not x11():
+        if overlay_on():
+            overlay("on")
+        return
     g = main_eval(f"B.corner = {json.dumps(where)}; const p = B.popout(); return (p && B.overlay) ? B.dress(p) : null;")
     place_overlay(g)
 
@@ -514,12 +856,10 @@ def main(argv):
         open_window()
     elif cmd == "mouse-watch":
         mouse_watch()
+    elif cmd == "overlay-watch":
+        overlay_watch()
     elif cmd == "start":
         print("ok" if ensure_running() else "failed")
-    elif cmd == "debug-entities":
-        con = sqlite3.connect(f"file:{CACHE_DB}?mode=ro", uri=True)
-        for e, n in con.execute("SELECT entity, count(*) FROM rows GROUP BY entity"):
-            print(e, n)
     else:
         sys.exit(f"Unknown command: {' '.join(argv)}")
 
