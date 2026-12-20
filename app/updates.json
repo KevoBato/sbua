@@ -197,14 +197,14 @@
    "script_since": "2026-12-12T22:30:19Z",
    "sources": {
     "github Eglantine-Community/Eglantine": {
-     "id": "63d059568d21d672",
-     "label": "v1.0.1",
-     "since": "2026-12-11T13:54:21Z"
+     "id": "48ea7ee920c037d1",
+     "label": "v1.1.0",
+     "since": "2026-12-20T20:10:21Z"
     },
     "github zortos293/Lichii": {
-     "id": "d8ce386789d48029",
-     "label": "build-715",
-     "since": "2026-12-16T22:07:17Z"
+     "id": "5daad8745e717207",
+     "label": "build-731",
+     "since": "2026-12-20T20:10:21Z"
     }
    }
   },
@@ -967,9 +967,9 @@
    "script_since": "2026-12-08T03:57:07Z",
    "sources": {
     "github crazyriddler/xbased": {
-     "id": "5785c6d21625c4df",
-     "label": "v1.3.10",
-     "since": "2026-12-18T19:29:31Z"
+     "id": "3d43dc99b93fe36f",
+     "label": "v1.4.1",
+     "since": "2026-12-20T20:10:21Z"
     }
    }
   }
