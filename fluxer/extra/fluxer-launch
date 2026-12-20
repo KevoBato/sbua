@@ -8,6 +8,9 @@
 # uses them to join channels and toggle mute or camera in the running app.
 
 app_dir="/userdata/system/add-ons/fluxer/app"
+# Hides the Steam Controller's hidraw from Fluxer's passkey scan (see fluxer-nohid)
+nohid="/userdata/system/add-ons/fluxer/fluxer-nohid"
+[ -x "$nohid" ] || nohid=""
 log_file="/userdata/system/logs/fluxer.log"
 
 while IFS= read -r line; do export "$line"; done < <(tr '\0' '\n' < /proc/1/environ 2>/dev/null \
@@ -32,17 +35,18 @@ for a in "$@"; do
     if [ "$a" = "--background" ]; then background=1; else args+=("$a"); fi
 done
 
-running() { pgrep -f "$app_dir/fluxer_desktop" >/dev/null; }
+# fluxer_desktop starts the Electron binary, app/fluxer: that is the one that runs
+running() { pgrep -f "$app_dir/fluxer( |_desktop|$)" >/dev/null; }
 
 if running; then
     # The running Fluxer takes the link or shows its window (single instance)
     [ "$background" = 1 ] && [ ${#args[@]} -eq 0 ] && exit 0
-    exec "$app_dir/fluxer_desktop" "${flags[@]}" "${args[@]}" >/dev/null 2>&1
+    exec $nohid "$app_dir/fluxer_desktop" "${flags[@]}" "${args[@]}" >/dev/null 2>&1
 fi
 
 mkdir -p "$(dirname "$log_file")"
 [ "$background" = 1 ] && flags+=(--start-minimized)
 cd "$app_dir" || exit 1
-setsid "$app_dir/fluxer_desktop" "${flags[@]}" "${args[@]}" >>"$log_file" 2>&1 < /dev/null &
+setsid $nohid "$app_dir/fluxer_desktop" "${flags[@]}" "${args[@]}" >>"$log_file" 2>&1 < /dev/null &
 # Fluxer adds a login autostart entry by itself; Batocera has no use for it
 ( sleep 20; rm -f /userdata/system/.config/autostart/app.fluxer.FluxerDesktop.desktop ) >/dev/null 2>&1 &

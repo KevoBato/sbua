@@ -26,7 +26,7 @@ fail() {
 
 echo "Installing $APP_NAME..."
 # A running Fluxer keeps its files open: close it first
-pkill -f "$install_dir/app/fluxer_desktop" 2>/dev/null
+pkill -f "$install_dir/app/fluxer( |_desktop|$)" 2>/dev/null
 pkill -f "$install_dir/fluxer-x11raise" 2>/dev/null
 mkdir -p "$install_dir"
 
@@ -41,8 +41,9 @@ rm -rf "$install_dir/app"
 mv "$new_app" "$install_dir/app"
 rm -rf "$tmp"
 
-# The launcher, the Control Center helper and the X11 overlay helper
-for f in fluxer-launch fluxer-ctl fluxer-x11raise; do
+# The launcher, the Control Center helper, the X11 overlay helper and the
+# wrapper that keeps Fluxer off the Steam Controller's hidraw
+for f in fluxer-launch fluxer-ctl fluxer-x11raise fluxer-nohid; do
     wget -q -O "$install_dir/$f" "$base_url/extra/$f" || fail "Failed to download $f."
     chmod +x "$install_dir/$f"
 done

@@ -7,7 +7,7 @@ install_dir="/userdata/system/add-ons/fluxer"
 
 echo "Removing ${APP_NAME}..."
 pkill -f "$install_dir/fluxer-x11raise" 2>/dev/null
-pkill -f "$install_dir/app/fluxer_desktop" 2>/dev/null
+pkill -f "$install_dir/app/fluxer( |_desktop|$)" 2>/dev/null
 sleep 1
 rm -rf "${install_dir:?}"
 rm -f /userdata/system/.local/share/applications/fluxer.desktop
