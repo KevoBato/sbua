@@ -18,7 +18,8 @@
 #   fluxer-ctl volume out|mic [+N|-N|N]   no number: prints the level
 #   fluxer-ctl overlay on|off|toggle
 #   fluxer-ctl corner top-left|top-right|bottom-left|bottom-right
-#   fluxer-ctl open                   show the Fluxer window
+#   fluxer-ctl open                   show the Fluxer window (and the pointer)
+#   fluxer-ctl mouse-watch            hide the pointer once that window closes
 #   fluxer-ctl start                  start Fluxer with no window
 
 import asyncio
@@ -376,8 +377,59 @@ def corner(where):
     place_overlay(g)
 
 
+def _wl_env():
+    env = dict(os.environ)
+    env.setdefault("XDG_RUNTIME_DIR", "/var/run")
+    if not env.get("WAYLAND_DISPLAY"):
+        for s in ("wayland-0", "wayland-1"):
+            if os.path.exists(os.path.join(env["XDG_RUNTIME_DIR"], s)):
+                env["WAYLAND_DISPLAY"] = s
+                break
+    return env
+
+
+def mouse(show):
+    """Batocera 44 hides the pointer (labwc HideCursor) while EmulationStation
+    is in front; X11's unclutter only hides it when it sits still."""
+    if x11():
+        if show:
+            subprocess.run(["unclutter-remote", "-s"], capture_output=True)
+        return
+    subprocess.run(["batocera-mouse", "show" if show else "hide"], env=_wl_env(),
+                   capture_output=True, timeout=5)
+
+
+def _toplevels():
+    try:
+        out = subprocess.run(["wlrctl", "toplevel", "list"], capture_output=True, text=True,
+                             timeout=3, env=_wl_env()).stdout
+    except Exception:
+        return None
+    return [line.split(":", 1)[0].strip().lower() for line in out.splitlines() if ":" in line]
+
+
+def mouse_watch():
+    """Hide the pointer again once the Fluxer window is gone, unless another
+    window (F1's file manager, a desktop app) is still open."""
+    while True:
+        time.sleep(2)
+        wins = _toplevels()
+        if wins is None:
+            continue
+        if any("fluxer" in w for w in wins):
+            continue
+        if all(w in ("", "emulationstation") for w in wins):
+            mouse(False)
+        return
+
+
 def open_window():
     """Show the full Fluxer app in a window (not full screen)."""
+    mouse(True)
+    if not x11():
+        subprocess.run(["pkill", "-f", f"{ADDON}/fluxer-ctl mouse-watch"], capture_output=True)
+        subprocess.Popen([f"{ADDON}/fluxer-ctl", "mouse-watch"], stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True)
     if not running():
         subprocess.Popen([LAUNCH], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         for _ in range(40):
@@ -460,6 +512,8 @@ def main(argv):
         corner(args[0])
     elif cmd == "open":
         open_window()
+    elif cmd == "mouse-watch":
+        mouse_watch()
     elif cmd == "start":
         print("ok" if ensure_running() else "failed")
     elif cmd == "debug-entities":
