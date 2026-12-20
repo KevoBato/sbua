@@ -15,18 +15,31 @@ log_file="/userdata/system/logs/fluxer.log"
 
 while IFS= read -r line; do export "$line"; done < <(tr '\0' '\n' < /proc/1/environ 2>/dev/null \
     | grep -E '^(DISPLAY|WAYLAND_DISPLAY|XDG_RUNTIME_DIR|DBUS_SESSION_BUS_ADDRESS)=')
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/var/run}"
+# Batocera's init has no WAYLAND_DISPLAY: look for labwc's socket
+[ -z "$WAYLAND_DISPLAY" ] && [ -S "$XDG_RUNTIME_DIR/wayland-0" ] && export WAYLAND_DISPLAY=wayland-0
 [ -z "$DISPLAY" ] && [ -z "$WAYLAND_DISPLAY" ] && export DISPLAY=:0.0
 export HOME=/userdata/system
-export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/var/run}"
 # Autostart entries point at this script, not at the Electron binary
 export FLUXER_LAUNCH_COMMAND=/userdata/system/add-ons/fluxer/fluxer-launch
 # PulseAudio API on top of PipeWire, for the call audio
 export PULSE_SERVER="${PULSE_SERVER:-unix:/var/run/pulse/native}"
 
 flags=(--no-sandbox --inspect=127.0.0.1:9230 --remote-debugging-port=9229)
+# Chromium's hardware (VA-API) H.264 encoder sent screen shares that viewers
+# couldn't decode (gray video, endless keyframe requests): encode in software
+flags+=(--disable-accelerated-video-encode)
 # Native Wayland on Batocera's Wayland builds, X11 otherwise
 if [ -n "$WAYLAND_DISPLAY" ]; then
     flags+=(--ozone-platform=wayland --enable-features=WebRTCPipeWireCapturer)
+    # WebRTC captures through PipeWire (not X11) only on a "wayland" session
+    export XDG_SESSION_TYPE=wayland
+    # Screen sharing goes through xdg-desktop-portal on a private bus
+    # (see fluxer-portal); without it Fluxer can only share its own windows
+    portal="/userdata/system/add-ons/fluxer/fluxer-portal"
+    if [ -x "$portal" ] && bus=$("$portal" address); then
+        export DBUS_SESSION_BUS_ADDRESS="$bus"
+    fi
 fi
 
 background=0
@@ -48,5 +61,8 @@ mkdir -p "$(dirname "$log_file")"
 [ "$background" = 1 ] && flags+=(--start-minimized)
 cd "$app_dir" || exit 1
 setsid $nohid "$app_dir/fluxer_desktop" "${flags[@]}" "${args[@]}" >>"$log_file" 2>&1 < /dev/null &
-# Fluxer adds a login autostart entry by itself; Batocera has no use for it
-( sleep 20; rm -f /userdata/system/.config/autostart/app.fluxer.FluxerDesktop.desktop ) >/dev/null 2>&1 &
+# Fluxer adds a login autostart entry and its own app menu entry by itself
+# (a second "Fluxer" next to the add-on's in F1 > Applications and the
+# desktop's app menu); Batocera has no use for either
+( sleep 20; rm -f /userdata/system/.config/autostart/app.fluxer.FluxerDesktop.desktop \
+    /userdata/system/.local/share/applications/app.fluxer.FluxerDesktop.desktop ) >/dev/null 2>&1 &
