@@ -98,6 +98,6 @@
     "x86-64-v3 Migration": ["github klova5/batocera-wayland-v3-migrate"],
     "YouTube": ["none"],
     "Game Content Manager (GCM)": ["github klova5/Game-Content-Manager-GCM-for-Batocera"],
-    "AnyPS5": ["branch rmach89/ps5bato@main", "github boykopovar/AnyPS5", "github KytyPS5/KytyPS5@newest", "github Coder787-source/KytyPlus", "github sharpemu/sharpemu"]
+    "PS5 on Batocera": ["branch rmach89/ps5bato@main", "github boykopovar/AnyPS5", "github KytyPS5/KytyPS5@newest", "github Coder787-source/KytyPlus", "github sharpemu/sharpemu"]
   }
 }
