@@ -101,9 +101,9 @@
    "script_since": "2026-12-19T03:47:53Z",
    "sources": {
     "github srevinsaju/Brave-AppImage@newest": {
-     "id": "6cc78f24492d9b01",
-     "label": "v1.104.9",
-     "since": "2026-12-21T15:46:19Z"
+     "id": "311986e978089709",
+     "label": "v1.104.10",
+     "since": "2026-12-21T23:06:28Z"
     }
    }
   },
@@ -823,9 +823,9 @@
    "script_since": "2026-11-28T06:05:34Z",
    "sources": {
     "github Vencord/Vesktop": {
-     "id": "b43457a74345e8b3",
-     "label": "v1.7.2",
-     "since": "2026-11-27T18:06:43Z"
+     "id": "3f1b9d1ac042e62a",
+     "label": "v1.7.3",
+     "since": "2026-12-21T23:06:28Z"
     }
    }
   },
@@ -967,9 +967,9 @@
    "script_since": "2026-12-08T03:57:07Z",
    "sources": {
     "github crazyriddler/xbased": {
-     "id": "319becdc8ab738e8",
-     "label": "v1.4.4",
-     "since": "2026-12-21T15:46:19Z"
+     "id": "b01468c34c6db6c9",
+     "label": "v1.4.5",
+     "since": "2026-12-21T23:06:28Z"
     }
    }
   }
