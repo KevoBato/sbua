@@ -248,9 +248,9 @@
    "script_since": "2026-11-28T04:44:07Z",
    "sources": {
     "github srevinsaju/Firefox-AppImage@firefox-nightly": {
-     "id": "119ce3527c98a7a2",
+     "id": "a36b11e5ad58d85b",
      "label": "firefox-nightly",
-     "since": "2026-12-22T19:27:49Z"
+     "since": "2026-12-23T00:34:45Z"
     }
    }
   },
@@ -967,9 +967,9 @@
    "script_since": "2026-12-08T03:57:07Z",
    "sources": {
     "github crazyriddler/xbased": {
-     "id": "b01468c34c6db6c9",
-     "label": "v1.4.5",
-     "since": "2026-12-21T23:06:28Z"
+     "id": "65b3ac9a20869afb",
+     "label": "v1.4.6",
+     "since": "2026-12-23T00:34:45Z"
     }
    }
   }
