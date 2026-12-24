@@ -226,24 +226,29 @@ install_appimage() {
 }
 
 # app_icon <id>: the emulator's icon (the AppImage's .DirIcon), for
-# F1 > Applications
+# F1 > Applications: <id>.png, or <id>.svg
 app_icon() {
-    local id="$1" tmp icon
+    local id="$1" tmp="" icon link=".DirIcon" root ext=png
     if [ -d "$install_dir/$id" ]; then
         # Unpacked
         icon=$(readlink -f "$install_dir/$id/.DirIcon")
-        [ -f "$icon" ] && cp -f "$icon" "$install_dir/$id.png"
-        return
+    else
+        tmp=$(mktemp -d)
+        root="$tmp/squashfs-root"
+        # .DirIcon can be a link to a link: each is taken out in turn
+        for _ in 1 2 3 4 5; do
+            (cd "$tmp" && "$install_dir/$id.AppImage" --appimage-extract "$link" >/dev/null 2>&1)
+            icon="$root/$link"
+            [ -L "$icon" ] || break
+            link=$(realpath -ms --relative-to="$root" "$(dirname "$icon")/$(readlink "$icon")")
+        done
     fi
-    tmp=$(mktemp -d)
-    (cd "$tmp" && "$install_dir/$id.AppImage" --appimage-extract .DirIcon >/dev/null 2>&1)
-    icon="$tmp/squashfs-root/.DirIcon"
-    if [ -L "$icon" ]; then
-        (cd "$tmp" && "$install_dir/$id.AppImage" --appimage-extract "$(readlink "$icon")" >/dev/null 2>&1)
-        icon="$tmp/squashfs-root/$(readlink "$icon")"
+    if [ -f "$icon" ]; then
+        head -c 512 "$icon" | grep -aq '<svg' && ext=svg
+        rm -f "$install_dir/$id.png" "$install_dir/$id.svg"
+        cp -f "$icon" "$install_dir/$id.$ext"
     fi
-    [ -f "$icon" ] && cp -f "$icon" "$install_dir/$id.png"
-    rm -rf "$tmp"
+    [ -z "$tmp" ] || rm -rf "$tmp"
 }
 
 # Team Pixel Nostalgia's RGS build comes with Switch of its own: installing
@@ -411,6 +416,8 @@ for id in "${EMULATORS[@]}"; do
         continue
     fi
     app_icon "$id"
+    icon="$install_dir/$id.png"
+    [ -f "$install_dir/$id.svg" ] && icon="$install_dir/$id.svg"
     cat > "$persistent_dir/$file" <<DESKTOP
 [Desktop Entry]
 Version=1.0
@@ -418,7 +425,7 @@ Type=Application
 Name=$name (Switch)
 Comment=Settings, controllers and firmware for the Switch games
 Exec=$install_dir/switch-config.sh $id-emu
-Icon=$install_dir/$id.png
+Icon=$icon
 Terminal=false
 Categories=Game;batocera.linux;
 DESKTOP
