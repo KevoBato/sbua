@@ -16,8 +16,8 @@
   "Amazon Luna": {
    "folder": "amazonluna",
    "keeps_settings": true,
-   "script": "38a6c4a40beccb2b",
-   "script_since": "2026-12-08T02:05:14Z",
+   "script": "eb14e5a502a5628e",
+   "script_since": "2026-12-24T22:59:50Z",
    "sources": {}
   },
   "Android": {
@@ -141,8 +141,8 @@
   "Chrome": {
    "folder": "chrome",
    "keeps_settings": true,
-   "script": "7a8c9785e56d9c3c",
-   "script_since": "2026-12-08T02:05:14Z",
+   "script": "441ffda47c934ea7",
+   "script_since": "2026-12-24T22:59:50Z",
    "sources": {
     "github ivan-hc/Chrome-appimage": {
      "id": "0ea1a2d76cd3973b",
@@ -244,8 +244,8 @@
   "Firefox": {
    "folder": "firefox",
    "keeps_settings": true,
-   "script": "63eb325462407a6e",
-   "script_since": "2026-11-28T04:44:07Z",
+   "script": "51a078df07c09d0f",
+   "script_since": "2026-12-24T22:59:50Z",
    "sources": {
     "github srevinsaju/Firefox-AppImage@firefox-nightly": {
      "id": "1f2bc3fef5948bed",
@@ -264,8 +264,8 @@
   "Flathub": {
    "folder": "flathub",
    "keeps_settings": true,
-   "script": "2c0acb31b801bcb7",
-   "script_since": "2026-12-08T02:05:14Z",
+   "script": "ce557df7ca8c68cd",
+   "script_since": "2026-12-24T22:59:50Z",
    "sources": {}
   },
   "FreeTube": {
@@ -317,8 +317,8 @@
   "Greenlight": {
    "folder": "greenlight",
    "keeps_settings": true,
-   "script": "4f109e1dd28561e8",
-   "script_since": "2026-11-28T05:11:23Z",
+   "script": "1bc41d02ccfd90a7",
+   "script_since": "2026-12-24T22:59:50Z",
    "sources": {
     "github unknownskl/greenlight": {
      "id": "027acf6571515f32",
@@ -456,8 +456,8 @@
   "Lutris": {
    "folder": "lutris",
    "keeps_settings": true,
-   "script": "f03aaf8c4c87acd6",
-   "script_since": "2026-12-19T03:47:53Z",
+   "script": "e179b6e8974e8ffe",
+   "script_since": "2026-12-24T22:59:50Z",
    "sources": {
     "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/lutris_part_*": {
      "id": "e0cc8752c0b1c578",
@@ -489,8 +489,8 @@
   "Mubi": {
    "folder": "mubi",
    "keeps_settings": true,
-   "script": "74fa700e293e788e",
-   "script_since": "2026-12-19T03:47:53Z",
+   "script": "c3a88c25e14bc124",
+   "script_since": "2026-12-24T22:59:50Z",
    "sources": {}
   },
   "NVIDIA Clocker": {
@@ -806,8 +806,8 @@
   "VLC": {
    "folder": "vlc",
    "keeps_settings": true,
-   "script": "69d294367566915d",
-   "script_since": "2026-12-19T03:47:53Z",
+   "script": "15358ea602fc0d63",
+   "script_since": "2026-12-24T22:59:50Z",
    "sources": {
     "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/vlc.AppImage": {
      "id": "f70b9b8442a2199f",
@@ -819,8 +819,8 @@
   "Vesktop": {
    "folder": "vesktop",
    "keeps_settings": true,
-   "script": "04e704896b2aaeab",
-   "script_since": "2026-11-28T06:05:34Z",
+   "script": "2f5f31efd5d72483",
+   "script_since": "2026-12-24T22:59:50Z",
    "sources": {
     "github Vencord/Vesktop": {
      "id": "3f1b9d1ac042e62a",
@@ -890,8 +890,8 @@
   "YouTube": {
    "folder": "youtubetv",
    "keeps_settings": false,
-   "script": "792ad43308d5d261",
-   "script_since": "2026-12-08T02:05:14Z",
+   "script": "089c822df9497932",
+   "script_since": "2026-12-24T22:59:50Z",
    "sources": {}
   },
   "chdress": {
