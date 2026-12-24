@@ -147,7 +147,10 @@ def env(emu):
     return dict(common, XDG_CONFIG_HOME=emu.config_home, XDG_CACHE_HOME=emu.cache_home,
                 XDG_DATA_HOME=emu.data_home, QT_QPA_PLATFORM="xcb",
                 # Eden's AppImage would offer to update itself
-                DISABLE_AUTO_UPDATES="1")
+                DISABLE_AUTO_UPDATES="1",
+                # Eden's and Citron's AppImages wait up to 11 seconds to
+                # unmount after closing, which holds up the return to ES
+                REUSE_CHECK_DELAY="0")
 
 
 def _link(link, target):
