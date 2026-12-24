@@ -924,17 +924,20 @@ MODERN_FONT_REGULAR = (
 )
 
 
+def sys_font(size: int, bold: bool = False):
+    """A console-style font, scaled with the screen."""
+    for path in (MODERN_FONT_BOLD if bold else MODERN_FONT_REGULAR):
+        if os.path.exists(path):
+            try:
+                return pygame.font.Font(path, S(size))
+            except Exception:
+                pass
+    return pygame.font.SysFont("DejaVu Sans", S(size), bold=bold)
+
+
 def load_console_fonts():
     """Fonts for the console-style home and app grids. Unlike load_fonts(),
     these scale with the screen, so tiles look the same at 720p and 4K."""
-    def sys_font(size: int, bold: bool = False):
-        for path in (MODERN_FONT_BOLD if bold else MODERN_FONT_REGULAR):
-            if os.path.exists(path):
-                try:
-                    return pygame.font.Font(path, S(size))
-                except Exception:
-                    pass
-        return pygame.font.SysFont("DejaVu Sans", S(size), bold=bold)
     return {
         "hero": sys_font(30, bold=True),
         "display": sys_font(42, bold=True),
@@ -3036,6 +3039,30 @@ def slim_footer_height() -> int:
     return UI_FONTS["body"].get_height() + S(14)
 
 
+# (hints, screen size, pad style) -> how draw_footer() fits them
+FOOTER_FITS: Dict[tuple, tuple] = {}
+
+
+def fit_footer_hints(hints: str):
+    """(font, separator, side margin, width) that fits the hints in one row.
+    A narrow (portrait) screen gets tighter gaps first, then smaller text."""
+    key = (hints, W, H, PAD_STYLE)
+    if key not in FOOTER_FITS:
+        scratch = pygame.Surface((1, 1), pygame.SRCALPHA)
+        body = UI_FONTS["body"]
+        for size, sep, margin in ((17, 5, 48), (17, 3, 24), (16, 3, 24), (15, 3, 24),
+                                  (14, 3, 24), (14, 2, 12), (13, 2, 12), (12, 2, 12),
+                                  (11, 2, 12), (10, 1, 8)):
+            font = body if size == 17 else sys_font(size)
+            width = draw_hints_line(scratch, hints, font, FG, (0, 0), sep_text=" " * sep)
+            if width <= W - 2 * S(margin):
+                break
+        if len(FOOTER_FITS) > 200:
+            FOOTER_FITS.clear()
+        FOOTER_FITS[key] = (font, " " * sep, S(margin), width)
+    return FOOTER_FITS[key]
+
+
 def draw_footer(surf, hints: str, status: str = "", height: int = 0) -> int:
     """Bottom button bar: status text on the left, button hints on the right.
     Returns the bar height."""
@@ -3046,13 +3073,13 @@ def draw_footer(surf, hints: str, status: str = "", height: int = 0) -> int:
     pygame.draw.line(surf, LINE, (0, H - h), (W, H - h), 1)
     font = UI_FONTS["body"]
     y = H - h + (h - font.get_height()) // 2
-    # Measure the hints off-screen first so they can be right-aligned
-    scratch = pygame.Surface((W, h), pygame.SRCALPHA)
-    hints_w = draw_hints_line(scratch, hints, font, FG, (0, 0), sep_text="     ")
-    hints_x = max(S(48), W - S(48) - hints_w)
+    # The hints are measured first so they can be right-aligned
+    hints_font, sep, margin, hints_w = fit_footer_hints(hints)
+    hints_x = max(margin, W - margin - hints_w)
     if status:
         draw_text(surf, fit_text(status, font, max(0, hints_x - S(96))), font, MUTED, (S(48), y))
-    draw_hints_line(surf, hints, font, FG, (hints_x, y), sep_text="     ")
+    hints_y = H - h + (h - hints_font.get_height()) // 2
+    draw_hints_line(surf, hints, hints_font, FG, (hints_x, hints_y), sep_text=sep)
     return h
 
 
@@ -7927,6 +7954,9 @@ export -f clear
             if e.type == pygame.KEYDOWN:
                 if e.key == pygame.K_ESCAPE:
                     self.runner.kill(); pop_screen(); return
+                if e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):  # Enter to continue
+                    if self.all_finished:
+                        pop_screen(); return
                 if e.key == pygame.K_x:  # X to toggle log view
                     self.show_log = not self.show_log
             if e.type == pygame.JOYBUTTONDOWN:

@@ -149,10 +149,13 @@ echo "Downloading Vesktop logo..."
 curl -L -o /userdata/roms/ports/images/vesktoplogo.png https://github.com/KevoBato/sbua/raw/main/vesktop/extra/vesktoplogo.png
 
 echo "Adding logo to Vesktop entry in gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
-  -s "/gameList/game[last()]" -t elem -n "path" -v "./Vesktop.sh" \
-  -s "/gameList/game[last()]" -t elem -n "name" -v "Vesktop" \
-  -s "/gameList/game[last()]" -t elem -n "image" -v "./images/vesktoplogo.png" \
+# One entry only: a reinstall or update keeps the one that is there (with its
+# favorite and play time) and removes extra copies older installers added
+xmlstarlet ed -d "/gameList/game[path='./Vesktop.sh'][position()>1]" \
+  -s "/gameList[not(game[path='./Vesktop.sh'])]" -t elem -n "game" -v "" \
+  -s "/gameList/game[last()][not(path)]" -t elem -n "path" -v "./Vesktop.sh" \
+  -s "/gameList/game[path='./Vesktop.sh'][not(name)]" -t elem -n "name" -v "Vesktop" \
+  -s "/gameList/game[path='./Vesktop.sh'][not(image)]" -t elem -n "image" -v "./images/vesktoplogo.png" \
   /userdata/roms/ports/gamelist.xml > /userdata/roms/ports/gamelist.xml.tmp && mv /userdata/roms/ports/gamelist.xml.tmp /userdata/roms/ports/gamelist.xml
 
 
