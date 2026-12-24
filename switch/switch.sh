@@ -1,25 +1,29 @@
 #!/bin/bash
-# Installer for the Nintendo Switch emulators Eden and Ryujinx. No questions:
-# it installs both, and running it again updates them.
+# Installer for the Nintendo Switch emulators. No questions: it installs them
+# all, and running it again updates them:
+#   Eden, Eden Nightly (both the PGO builds), Citron Neo, suyu,
+#   Ryujinx, Ryujinx Canary, Kenji-NX, NXEmu
 #
-# Installs each one's latest stable Linux AppImage to
+# Installs each one's latest Linux AppImage to
 # /userdata/system/add-ons/switch and adds a Nintendo Switch system to
 # EmulationStation, set up like Batocera's own emulators:
-# - Eden runs games by default; pick Ryujinx for a game (or the whole system)
+# - Eden runs games by default; pick another for a game (or the whole system)
 #   under Emulator in ES's game or system settings. Each one's main settings
 #   are in those menus too (Advanced options).
 # - Hotkey+Start closes the game.
 # - Each emulator's own window opens from F1 > Applications ("Eden (Switch)",
-#   "Ryujinx (Switch)"): what you change there (settings, controllers) is what
-#   your games use. Controllers come from ES until you change them there
-#   (CONTROLS > CONTROLLER MAPPING in ES's Switch settings).
-# - The keys (prod.keys, title.keys) in /userdata/bios/switch, shared by
-#   both; the saves (with installed firmware, updates and DLC) in
-#   /userdata/saves/switch/eden and /userdata/saves/switch/ryujinx; each
-#   emulator's settings in /userdata/system/configs/eden and
-#   /userdata/system/configs/Ryujinx. Firmware is installed in each emulator's
-#   own window.
+#   "Citron Neo (Switch)", ...): what you change there (settings, controllers)
+#   is what your games use. Controllers come from ES until you change them
+#   there (CONTROLS > CONTROLLER MAPPING in ES's Switch settings).
+# - The keys (prod.keys, title.keys) in /userdata/bios/switch are shared.
+#   Everything else is each emulator's own: the saves (with installed
+#   firmware, updates and DLC) in its folder in /userdata/saves/switch, its
+#   settings in its folder in /userdata/system/configs. A nightly build can't
+#   touch the stable one's saves. Firmware is installed in each emulator's own
+#   window.
 # - Games go in /userdata/roms/switch (.nsp, .xci, .nsz, .xcz).
+# - NXEmu has no decryption: it uses no keys, and only runs games and firmware
+#   that are already decrypted (.dnsp, .dxci).
 # The Switch list in ES holds only your games: the emulators open from F1.
 #
 # TODO: bring back the Nextendo builds (Citron Nextendo, Ryujinx Nextendo)
@@ -34,8 +38,9 @@
 # Batocera 44 replaced configgen/emulatorlauncher with batocera-launch, which
 # finds emulators through Python entry points, so the installer reads the
 # Batocera version and installs the matching launcher.
-# Optional: EDEN_URL, RYUJINX_URL=<direct .AppImage link> to install a
-# specific build.
+# Optional: EDEN_URL, EDEN_NIGHTLY_URL, CITRON_URL, SUYU_URL, RYUJINX_URL,
+# RYUJINX_CANARY_URL, KENJINX_URL, NXEMU_URL=<direct .AppImage link> to install
+# a specific build.
 
 # Variables
 install_dir="/userdata/system/add-ons/switch"
@@ -50,20 +55,30 @@ app_url="${SBUA_APP_URL:-https://github.com/KevoBato/sbua/raw/main/app}"
 
 # Raise when installs made by an earlier version of this script need it run
 # again (new files, moved folders): BUA's updater then offers the update
-setup_revision=1
+setup_revision=2
 
-EMULATORS=(eden ryujinx)
-declare -A NAME=([eden]="Eden" [ryujinx]="Ryujinx")
-declare -A URL_OVERRIDE=([eden]="${EDEN_URL:-}" [ryujinx]="${RYUJINX_URL:-}")
+# The ids are switch_config.py's; each one's name in ES is "<id>-emu"
+EMULATORS=(eden eden-nightly citron suyu ryujinx ryujinx-canary kenjinx nxemu)
+declare -A NAME=(
+    [eden]="Eden" [eden-nightly]="Eden Nightly" [citron]="Citron Neo" [suyu]="suyu"
+    [ryujinx]="Ryujinx" [ryujinx-canary]="Ryujinx Canary" [kenjinx]="Kenji-NX" [nxemu]="NXEmu"
+)
+declare -A URL_OVERRIDE=(
+    [eden]="${EDEN_URL:-}" [eden-nightly]="${EDEN_NIGHTLY_URL:-}" [citron]="${CITRON_URL:-}"
+    [suyu]="${SUYU_URL:-}" [ryujinx]="${RYUJINX_URL:-}" [ryujinx-canary]="${RYUJINX_CANARY_URL:-}"
+    [kenjinx]="${KENJINX_URL:-}" [nxemu]="${NXEMU_URL:-}"
+)
 
-# program <id>: the emulator's program. Ryujinx is kept unpacked: it refuses
-# to run as root, so switch_config.py runs it in a user namespace
+# unpacked <id>: whether the emulator is kept unpacked. Ryujinx refuses to run
+# as root, so switch_config.py runs it and its forks in a user namespace
 # (as-user.py), where an AppImage can't mount itself.
+unpacked() {
+    case "$1" in ryujinx|ryujinx-canary|kenjinx) return 0 ;; *) return 1 ;; esac
+}
+
+# program <id>: the emulator's program
 program() {
-    case "$1" in
-        ryujinx) echo "$install_dir/ryujinx/AppRun" ;;
-        *) echo "$install_dir/$1.AppImage" ;;
-    esac
+    if unpacked "$1"; then echo "$install_dir/$1/AppRun"; else echo "$install_dir/$1.AppImage"; fi
 }
 
 fail() {
@@ -87,39 +102,77 @@ fetch() {
     wget -q -O "$2" "$base_url/$1" && [ -s "$2" ]
 }
 
-# latest <id>: "<version> <AppImage link>" of the emulator's latest stable
-# Linux x86_64 build, from its project's own release feed
+# release_asset <release link> <name pattern>: "<version> <link>" of the file
+# in a GitHub or Forgejo release whose name matches. "{tag}" in the pattern is
+# the release's tag. The version is the tag, or for a rolling tag (its name
+# doesn't change with the build) the file's name.
+release_asset() {
+    curl -fsSL --max-time 20 "$1" | python3 -c '
+import json, re, sys
+r = json.load(sys.stdin)
+tag = r["tag_name"]
+pattern = sys.argv[1].replace("{tag}", re.escape(tag))
+for a in r.get("assets", []):
+    if re.fullmatch(pattern, a["name"]):
+        print(a["name"] if tag.startswith("nightly-") else tag, a["browser_download_url"])
+        break' "$2"
+}
+
+# latest <id>: "<version> <AppImage link>" of the emulator's latest Linux
+# x86_64 build, from its project's own release feed
 latest() {
     case "$1" in
         eden)
-            curl -fsSL --max-time 20 https://stable.eden-emu.dev/latest/release.json | python3 -c '
-import json, sys
-r = json.load(sys.stdin)
-tag = r["tag_name"]
-for a in r.get("assets", []):
-    if a["name"] == f"Eden-Linux-{tag}-amd64-clang-pgo.AppImage":
-        print(tag, a["browser_download_url"])
-        break'
-            ;;
+            release_asset https://stable.eden-emu.dev/latest/release.json \
+                'Eden-Linux-{tag}-amd64-clang-pgo\.AppImage' ;;
+        eden-nightly)
+            release_asset https://nightly.eden-emu.dev/latest/release.json \
+                'Eden-Linux-[0-9a-f]+-amd64-clang-pgo\.AppImage' ;;
+        citron)
+            # Off GitHub since November 2026: its own server, nightlies only
+            release_asset https://git.mythrax-rs.org/api/v1/repos/Citron-NEO/CI/releases/tags/nightly-linux \
+                'Citron-linux-nightly-[0-9a-f]+-x86_64\.AppImage' ;;
+        suyu)
+            release_asset https://api.github.com/repos/suyu-emu/suyu-main/releases/latest \
+                'suyu-linux-x86_64\.AppImage' ;;
         ryujinx)
-            curl -fsSL --max-time 20 https://git.ryujinx.app/api/v1/repos/ryubing/ryujinx/releases/latest | python3 -c '
-import json, sys
-r = json.load(sys.stdin)
-for a in r.get("assets", []):
-    if a["name"].endswith("-x64.AppImage"):
-        print(r["tag_name"], a["browser_download_url"])
-        break'
+            release_asset https://git.ryujinx.app/api/v1/repos/ryubing/ryujinx/releases/latest \
+                '.*-x64\.AppImage' ;;
+        ryujinx-canary)
+            release_asset https://git.ryujinx.app/api/v1/repos/ryubing/canary/releases/latest \
+                '.*-x64\.AppImage' ;;
+        kenjinx)
+            release_asset https://git.ryujinx.app/api/v1/repos/projects/Kenji-NX/releases/latest \
+                '.*-linux_x64\.AppImage' ;;
+        nxemu)
+            # Its GitHub releases are Windows only; its site has the Linux
+            # AppImage of each development build. The highest build number.
+            curl -fsSL --max-time 20 https://www.nxemu.com/downloads-development.html | python3 -c '
+import re, sys
+builds = re.findall(r"https://www\.nxemu\.com/download/nxemu-dev-([0-9]+(?:-[0-9]+)+)-([0-9a-f]+)-appimage", sys.stdin.read())
+if builds:
+    number, commit = max(builds, key=lambda b: [int(n) for n in b[0].split("-")])
+    print(f"{number}-{commit}", f"https://www.nxemu.com/download/nxemu-dev-{number}-{commit}-appimage")'
             ;;
     esac
 }
 
-# register <eden version> <ryujinx version>: tell BUA's updater which builds
-# these are (bua_register is there when BUA runs this). An update is offered
-# when the latest builds or setup_revision differ from what was installed.
+# installed_version <id>
+installed_version() {
+    cat "$install_dir/$1.version" 2>/dev/null || echo none
+}
+
+# register <id=version>...: tell BUA's updater which builds these are
+# (bua_register is there when BUA runs this). An update is offered when the
+# builds or setup_revision differ from what was installed.
 register() {
     type bua_register >/dev/null 2>&1 || return 0
-    bua_register "Eden ${1:-none}, Ryujinx ${2:-none}" "" "" "" reinstall \
-        "" "" "" "eden:${1:-none}|ryujinx:${2:-none}|setup:$setup_revision"
+    local entry label="" builds=""
+    for entry in "$@"; do
+        label+="${label:+, }${NAME[${entry%%=*}]} ${entry#*=}"
+        builds+="${entry%%=*}:${entry#*=}|"
+    done
+    bua_register "$label" "" "" "" reinstall "" "" "" "${builds}setup:$setup_revision"
 }
 
 # install_appimage <id>: download the latest AppImage unless it is the one
@@ -152,7 +205,7 @@ install_appimage() {
         return 1
     fi
     chmod +x "$file.tmp"
-    if [ "$id" = "ryujinx" ]; then
+    if unpacked "$id"; then
         tmp=$(mktemp -d -p "$install_dir")
         (cd "$tmp" && "$file.tmp" --appimage-extract >/dev/null 2>&1)
         rm -f "$file.tmp"
@@ -161,9 +214,9 @@ install_appimage() {
             echo "Could not unpack ${NAME[$id]}. Not installed."
             return 1
         fi
-        pkill -f "$install_dir/ryujinx/" >/dev/null 2>&1
-        rm -rf "$install_dir/ryujinx"
-        mv "$tmp/squashfs-root" "$install_dir/ryujinx"
+        pkill -f "$install_dir/$id/" >/dev/null 2>&1
+        rm -rf "${install_dir:?}/$id"
+        mv "$tmp/squashfs-root" "$install_dir/$id"
         rm -rf "$tmp"
     else
         pkill -f "$file" >/dev/null 2>&1
@@ -203,16 +256,24 @@ if [ -f /userdata/system/rgs.version ]; then
 fi
 
 if [ "$(uname -m)" != "x86_64" ]; then
-    fail "Eden and Ryujinx are installed here for x86_64 only. This machine is $(uname -m)."
+    fail "The Switch emulators are installed here for x86_64 only. This machine is $(uname -m)."
 fi
 
 # BUA's updater checking for an update: report the latest builds, install
-# nothing
+# nothing. An emulator whose site doesn't answer counts as unchanged, so one
+# that is down doesn't stop the others' updates. So does NXEmu, whose site gets
+# development builds all the time: it is updated along with the others.
 if [ -n "${BUA_REGISTRATION_ONLY:-}" ]; then
-    read -r eden_latest _ < <(latest eden 2>/dev/null)
-    read -r ryujinx_latest _ < <(latest ryujinx 2>/dev/null)
-    [ -n "$eden_latest" ] && [ -n "$ryujinx_latest" ] || exit 1
-    register "$eden_latest" "$ryujinx_latest"
+    builds=()
+    answered=""
+    for id in "${EMULATORS[@]}"; do
+        version=""
+        [ "$id" = nxemu ] || read -r version _ < <(latest "$id" 2>/dev/null)
+        [ -n "$version" ] && answered=1
+        builds+=("$id=${version:-$(installed_version "$id")}")
+    done
+    [ -n "$answered" ] || exit 1
+    register "${builds[@]}"
     exit 0
 fi
 
@@ -242,7 +303,7 @@ eval "$helpers"
 
 mkdir -p "$install_dir"
 
-# The emulators first: if neither can be downloaded, nothing else changes
+# The emulators first: if none can be downloaded, nothing else changes
 installed=()
 for id in "${EMULATORS[@]}"; do
     if install_appimage "$id"; then
@@ -252,7 +313,7 @@ for id in "${EMULATORS[@]}"; do
         installed+=("$id")
     fi
 done
-[ ${#installed[@]} -gt 0 ] || fail "Neither Eden nor Ryujinx could be downloaded. Check the internet connection and try again."
+[ ${#installed[@]} -gt 0 ] || fail "None of the emulators could be downloaded. Check the internet connection and try again."
 
 # The add-on's own files
 echo "Downloading the add-on's files..."
@@ -281,8 +342,7 @@ fi
 
 # The launchers for this Batocera
 if [ "$launcher" = "batocera-launch" ]; then
-    # A package plus the dist-info that registers it as the "eden-emu" and
-    # "ryujinx-emu" emulators
+    # A package plus the dist-info that registers its emulators
     echo "Installing the batocera-launch emulators..."
     plugin_dir="$user_site/batocera_launch_switch"
     dist_info="$user_site/batocera_launch_switch-1.0.dist-info"
@@ -290,8 +350,17 @@ if [ "$launcher" = "batocera-launch" ]; then
     wget -q -O "$plugin_dir/__init__.py" "$base_url/launch/batocera_launch_switch/__init__.py" \
         || fail "Failed to download the batocera-launch emulators."
     printf 'Metadata-Version: 2.1\nName: batocera-launch-switch\nVersion: 1.0\n' > "$dist_info/METADATA"
-    printf '[batocera_launch.emulators]\neden-emu = batocera_launch_switch:Eden\nryujinx-emu = batocera_launch_switch:Ryujinx\n' \
-        > "$dist_info/entry_points.txt"
+    cat > "$dist_info/entry_points.txt" <<'ENTRY_POINTS'
+[batocera_launch.emulators]
+eden-emu = batocera_launch_switch:Eden
+eden-nightly-emu = batocera_launch_switch:EdenNightly
+citron-emu = batocera_launch_switch:Citron
+suyu-emu = batocera_launch_switch:Suyu
+ryujinx-emu = batocera_launch_switch:Ryujinx
+ryujinx-canary-emu = batocera_launch_switch:RyujinxCanary
+kenjinx-emu = batocera_launch_switch:KenjiNx
+nxemu-emu = batocera_launch_switch:NxEmu
+ENTRY_POINTS
     rm -rf "$install_dir/generator"
 else
     echo "Installing the generators..."
@@ -300,10 +369,14 @@ else
         mkdir -p "$user_site"
         wget -q -O "$user_site/usercustomize.py" "$app_url/usercustomize.py"
     fi
-    for gen in eden-emu ryujinx-emu; do
+    # Eden's holds what they share; the others are copies of one file
+    for id in "${EMULATORS[@]}"; do
+        gen="$id-emu"
+        source="other-emuGenerator.py"
+        [ "$id" = eden ] && source="eden-emu/eden-emuGenerator.py"
         mkdir -p "$install_dir/generator/$gen"
-        wget -q -O "$install_dir/generator/$gen/__init__.py" "$base_url/generator/$gen/__init__.py" \
-            && wget -q -O "$install_dir/generator/$gen/${gen}Generator.py" "$base_url/generator/$gen/${gen}Generator.py" \
+        : > "$install_dir/generator/$gen/__init__.py"
+        fetch "generator/$source" "$install_dir/generator/$gen/${gen}Generator.py" \
             || fail "Failed to download the $gen generator."
     done
 fi
@@ -373,59 +446,71 @@ chmod +x "$BUA_CUSTOM_SH"
 [ -L "$update_dir" ] || mkdir -p "$update_dir"
 if [ -d "$rom_dir" ]; then
     cat > "$rom_dir/_info.txt" <<'EOF'
-Nintendo Switch games for Eden and Ryujinx: .nsp, .xci, .nsz or .xcz files.
+Nintendo Switch games: .nsp, .xci, .nsz or .xcz files.
 
-Keys (both emulators): prod.keys and title.keys in /userdata/bios/switch
-Saves: /userdata/saves/switch/eden (nand/user/save) and
-  /userdata/saves/switch/ryujinx (bis/user/save)
+Emulators: Eden, Eden Nightly, Citron Neo, suyu, Ryujinx, Ryujinx Canary,
+  Kenji-NX and NXEmu. Eden runs games by default. To use another for a game,
+  pick it under Emulator in the game's settings (or in the Switch system
+  settings for every game).
+Keys (shared): prod.keys and title.keys in /userdata/bios/switch
+Saves: each emulator has its own folder in /userdata/saves/switch, with its
+  firmware, updates and DLC. Saves are not shared between emulators.
 Firmware: install it in each emulator's own window, in F1 > Applications
-  (Eden (Switch): Tools > Install Firmware; Ryujinx (Switch): Actions >
-  Install Firmware).
+  (Eden, Eden Nightly, Citron Neo, suyu: Tools > Install Firmware; Ryujinx,
+  Ryujinx Canary, Kenji-NX: in the Actions or Tools menu; NXEmu: File menu).
+NXEmu has no decryption: it can't run the files above, only games and firmware
+  that are already decrypted (.dnsp, .dxci).
 
-Eden runs games by default. To use Ryujinx for a game, pick it under Emulator
-in the game's settings (or in the Switch system settings for every game).
 What you change in an emulator's own window is what your games use; the
 controllers come from EmulationStation until you change them there.
 
-Updates and DLC: Eden installs them from its window (File > Install Files to
-NAND); Ryujinx loads them from /userdata/roms/switch_update by itself. Not
-here: EmulationStation would list them as games.
+Updates and DLC: Eden, Eden Nightly, Citron Neo and suyu install them from
+their window (File > Install Files to NAND); Ryujinx, Ryujinx Canary and
+Kenji-NX load them from /userdata/roms/switch_update by themselves. Not here:
+EmulationStation would list them as games.
 EOF
 fi
 
 # Games' and the system's emulator chosen with older Switch packs (eden,
-# yuzu, citron, ryujinx, ...): the add-on's Eden or Ryujinx
+# yuzu, citron, ryujinx, ...): the add-on's. Yuzu and Sudachi, which are gone,
+# become Eden. Also the upscaling filters earlier versions offered for Eden
+# that its stable version doesn't have.
+known=$(IFS='|'; echo "${EMULATORS[*]}")
 if [ -f "$batocera_conf" ]; then
     sed -i -E \
-        -e '/^switch(\["[^"]*"\])?\.(core|emulator)=(eden-emu|ryujinx-emu)$/b' \
+        -e "/^switch(\\[\"[^\"]*\"\\])?\\.(core|emulator)=($known)-emu\$/b" \
         -e 's/^(switch(\["[^"]*"\])?\.(core|emulator))=[Rr]yujinx[^[:space:]]*$/\1=ryujinx-emu/' \
-        -e 's/^(switch(\["[^"]*"\])?\.(core|emulator))=(eden|yuzu|citron|sudachi|suyu)[^[:space:]]*$/\1=eden-emu/' \
+        -e 's/^(switch(\["[^"]*"\])?\.(core|emulator))=citron[^[:space:]]*$/\1=citron-emu/' \
+        -e 's/^(switch(\["[^"]*"\])?\.(core|emulator))=suyu[^[:space:]]*$/\1=suyu-emu/' \
+        -e 's/^(switch(\["[^"]*"\])?\.(core|emulator))=(eden|yuzu|sudachi)[^[:space:]]*$/\1=eden-emu/' \
+        -e '/^switch(\["[^"]*"\])?\.eden_scaling_filter=1[345]$/d' \
         "$batocera_conf"
 fi
 
 # Batocera has no Switch emulator of its own to default to (Batocera 43
-# defaults to its Citron, which isn't installed): Eden, unless Ryujinx is
-# picked. No bezels for Switch.
-case "$(grep -E '^switch\.emulator=' "$batocera_conf" 2>/dev/null | cut -d= -f2)" in
-    eden-emu|ryujinx-emu) ;;
-    *) set_conf switch.emulator eden-emu; set_conf switch.core eden-emu ;;
-esac
-if [ ! -x "$(program eden)" ]; then
-    set_conf switch.emulator ryujinx-emu
-    set_conf switch.core ryujinx-emu
+# defaults to its Citron, which isn't installed): Eden, unless another of the
+# add-on's is picked and installed. No bezels for Switch.
+default=$(grep -E '^switch\.emulator=' "$batocera_conf" 2>/dev/null | cut -d= -f2)
+default="${default%-emu}"
+if [[ " ${installed[*]} " != *" ${default:-none} "* ]]; then
+    default="${installed[0]}"
+    set_conf switch.emulator "$default-emu"
+    set_conf switch.core "$default-emu"
 fi
 grep -q '^switch\.bezel=' "$batocera_conf" 2>/dev/null || set_conf switch.bezel none
 
 # Finish
 echo
+builds=()
 for id in "${EMULATORS[@]}"; do
+    builds+=("$id=$(installed_version "$id")")
     if [ -f "$install_dir/$id.version" ]; then
         echo "${NAME[$id]}: $(cat "$install_dir/$id.version")"
     else
         echo "${NAME[$id]}: not installed (the download failed; run the installer again to retry)"
     fi
 done
-register "$(cat "$install_dir/eden.version" 2>/dev/null)" "$(cat "$install_dir/ryujinx.version" 2>/dev/null)"
+register "${builds[@]}"
 echo "Installation complete. Put your keys (prod.keys, title.keys) in /userdata/bios/switch"
 echo "and your games in $rom_dir. Install the firmware from each emulator's"
 echo "own window in F1 > Applications."
