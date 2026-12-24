@@ -145,9 +145,9 @@
    "script_since": "2026-12-08T02:05:14Z",
    "sources": {
     "github ivan-hc/Chrome-appimage": {
-     "id": "a07ceb01e481e6cc",
+     "id": "0ea1a2d76cd3973b",
      "label": "continuous",
-     "since": "2026-12-23T07:22:56Z"
+     "since": "2026-12-24T10:39:51Z"
     }
    }
   },
@@ -611,9 +611,9 @@
    "script_since": "2026-12-08T02:05:14Z",
    "sources": {
     "github QuiverLauncher/quiver-launcher": {
-     "id": "d732bd22995c863e",
-     "label": "v4.3.0",
-     "since": "2026-12-11T05:41:03Z"
+     "id": "d51c837b5f1e81ee",
+     "label": "v4.4.0",
+     "since": "2026-12-24T10:39:51Z"
     }
    }
   },
