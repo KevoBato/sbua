@@ -101,9 +101,9 @@
    "script_since": "2026-12-19T03:47:53Z",
    "sources": {
     "github srevinsaju/Brave-AppImage@newest": {
-     "id": "135567cffc4e3202",
-     "label": "v1.104.20",
-     "since": "2026-12-24T02:44:56Z"
+     "id": "b551b67ec2345586",
+     "label": "v1.104.22",
+     "since": "2026-12-24T17:50:07Z"
     }
    }
   },
@@ -248,9 +248,9 @@
    "script_since": "2026-11-28T04:44:07Z",
    "sources": {
     "github srevinsaju/Firefox-AppImage@firefox-nightly": {
-     "id": "2763970cda7a6b24",
+     "id": "1f2bc3fef5948bed",
      "label": "firefox-nightly",
-     "since": "2026-12-24T02:44:56Z"
+     "since": "2026-12-24T17:50:07Z"
     }
    }
   },
