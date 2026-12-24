@@ -280,6 +280,14 @@ def migrate():
             pass
     # Eden: the pack kept it in configs/yuzu, with configs/eden a link to it
     yuzu = f"{CONFIGS}/yuzu"
+    # Citron and suyu shared it through links: they get folders of their own
+    for emu in (EMULATORS["citron"], EMULATORS["suyu"]):
+        _unlink_home(emu.name, yuzu)
+        for link in (emu.home, emu.data):
+            if os.path.islink(link) and (os.path.realpath(link) == os.path.realpath(yuzu)
+                                         or not os.path.exists(link)):
+                os.remove(link)
+                log(f"removed the link {link}")
     _unlink_home("eden", yuzu)
     if os.path.islink(eden.home) and os.path.realpath(eden.home) == os.path.realpath(yuzu):
         os.remove(eden.home)

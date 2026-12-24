@@ -386,6 +386,11 @@ else
     done
 fi
 
+# configs/yuzu is where older packs kept Eden: their controls, even if the pack
+# itself is already gone
+[ -d /userdata/system/configs/yuzu ] && [ ! -L /userdata/system/configs/yuzu ] \
+    && { [ -L /userdata/system/configs/eden ] || [ ! -e /userdata/system/configs/eden ]; } && adopt=1
+
 # Folders: what an older pack or version left is moved into place (renames,
 # never replacing a file)
 mkdir -p /userdata/bios/switch
@@ -497,7 +502,7 @@ fi
 # Batocera has no Switch emulator of its own to default to (Batocera 43
 # defaults to its Citron, which isn't installed): Eden, unless another of the
 # add-on's is picked and installed. No bezels for Switch.
-default=$(grep -E '^switch\.emulator=' "$batocera_conf" 2>/dev/null | cut -d= -f2)
+default=$(grep -E '^switch\.emulator=' "$batocera_conf" 2>/dev/null | tail -n 1 | cut -d= -f2)
 default="${default%-emu}"
 if [[ " ${installed[*]} " != *" ${default:-none} "* ]]; then
     default="${installed[0]}"
