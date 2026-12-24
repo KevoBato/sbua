@@ -131,10 +131,13 @@ curl -L -o /userdata/roms/ports/images/librewolf-logo.png https://github.com/Kev
 
 # Add to gamelist.xml
 echo "Adding logo to LibreWolf entry in gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
-  -s "/gameList/game[last()]" -t elem -n "path" -v "./LibreWolf.sh" \
-  -s "/gameList/game[last()]" -t elem -n "name" -v "LibreWolf" \
-  -s "/gameList/game[last()]" -t elem -n "image" -v "./images/librewolf-logo.png" \
+# One entry only: a reinstall or update keeps the one that is there (with its
+# favorite and play time) and removes extra copies older installers added
+xmlstarlet ed -d "/gameList/game[path='./LibreWolf.sh'][position()>1]" \
+  -s "/gameList[not(game[path='./LibreWolf.sh'])]" -t elem -n "game" -v "" \
+  -s "/gameList/game[last()][not(path)]" -t elem -n "path" -v "./LibreWolf.sh" \
+  -s "/gameList/game[path='./LibreWolf.sh'][not(name)]" -t elem -n "name" -v "LibreWolf" \
+  -s "/gameList/game[path='./LibreWolf.sh'][not(image)]" -t elem -n "image" -v "./images/librewolf-logo.png" \
   /userdata/roms/ports/gamelist.xml > /userdata/roms/ports/gamelist.xml.tmp && mv /userdata/roms/ports/gamelist.xml.tmp /userdata/roms/ports/gamelist.xml
 
 curl http://127.0.0.1:1234/reloadgames
