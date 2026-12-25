@@ -38,7 +38,9 @@ As a script (the installer and uninstaller):
 """
 import json
 import os
+import re
 import shutil
+import subprocess
 import sys
 
 ADDON = "/userdata/system/add-ons/switch"
@@ -218,6 +220,9 @@ def prepare_yuzu(emu):
     for _key, folder in EDEN_FOLDERS:
         if not os.path.lexists(f"{emu.data}/{folder}"):
             os.makedirs(f"{emu.data}/{folder}")
+    # suyu doesn't make this one itself, and then can't save the play time
+    if not os.path.lexists(f"{emu.data}/play_time"):
+        os.makedirs(f"{emu.data}/play_time")
     # The keys are read from the data folder
     _link(f"{emu.data}/keys", BIOS)
 
@@ -836,11 +841,31 @@ def _sdl_db(pads):
     return "\n".join(lines)
 
 
-def ryujinx_defaults(conf):
+def _screen_size():
+    """The screen's (width, height) as shown, or None."""
+    try:
+        out = subprocess.run(["batocera-resolution", "currentResolution"],
+                             capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    found = re.search(r"(\d{3,5})x(\d{3,5})", out)
+    return (int(found[1]), int(found[2])) if found else None
+
+
+def ryujinx_defaults(conf, game):
     conf["enable_discord_integration"] = False
     conf["check_updates_on_start"] = False
     conf["show_confirm_exit"] = False
     conf["hide_cursor"] = 1  # on idle
+    # On Batocera 44 (labwc) --fullscreen leaves games in a window of the size
+    # it had last: that size is set to the screen's
+    size = _screen_size() if game else None
+    if size:
+        conf["remember_window_state"] = True
+        conf["window_startup"] = dict(conf.get("window_startup") or {},
+                                      window_size_width=size[0], window_size_height=size[1],
+                                      window_position_x=0, window_position_y=0,
+                                      window_maximized=False)
     game_dirs = conf.get("game_dirs") or []
     if ROMS not in game_dirs:
         conf["game_dirs"] = game_dirs + [ROMS]
@@ -870,7 +895,7 @@ def configure_ryujinx(emu, config, controllers, game):
     before = json.dumps(conf, sort_keys=True)
     ryujinx_options(emu, conf, state, config if game else None)
     if game is not None:
-        ryujinx_defaults(conf)
+        ryujinx_defaults(conf, game)
     if game:
         pads = players(controllers)
         current = conf.get("input_config") or []
