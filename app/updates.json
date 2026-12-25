@@ -101,9 +101,9 @@
    "script_since": "2026-12-19T03:47:53Z",
    "sources": {
     "github srevinsaju/Brave-AppImage@newest": {
-     "id": "b551b67ec2345586",
-     "label": "v1.104.22",
-     "since": "2026-12-24T17:50:07Z"
+     "id": "d674fe2cda4d2188",
+     "label": "v1.104.24",
+     "since": "2026-12-25T03:13:35Z"
     }
    }
   },
@@ -202,9 +202,9 @@
      "since": "2026-12-20T20:10:21Z"
     },
     "github zortos293/Lichii": {
-     "id": "ef0748baea3a9623",
-     "label": "build-753",
-     "since": "2026-12-24T02:44:56Z"
+     "id": "d46cd3e43afd953d",
+     "label": "build-797",
+     "since": "2026-12-25T03:13:35Z"
     }
    }
   },
@@ -248,9 +248,9 @@
    "script_since": "2026-12-24T22:59:50Z",
    "sources": {
     "github srevinsaju/Firefox-AppImage@firefox-nightly": {
-     "id": "1f2bc3fef5948bed",
+     "id": "63911abf952108de",
      "label": "firefox-nightly",
-     "since": "2026-12-24T17:50:07Z"
+     "since": "2026-12-25T03:13:35Z"
     }
    }
   },
