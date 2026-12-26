@@ -101,9 +101,9 @@
    "script_since": "2026-12-19T03:47:53Z",
    "sources": {
     "github srevinsaju/Brave-AppImage@newest": {
-     "id": "fe747bdff9dd5652",
-     "label": "v1.104.26",
-     "since": "2026-12-25T17:51:23Z"
+     "id": "c4ee2bce264302e0",
+     "label": "v1.104.28",
+     "since": "2026-12-26T03:08:00Z"
     }
    }
   },
@@ -248,9 +248,9 @@
    "script_since": "2026-12-24T22:59:50Z",
    "sources": {
     "github srevinsaju/Firefox-AppImage@firefox-nightly": {
-     "id": "8cb16e5643e44305",
+     "id": "82385937ffa1e46d",
      "label": "firefox-nightly",
-     "since": "2026-12-25T17:51:23Z"
+     "since": "2026-12-26T03:08:00Z"
     }
    }
   },
@@ -611,9 +611,9 @@
    "script_since": "2026-12-08T02:05:14Z",
    "sources": {
     "github QuiverLauncher/quiver-launcher": {
-     "id": "d51c837b5f1e81ee",
-     "label": "v4.4.0",
-     "since": "2026-12-24T10:39:51Z"
+     "id": "eff83c4a3284b1d1",
+     "label": "v4.4.1",
+     "since": "2026-12-26T03:08:00Z"
     }
    }
   },
