@@ -101,9 +101,9 @@
    "script_since": "2026-12-19T03:47:53Z",
    "sources": {
     "github srevinsaju/Brave-AppImage@newest": {
-     "id": "c4ee2bce264302e0",
-     "label": "v1.104.28",
-     "since": "2026-12-26T03:08:00Z"
+     "id": "5f84a32d0d13bf93",
+     "label": "v1.104.30",
+     "since": "2026-12-28T20:54:22Z"
     }
    }
   },
@@ -197,9 +197,9 @@
    "script_since": "2026-12-12T22:30:19Z",
    "sources": {
     "github Eglantine-Community/Eglantine": {
-     "id": "48ea7ee920c037d1",
-     "label": "v1.1.0",
-     "since": "2026-12-20T20:10:21Z"
+     "id": "1e2ea74c82bed4d9",
+     "label": "v1.2.0",
+     "since": "2026-12-28T20:54:22Z"
     },
     "github zortos293/Lichii": {
      "id": "3f9baf981cfc3514",
@@ -248,9 +248,9 @@
    "script_since": "2026-12-24T22:59:50Z",
    "sources": {
     "github srevinsaju/Firefox-AppImage@firefox-nightly": {
-     "id": "d1ecfc0f7785e09a",
+     "id": "2361c189c8b2399d",
      "label": "firefox-nightly",
-     "since": "2026-12-28T01:21:17Z"
+     "since": "2026-12-28T20:54:22Z"
     }
    }
   },
