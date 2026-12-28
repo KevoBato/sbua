@@ -145,9 +145,9 @@
    "script_since": "2026-12-24T22:59:50Z",
    "sources": {
     "github ivan-hc/Chrome-appimage": {
-     "id": "67b1adc5591d2082",
+     "id": "f3cfbee56a01c0c7",
      "label": "continuous",
-     "since": "2026-12-27T07:23:53Z"
+     "since": "2026-12-28T09:57:21Z"
     }
    }
   },
@@ -660,9 +660,9 @@
    "script_since": "2026-12-19T19:58:04Z",
    "sources": {
     "github Weigh13/spelunkr-pc": {
-     "id": "d1d7d386f0a2e9d2",
-     "label": "v1.1.1",
-     "since": "2026-12-15T21:56:42Z"
+     "id": "d2bcf34ef01f0a7c",
+     "label": "v1.1.2",
+     "since": "2026-12-28T09:57:21Z"
     },
     "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/spelunkr-libs.tar.xz": {
      "id": "1bf35b52400cbedf",
@@ -967,9 +967,9 @@
    "script_since": "2026-12-08T03:57:07Z",
    "sources": {
     "github crazyriddler/xbased": {
-     "id": "533c8e935bc781ae",
-     "label": "v1.4.9",
-     "since": "2026-12-27T15:27:43Z"
+     "id": "86496b91068c782d",
+     "label": "v1.4.10",
+     "since": "2026-12-28T09:57:21Z"
     }
    }
   }
