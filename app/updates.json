@@ -101,9 +101,9 @@
    "script_since": "2026-12-19T03:47:53Z",
    "sources": {
     "github srevinsaju/Brave-AppImage@newest": {
-     "id": "c91e2b8c41be3ef2",
-     "label": "v1.104.33",
-     "since": "2026-12-29T12:48:02Z"
+     "id": "699e30c8cf0c74fd",
+     "label": "v1.104.34",
+     "since": "2026-12-29T20:52:08Z"
     }
    }
   },
@@ -202,9 +202,9 @@
      "since": "2026-12-29T03:46:46Z"
     },
     "github zortos293/Lichii": {
-     "id": "3f9baf981cfc3514",
-     "label": "build-817",
-     "since": "2026-12-25T17:51:23Z"
+     "id": "d007c1846e5e4cee",
+     "label": "build-861",
+     "since": "2026-12-29T20:52:08Z"
     }
    }
   },
