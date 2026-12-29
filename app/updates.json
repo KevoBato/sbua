@@ -27,9 +27,9 @@
    "script_since": "2026-12-19T03:47:53Z",
    "sources": {
     "github KevoBato/lunaria@newest": {
-     "id": "04ec14e0a9a7adee",
-     "label": "2026.12.14-bua.4",
-     "since": "2026-12-14T19:09:00Z"
+     "id": "004769dde0e4beb3",
+     "label": "2026.12.28-bua",
+     "since": "2026-12-29T12:48:02Z"
     }
    }
   },
@@ -101,9 +101,9 @@
    "script_since": "2026-12-19T03:47:53Z",
    "sources": {
     "github srevinsaju/Brave-AppImage@newest": {
-     "id": "5f84a32d0d13bf93",
-     "label": "v1.104.30",
-     "since": "2026-12-28T20:54:22Z"
+     "id": "c91e2b8c41be3ef2",
+     "label": "v1.104.33",
+     "since": "2026-12-29T12:48:02Z"
     }
    }
   },
@@ -145,9 +145,9 @@
    "script_since": "2026-12-24T22:59:50Z",
    "sources": {
     "github ivan-hc/Chrome-appimage": {
-     "id": "f3cfbee56a01c0c7",
+     "id": "5fd56a3457ae8be9",
      "label": "continuous",
-     "since": "2026-12-28T09:57:21Z"
+     "since": "2026-12-29T12:48:02Z"
     }
    }
   },
@@ -248,9 +248,9 @@
    "script_since": "2026-12-24T22:59:50Z",
    "sources": {
     "github srevinsaju/Firefox-AppImage@firefox-nightly": {
-     "id": "08cd0b56ba6afc72",
+     "id": "949b9b6ec8dbdc4d",
      "label": "firefox-nightly",
-     "since": "2026-12-29T03:46:46Z"
+     "since": "2026-12-29T12:48:02Z"
     }
    }
   },
