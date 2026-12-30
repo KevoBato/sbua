@@ -1,14 +1,10 @@
-# The Updater of BUA and SBUA
+# The Updater
 
-The Updater screen of both apps. It offers an update when an installed
-add-on's script (or a file it uses) changed, or when what it downloads has a
-new release.
+SBUA's Updater screen. It offers an update when an installed add-on's script
+(or a file it uses) changed, or when what it downloads has a new release.
 
-**Both apps run the same files.** Change them in
-[KevoBato/sbua](https://github.com/KevoBato/sbua) first, test them there, then
-copy `app/updater/`, `.github/updater/` and `.github/workflows/updater.yml` to
-BUA. Only `config.json` and the source lists are each repo's own.
-`.github/updater/check_shared.py` warns when the rest differs.
+BUA has an Updater of its own, which started as the same files. The two are
+changed separately: don't copy these files over BUA's.
 
 ## How it works
 
