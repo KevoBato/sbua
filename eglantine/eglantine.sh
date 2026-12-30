@@ -47,6 +47,9 @@ batocera_conf="/userdata/system/batocera.conf"
 user_site=$(HOME=/userdata/system python3 -c 'import site; print(site.getusersitepackages())')
 base_url="${SWITCH2_BASE_URL:-https://github.com/KevoBato/sbua/raw/main/eglantine}"
 app_url="${SBUA_APP_URL:-https://github.com/KevoBato/sbua/raw/main/app}"
+# Switch 2 logo from Batocera's own theme (Carbon), which has it since after
+# Batocera 44: linked at a fixed commit, not copied here
+logo_url="https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/65bbd5a0fc8bb7c65de029a7f676635c2caaebd3/art/logos/switch2.svg"
 
 # The emulators: id, name, GitHub repo, and the name of its Linux x86_64
 # AppImage in a release (a regular expression)
@@ -350,6 +353,19 @@ Saves (shared too): /userdata/saves/switch2/user/save
 What you change in an emulator's own window is what your games use; the
 controllers come from EmulationStation until you change them there.
 EOF
+    # Switch 2 logo for themes without one: ES reads theme.xml in the ROM
+    # folder on top of the chosen theme. theme.xml goes last, so a failed
+    # download only means no logo.
+    mkdir -p "$rom_dir/images"
+    if wget -q -O "$rom_dir/images/switch2-logo.svg.tmp" "$logo_url" \
+        && mv -f "$rom_dir/images/switch2-logo.svg.tmp" "$rom_dir/images/switch2-logo.svg" \
+        && wget -q -O "$rom_dir/theme.xml.tmp" "$base_url/extra/theme.xml" \
+        && mv -f "$rom_dir/theme.xml.tmp" "$rom_dir/theme.xml"; then
+        :
+    else
+        rm -f "$rom_dir/images/switch2-logo.svg.tmp" "$rom_dir/theme.xml.tmp"
+        echo "Could not download the Switch 2 logo; the system may show its name instead."
+    fi
 fi
 
 # Batocera has no Switch 2 emulator of its own to default to: Eglantine,
