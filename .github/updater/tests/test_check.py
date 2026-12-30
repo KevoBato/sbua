@@ -183,6 +183,35 @@ g["platform"].machine = lambda: here
 g["push_screen"] = real_push
 g["ADDONS_ROOT"] = "/userdata/system/add-ons"
 
+# Favorites and play counts survive an installer that makes its entry again
+ports = os.path.join(work, "gamelist.xml")
+g["PORTS_GAMELIST"] = ports
+kept_entry = "<game><path>./Other.sh</path><name>Other</name><playcount>3</playcount></game>"
+first = ("<?xml version='1.0' encoding='utf-8'?>\n<gameList><!-- mine -->" + kept_entry
+         + "<game><path>./Test.sh</path><name>Test</name><favorite>true</favorite><playcount>7</playcount></game></gameList>")
+
+
+def job(after, name=APP, success=False):
+    open(ports, "w", encoding="utf-8").write(first)
+    cmd, extra = g["_hook_before_install"](name, "the command")
+    if after is not None:
+        open(ports, "w", encoding="utf-8").write(after)
+    g["_hook_job_finished"](name, success)
+    return cmd == "the command" and not extra, open(ports, encoding="utf-8").read()
+
+
+same, text = job("<gameList><!-- mine -->" + kept_entry + "<game><path>./Test.sh</path><name>Tést</name></game></gameList>")
+check("an entry made again gets its favorite and play count back",
+      same and "<favorite>true</favorite><playcount>7</playcount>" in text and "Tést" in text, text)
+check("... the rest of the list is as it was", kept_entry in text and "<!-- mine -->" in text and text.count("<game>") == 2, text)
+check("a list the job left alone isn't written", job(None)[1] == first)
+gone = "<gameList>" + kept_entry + "</gameList>"
+check("an entry that's gone stays gone", job(gone)[1] == gone)
+check("an uninstall puts nothing back", job(gone, APP + " (Uninstall)", False)[1] == gone)
+check("a broken list is left alone", job("<gameList><game>")[1] == "<gameList><game>")
+g["PORTS_GAMELIST"] = os.path.join(work, "none.xml")
+check("no Ports list: the job runs as usual", g["_hook_before_install"](APP, "x") == ("x", ""))
+
 # Every string the Updater shows is in all 8 languages
 import re  # noqa: E402
 code = open(os.path.join(UPDATER, "bua_updater_overlay.py"), encoding="utf-8").read()
@@ -192,27 +221,26 @@ missing = [f"{lang}:{key}" for lang in ("de", "en", "es", "fr", "it", "pl", "pt_
 check("every string is in all languages", keys and not missing, ", ".join(missing[:5]))
 
 # The screen: scans on open, lists updates first, ticks
+OTHER = "A Current Add-on"
 setup(dict(old), installed=NOW - 3 * 86400)
-g["is_installed"] = lambda name: name in ("Firefox", APP)
-g["missing_files"] = lambda name: []   # no real installs here
+g["APPS"][OTHER] = g["APPS"][APP]
+updates[OTHER] = {"script": "x", "script_since": iso(NOW - 30 * 86400), "sources": {}}
+g["is_installed"] = lambda name: name in (OTHER, APP)
 g["scan_installed_addons_directory"] = lambda: {}
+g["refresh_update_data"] = lambda timeout=15: None   # keep the made-up add-ons
 screen = g["UpdaterScreen"]()
 for _ in range(100):
     if not screen.loading:
         break
     time.sleep(0.1)
-# The scan downloads updates.json again, so the made-up add-on isn't in
-# it: it's listed as not tracked, after Firefox, whose nightly is newer
-# than the stand-in install time.
 check("the screen scans the installed add-ons, updates first", not screen.loading and not screen.error
-      and [i[0] for i in screen.items] == ["Firefox", APP] and screen.items[0][2] and not screen.items[1][2],
-      f"{screen.error} {screen.items}")
-check("updates start ticked", screen.selected == {"Firefox": True}, str(screen.selected))
+      and [(i[0], i[2]) for i in screen.items] == [(APP, True), (OTHER, False)], f"{screen.error} {screen.items}")
+check("updates start ticked", screen.selected == {APP: True}, str(screen.selected))
 try:
     screen._toggle_all()
     screen._toggle_all()
     screen.handle([])
-    check("the screen handles input", screen.selected == {"Firefox": True})
+    check("the screen handles input", screen.selected == {APP: True})
 except Exception as exc:
     check("the screen handles input", False, repr(exc))
 

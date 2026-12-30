@@ -7,7 +7,7 @@ first, then copy it to BUA (.github/updater/check_shared.py compares them).
 Runs from the repo's main branch, like the app itself: at start the app
 (load_updater_package) downloads the files app/updater/files.json lists
 into a temporary folder, UPDATER_DIR, and runs this file in the app's
-namespace. It replaces UpdaterScreen and registers an install hook.
+namespace. It replaces UpdaterScreen and registers install hooks.
 
 How updates are found:
 
@@ -27,7 +27,8 @@ How updates are found:
 - An install that left no files, or an AppImage built for another
   processor, is offered a reinstall.
 - Updating runs the add-on's installer again, or flatpak update when only
-  the Flatpak changed.
+  the Flatpak changed. Many installers delete their Ports entry and add it
+  again; what EmulationStation keeps in it (favorite, play count) is put back.
 """
 
 import platform
@@ -647,9 +648,65 @@ def tr(key: str, default: str, **fields) -> str:
 # Install hooks
 # ------------------------------
 
+PORTS_GAMELIST = "/userdata/roms/ports/gamelist.xml"
+# What EmulationStation adds to an entry as it's used or edited
+_KEPT_TAGS = ("favorite", "hidden", "kidgame", "playcount", "lastplayed", "gametime")
+_PORTS_BEFORE: Dict[str, Dict[str, str]] = {}   # path -> those, before the job
+
+
+def _read_ports():
+    """(tree, {path: game element}) of the Ports gamelist.xml."""
+    import xml.etree.ElementTree as ET
+    parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
+    tree = ET.parse(PORTS_GAMELIST, parser)
+    return tree, {(g.findtext("path") or "").strip(): g for g in tree.getroot().findall("game")}
+
+
+def _hook_before_install(job_name: str, cmd: str):
+    """Remember favorites and play counts; the command stays as it is."""
+    _PORTS_BEFORE.clear()
+    if not job_name.endswith(" (Uninstall)"):
+        try:
+            for path, game in _read_ports()[1].items():
+                kept = {tag: game.findtext(tag) for tag in _KEPT_TAGS if game.findtext(tag)}
+                if path and kept:
+                    _PORTS_BEFORE[path] = kept
+        except Exception as exc:   # no list yet, or one that can't be read
+            print(f"[BUA] Ports list not read: {exc}")
+    return cmd, ""
+
+
+def _restore_ports_details():
+    """Put back what the job dropped from entries that are still there.
+    Nothing is written when nothing was dropped."""
+    before = dict(_PORTS_BEFORE)
+    _PORTS_BEFORE.clear()
+    if not before:
+        return
+    import xml.etree.ElementTree as ET
+    try:
+        tree, games = _read_ports()
+        changed = False
+        for path, kept in before.items():
+            game = games.get(path)
+            # An entry that still has any of them wasn't made again
+            if game is None or any(game.find(tag) is not None for tag in _KEPT_TAGS):
+                continue
+            for tag, value in kept.items():
+                ET.SubElement(game, tag).text = value
+            changed = True
+        if changed:
+            tmp = PORTS_GAMELIST + ".bua-tmp"
+            tree.write(tmp, encoding="utf-8", xml_declaration=True)
+            os.replace(tmp, PORTS_GAMELIST)
+    except Exception as exc:
+        print(f"[BUA] Favorites and play counts not put back: {exc}")
+
+
 def _hook_job_finished(job_name: str, success: bool):
     """Forget uninstalled add-ons; save what a successful install installed.
     One that ended without an error but left no files is reported instead."""
+    _restore_ports_details()
     if not success:
         return
     if job_name.endswith(" (Uninstall)"):
@@ -670,4 +727,5 @@ def _hook_job_finished(job_name: str, success: bool):
         record_install(job_name)
 
 
+BUA_HOOKS["wrap_install"].append(_hook_before_install)
 BUA_HOOKS["job_finished"].append(_hook_job_finished)
