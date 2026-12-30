@@ -1,5 +1,5 @@
 #!/bin/bash
-# Headless checks for SBUA's Updater (app/updater/), run by CI on every pull
+# Headless checks for the Updater (app/updater/), run by CI on every pull
 # request. Run on a dev machine, a container or CI, NOT on a Batocera box:
 # the Updater uses fixed /userdata paths, so this sets up a throwaway
 # /userdata and removes what it made.
@@ -18,23 +18,27 @@ WORK="$(mktemp -d)"
 # turned out to hold something else.
 cleanup() {
     rm -rf /userdata/system/add-ons/bua/.updater-cache "$WORK"
-    rm -f /userdata/system/add-ons/sbua_updater.json /userdata/system/add-ons/bua_packages.json /userdata/system/add-ons/bua_history.json
+    rm -f /userdata/system/add-ons/*bua_updater.json /userdata/system/add-ons/bua_packages.json /userdata/system/add-ons/bua_history.json
     rmdir /userdata/system/add-ons/bua /userdata/system/add-ons /userdata/system /userdata 2>/dev/null || true
 }
 trap cleanup EXIT
 mkdir -p /userdata/system/add-ons/bua
 
-# updates.json for this checkout: script fingerprints from the checkout,
-# source ids as main last saw them (no lookups)
-cp "$REPO/app/updates.json" "$WORK/updates.json"
-BUA_UPDATES_OUT="$WORK/updates.json" python3 "$REPO/.github/updater/build_updates.py" --offline
+# The updates lists for this checkout: script fingerprints from the
+# checkout, source ids as main last saw them (no lookups)
+mkdir -p "$WORK/app"
+cp "$REPO"/app/updates*.json "$WORK/app/" 2>/dev/null || true
+BUA_UPDATES_DIR="$WORK" python3 "$REPO/.github/updater/build_updates.py" --offline
 export BUA_REPO="$REPO"
-export BUA_TEST_UPDATES="$WORK/updates.json"
+export BUA_TEST_UPDATES="$WORK"
 
 cd "$HERE"
 status=0
-for test in test_*.py; do
-    echo "== $test"
-    python3 "$test" || status=1
+for app in bua_installerx86.py bua_installerarm64.py; do
+    [ -f "$REPO/app/$app" ] || continue
+    for test in test_*.py; do
+        echo "== $test ($app)"
+        BUA_TEST_APP="$app" python3 "$test" || status=1
+    done
 done
 exit $status
