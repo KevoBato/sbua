@@ -57,7 +57,7 @@ EMULATORS=(eglantine lichii)
 declare -A NAME=([eglantine]="Eglantine" [lichii]="Lichii")
 declare -A REPO=([eglantine]="Eglantine-Community/Eglantine" [lichii]="zortos293/Lichii")
 declare -A ASSET=(
-    [eglantine]='eglantine-linux-x86_64\.AppImage'
+    [eglantine]='eglantine[^/"]*linux-x86_64\.AppImage'   # the version is in the name since 1.2.0
     [lichii]='lichii-linux-x86_64\.AppImage'
 )
 declare -A URL_OVERRIDE=([eglantine]="${EGLANTINE_URL:-}" [lichii]="${LICHII_URL:-}")
@@ -357,9 +357,9 @@ EOF
     # folder on top of the chosen theme. theme.xml goes last, so a failed
     # download only means no logo.
     mkdir -p "$rom_dir/images"
-    if wget -q -O "$rom_dir/images/switch2-logo.svg.tmp" "$logo_url" \
+    if curl -fsSL --retry 3 --retry-all-errors -o "$rom_dir/images/switch2-logo.svg.tmp" "$logo_url" \
         && mv -f "$rom_dir/images/switch2-logo.svg.tmp" "$rom_dir/images/switch2-logo.svg" \
-        && wget -q -O "$rom_dir/theme.xml.tmp" "$base_url/extra/theme.xml" \
+        && curl -fsSL --retry 3 --retry-all-errors -o "$rom_dir/theme.xml.tmp" "$base_url/extra/theme.xml" \
         && mv -f "$rom_dir/theme.xml.tmp" "$rom_dir/theme.xml"; then
         :
     else
