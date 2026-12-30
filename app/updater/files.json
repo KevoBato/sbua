@@ -1,8 +1,9 @@
 {
   "schema": 1,
-  "comment": "Files SBUA downloads from main into a temporary folder each start, then runs bua_updater_overlay.py.",
+  "comment": "Files the app downloads from main into a temporary folder each start, then runs bua_updater_overlay.py.",
   "files": [
     "bua_updater_overlay.py",
+    "config.json",
     "translation/de.json",
     "translation/en.json",
     "translation/es.json",

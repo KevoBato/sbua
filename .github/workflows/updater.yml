@@ -1,30 +1,32 @@
 name: Updater
 
-# SBUA's Updater (app/updater/) runs on boxes straight from main, like
-# app/bua_installerx86.py. It compares installs with app/updates.json,
-# which this workflow writes (.github/updater/build_updates.py): a
-# fingerprint of each add-on's script and files, and the latest release of
-# everything add-ons download (app/updater/sources.json).
+# The Updater (app/updater/) runs on boxes straight from main, like the app
+# itself. It compares installs with the updates lists this workflow writes
+# (.github/updater/build_updates.py): a fingerprint of each add-on's script
+# and files, and the latest release of everything add-ons download
+# (app/updater/sources.json).
 #
-# Pull requests: check sources.json covers every add-on, run the tests.
-# Pushes to main and every hour: rebuild app/updates.json and commit it if
-#   anything changed.
+# Pull requests: check the source lists cover every add-on, run the tests.
+# Pushes to main and on a schedule: rebuild the updates lists and commit
+#   them if anything changed.
 
 on:
   pull_request:
     paths:
-      - "app/apps_x86.json"
-      - "app/bua_installerx86.py"
+      - "app/apps_*.json"
+      - "app/bua_installer*.py"
       - "app/updater/**"
       - ".github/updater/**"
       - ".github/workflows/updater.yml"
   push:
     branches: [main]
     paths-ignore:
-      - "app/updates.json"
+      - "app/updates*.json"
       - "**.md"
   schedule:
-    - cron: "17 * * * *"  # hourly: new upstream releases
+    # New upstream releases. GitHub skips most of these: once an hour gave a
+    # run every 4 to 9 hours.
+    - cron: "11,31,51 * * * *"
   workflow_dispatch: {}
 
 concurrency:
@@ -38,8 +40,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.x"
       - name: Check every add-on has its sources
@@ -48,32 +50,43 @@ jobs:
         run: sudo env "PATH=$PATH" bash .github/updater/tests/run_tests.sh
 
   updates:
-    if: github.event_name != 'pull_request'
+    # Not in forks
+    if: >-
+      github.event_name != 'pull_request' &&
+      contains(fromJSON('["KevoBato/sbua", "batocera-unofficial-addons/batocera-unofficial-addons"]'), github.repository)
     runs-on: ubuntu-latest
     permissions:
-      contents: write  # commits app/updates.json
+      contents: write  # commits the updates lists
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # main as it is now, not the commit that started this run: runs wait
+      # for each other, and one built from an older commit would conflict
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0  # a new add-on's date comes from the history
+          filter: blob:none
+          token: ${{ secrets.PUSH_TOKEN || github.token }}
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.x"
-      - name: Build app/updates.json
+      - name: Build the updates lists, commit and push if changed
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python .github/updater/build_updates.py
-      - name: Commit and push if changed
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- app/updates.json && git ls-files --error-unmatch app/updates.json >/dev/null 2>&1; then
-            echo "Nothing changed"
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/updates.json
-          git commit -m "chore: update app/updates.json [skip ci]"
-          # main may have moved on while the lookups ran
           for attempt in 1 2 3; do
-            git pull --rebase --quiet origin main && git push && exit 0
+            # main may have moved on during the lookups: build again from it
+            git fetch --quiet origin main
+            git reset --hard --quiet origin/main
+            python .github/updater/build_updates.py
+            git add app/updates*.json
+            if git diff --cached --quiet; then
+              echo "Nothing changed"
+              exit 0
+            fi
+            git commit --quiet -m "chore: update the updates lists [skip ci]"
+            git push --quiet origin HEAD:main && exit 0
             sleep $((attempt * 10))
           done
           exit 1
