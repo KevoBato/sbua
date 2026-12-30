@@ -813,7 +813,7 @@
     "spelunkr"
    ],
    "folder": "spelunkr",
-   "keeps_settings": false,
+   "keeps_settings": true,
    "script": "b043b177b3247002",
    "script_since": "2026-12-19T19:58:04Z",
    "sources": {
