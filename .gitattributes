@@ -13,3 +13,7 @@ windowsgametools/extra/*.py text eol=lf
 ipv6fix/extra/ipv6fix-service text eol=lf
 wifiwatchdog/extra/wifi_watchdog text eol=lf
 wifiwatchdog/extra/mounts text eol=lf
+distrobox/extra/* text eol=lf
+distrobox/extra/*.png binary
+recomplauncher/extra/* text eol=lf
+recomplauncher/extra/*.png binary
