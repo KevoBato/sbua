@@ -35,6 +35,7 @@
     "FileZilla": ["none"],
     "Firefox": ["github srevinsaju/Firefox-AppImage@firefox-nightly"],
     "Flathub": ["none"],
+    "Fluxer": ["url https://pkgs.fluxer.com/desktop/stable/linux/x64/latest/tar_gz"],
     "FreeTube": ["github FreeTubeApp/FreeTube@newest"],
     "Gamescope": ["none"],
     "GParted": ["github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/gparted.AppImage"],
