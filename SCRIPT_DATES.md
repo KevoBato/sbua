@@ -9,12 +9,13 @@
 | `.github/scripts/check_uninstallers.py` | 2026-12-07 20:47:35 -0500 |
 | `.github/scripts/update_repo_images.py` | 2026-12-03 18:18:36 +0000 |
 | `.github/scripts/update_script_dates.py` | 2025-11-27 21:41:34 +0000 |
-| `.github/updater/build_updates.py` | 2026-12-19 15:06:27 -0500 |
-| `.github/updater/reinstall_safety.py` | 2026-12-06 14:41:05 -0700 |
-| `.github/updater/tests/bua_test_env.py` | 2026-12-19 14:10:39 -0500 |
-| `.github/updater/tests/run_tests.sh` | 2026-12-19 14:59:40 -0500 |
+| `.github/updater/build_updates.py` | 2026-12-30 01:18:52 -0500 |
+| `.github/updater/reinstall_safety.py` | 2026-12-30 00:41:51 -0500 |
+| `.github/updater/tests/bua_test_env.py` | 2026-12-29 23:20:41 -0500 |
+| `.github/updater/tests/run_tests.sh` | 2026-12-29 23:20:41 -0500 |
 | `.github/updater/tests/stubs/pygame.py` | 2026-12-06 14:41:05 -0700 |
-| `.github/updater/tests/test_check.py` | 2026-12-19 14:59:40 -0500 |
+| `.github/updater/tests/test_build.py` | 2026-12-30 01:18:52 -0500 |
+| `.github/updater/tests/test_check.py` | 2026-12-30 01:51:37 -0500 |
 | `.github/updater/tests/test_loader.py` | 2026-12-19 14:10:39 -0500 |
 | `7zip/7zip.sh` | 2026-11-03 16:50:41 -0500 |
 | `7zip/7zip_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
@@ -22,7 +23,7 @@
 | `amazonluna/amazonluna_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
 | `app/SBUA.sh` | 2026-11-28 16:33:57 -0500 |
 | `app/bua_cli.py` | 2026-11-28 16:33:57 -0500 |
-| `app/bua_installerx86.py` | 2026-12-24 17:26:02 -0500 |
+| `app/bua_installerx86.py` | 2026-12-30 01:51:37 -0500 |
 | `app/bua_uninstall_helpers.sh` | 2026-12-07 20:47:35 -0500 |
 | `app/dep.sh` | 2026-11-03 16:50:41 -0500 |
 | `app/install.sh` | 2026-11-28 16:33:57 -0500 |
@@ -38,7 +39,7 @@
 | `app/templates/local_template.sh` | 2026-12-15 22:32:28 -0500 |
 | `app/templates/template.sh` | 2026-12-15 22:32:28 -0500 |
 | `app/uninstall.sh` | 2026-12-07 20:47:35 -0500 |
-| `app/updater/bua_updater_overlay.py` | 2026-12-19 15:01:30 -0500 |
+| `app/updater/bua_updater_overlay.py` | 2026-12-30 01:51:37 -0500 |
 | `app/usercustomize.py` | 2026-05-10 23:34:28 +0100 |
 | `arcademanager/arcademanager.sh` | 2026-11-27 23:12:14 -0500 |
 | `arcademanager/arcademanager_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
