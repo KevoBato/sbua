@@ -1,16 +1,16 @@
 """The Updater's check: an add-on is offered an update when its script
 fingerprint or a source id differs from what its install saved, unless it
 was installed after that appeared. Loaded through BUA's own loader from
-this checkout; sbua_updater.json and the install times are stand-ins."""
+this checkout; the saved installs and the install times are stand-ins."""
 import json
 import os
 import tempfile
 import time
 
 work = tempfile.mkdtemp(prefix="sbua-check-")
-os.environ["BUA_PACKAGE_STATE_FILE"] = os.path.join(work, "sbua_updater.json")
+os.environ["BUA_PACKAGE_STATE_FILE"] = os.path.join(work, "updater.json")
 
-from bua_test_env import g, APPS, check, finish, load_updater  # noqa: E402
+from bua_test_env import g, APPS, UPDATER, check, finish, load_updater  # noqa: E402
 
 load_updater()
 updates = g["_UPDATES"]
@@ -52,18 +52,18 @@ def run(flatpak_updates=()):
     return found, g["describe"](found)
 
 
-old = {"script": "old-script", "sources": {SRC: "old-id"}}
-current = {"script": "new-script", "sources": {SRC: "new-id"}}
+old = {"script": "old-script", "fingerprint": g["_FINGERPRINT"], "sources": {SRC: "old-id"}}
+current = {"script": "new-script", "fingerprint": g["_FINGERPRINT"], "sources": {SRC: "new-id"}}
 
 setup(current, installed=NOW - 3 * 86400)
 found, (status, needs, _d) = run()
 check("saved = current: up to date", not needs and not found["script"] and not found["releases"], status)
 
-setup({"script": "old-script", "sources": {SRC: "new-id"}}, installed=NOW - 3 * 86400)
+setup(dict(current, script="old-script"), installed=NOW - 3 * 86400)
 found, (status, needs, _d) = run()
 check("script changed after the install: offered", needs and found["script"] and not found["releases"], status)
 
-setup({"script": "new-script", "sources": {SRC: "old-id"}}, installed=NOW - 3 * 86400)
+setup(dict(old, script="new-script"), installed=NOW - 3 * 86400)
 found, (status, needs, _d) = run()
 check("new release after the install: offered with its label",
       needs and found["releases"] == ["v2"] and "v2" in status, status)
@@ -120,11 +120,81 @@ check("a failed uninstall keeps it", g["get_package_state"](APP) != {})
 g["_hook_job_finished"](APP + " (Uninstall)", True)
 check("an uninstall forgets it", g["get_package_state"](APP) == {})
 
-check("BUA's bua_packages.json is left alone", g["PACKAGE_STATE_FILE"].endswith("sbua_updater.json"))
+config = json.load(open(os.path.join(UPDATER, "config.json"), encoding="utf-8"))
+check("saved installs have a file of their own", not config["state_file"].endswith("bua_packages.json"))
+
+# Fingerprints made another way aren't compared
+setup(dict(old), installed=None)
+g["_FINGERPRINT"] += 1
+found, _ = run()
+check("fingerprints made another way: no script update", not found["script"] and found["releases"] == ["v2"])
+g["_FINGERPRINT"] -= 1
+
+# Broken installs
+addons = os.path.join(work, "add-ons")
+g["ADDONS_ROOT"] = addons
+shown = []
+real_push = g["push_screen"]
+g["push_screen"] = shown.append
+g["is_installed"] = lambda name: name == APP
+
+
+def broken(saved, keeps=True):
+    setup(saved, installed=NOW - 3600, keeps=keeps)
+    updates[APP]["addon_dirs"] = ["testapp"]
+
+
+broken(dict(current))
+os.makedirs(os.path.join(addons, "testapp", "empty"))
+found, (status, needs, detail) = run()
+check("installed but no files: offered, not ticked", needs and found["missing"] and not g["ticked"](found), status)
+check("... names the folder and reinstalls", "testapp" in detail and g["update_command"](APP, found) == g["APPS"][APP])
+broken(None)
+run()
+check("... and nothing is saved", g["get_package_state"](APP) == {})
+g["_hook_job_finished"](APP, True)
+check("an install that left no files is reported, not saved",
+      len(shown) == 1 and g["get_package_state"](APP) == {}, str(shown))
+
+here = g["platform"].machine().lower()
+elf = {"x86_64": b"\x3e\x00", "aarch64": b"\xb7\x00"}
+g["platform"].machine = lambda: "x86_64"
+
+
+def appimage(processor):
+    with open(os.path.join(addons, "testapp", "Test.AppImage"), "wb") as fh:
+        fh.write(b"\x7fELF" + b"\0" * 14 + elf[processor] + b"\0" * 8)
+
+
+appimage("x86_64")
+broken(dict(current))
+found, (status, needs, _d) = run()
+check("files there, right processor: up to date", not needs, status)
+g["_hook_job_finished"](APP, True)
+check("an install that left files is saved", len(shown) == 1 and g["get_package_state"](APP).get("script") == "new-script")
+appimage("aarch64")
+broken(dict(current))
+found, (status, needs, detail) = run()
+check("an AppImage for another processor: offered and ticked", needs and g["ticked"](found) and "aarch64" in detail, status)
+broken(dict(current), keeps=False)
+found, _ = run()
+check("... not ticked when it may reset settings", not g["ticked"](found))
+g["platform"].machine = lambda: here
+g["push_screen"] = real_push
+g["ADDONS_ROOT"] = "/userdata/system/add-ons"
+
+# Every string the Updater shows is in all 8 languages
+import re  # noqa: E402
+code = open(os.path.join(UPDATER, "bua_updater_overlay.py"), encoding="utf-8").read()
+keys = set(re.findall(r'\btr\(\s*"([a-z_]+)"', code))
+missing = [f"{lang}:{key}" for lang in ("de", "en", "es", "fr", "it", "pl", "pt_BR", "ru") for key in sorted(
+    keys - set(json.load(open(os.path.join(UPDATER, "translation", lang + ".json"), encoding="utf-8"))))]
+check("every string is in all languages", keys and not missing, ", ".join(missing[:5]))
 
 # The screen: scans on open, lists updates first, ticks
 setup(dict(old), installed=NOW - 3 * 86400)
 g["is_installed"] = lambda name: name in ("Firefox", APP)
+g["missing_files"] = lambda name: []   # no real installs here
 g["scan_installed_addons_directory"] = lambda: {}
 screen = g["UpdaterScreen"]()
 for _ in range(100):

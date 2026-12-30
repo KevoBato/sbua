@@ -15,5 +15,11 @@
   "updater_new_download": "Nueva descarga",
   "updater_flatpak_update": "Actualización de Flatpak",
   "updater_may_reset": "reinstalar puede restablecer su configuración",
-  "updater_up_to_date": "Actualizado"
+  "updater_up_to_date": "Actualizado",
+  "updater_install_incomplete": "Instalación incompleta",
+  "updater_install_incomplete_detail": "No hay archivos en {folder}",
+  "updater_wrong_arch": "Compilado para otro procesador",
+  "updater_wrong_arch_detail": "{file} es para {arch}; reinstalar instala la versión de este equipo",
+  "updater_installed_nothing": "{app} terminó sin errores, pero no se instaló nada en {folder}.",
+  "updater_installed_nothing_hint": "Revisa el registro de instalación y vuelve a instalarlo."
 }

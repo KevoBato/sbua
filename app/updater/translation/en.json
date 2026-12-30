@@ -15,5 +15,11 @@
   "updater_new_download": "New download",
   "updater_flatpak_update": "Flatpak update",
   "updater_may_reset": "reinstalling may reset its settings",
-  "updater_up_to_date": "Up to date"
+  "updater_up_to_date": "Up to date",
+  "updater_install_incomplete": "Install incomplete",
+  "updater_install_incomplete_detail": "No files in {folder}",
+  "updater_wrong_arch": "Built for another processor",
+  "updater_wrong_arch_detail": "{file} is for {arch}; reinstalling installs this machine's build",
+  "updater_installed_nothing": "{app} finished without errors, but nothing was installed in {folder}.",
+  "updater_installed_nothing_hint": "Check the install log, then try installing it again."
 }

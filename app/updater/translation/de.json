@@ -15,5 +15,11 @@
   "updater_new_download": "Neuer Download",
   "updater_flatpak_update": "Flatpak-Update",
   "updater_may_reset": "Neuinstallation kann die Einstellungen zurücksetzen",
-  "updater_up_to_date": "Aktuell"
+  "updater_up_to_date": "Aktuell",
+  "updater_install_incomplete": "Installation unvollständig",
+  "updater_install_incomplete_detail": "Keine Dateien in {folder}",
+  "updater_wrong_arch": "Für einen anderen Prozessor gebaut",
+  "updater_wrong_arch_detail": "{file} ist für {arch}; eine Neuinstallation installiert die Version für dieses Gerät",
+  "updater_installed_nothing": "{app} wurde ohne Fehler beendet, aber in {folder} wurde nichts installiert.",
+  "updater_installed_nothing_hint": "Prüfe das Installationsprotokoll und installiere es dann erneut."
 }
