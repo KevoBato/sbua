@@ -116,7 +116,7 @@ if os.name != "nt" and shutil.which("bash"):
     fake = os.path.join(work, "bin")
     os.makedirs(fake)
     with open(os.path.join(fake, "curl"), "w") as fh:   # fails until it's asked for IPv4
-        fh.write('#!/bin/bash\n[ "$1" = -4 ] || { echo half; exit 56; }\nprintf \'echo "got $1 \\\\\\\\ %%s"\\n\' "$*"\n')
+        fh.write('#!/bin/bash\n[ "$1" = -4 ] || { echo half; exit 56; }\necho "echo got \\$1 $*"\n')
     with open(os.path.join(fake, "sleep"), "w") as fh:
         fh.write("#!/bin/bash\n")
     for name in ("curl", "sleep"):
@@ -125,7 +125,7 @@ if os.name != "nt" and shutil.which("bash"):
     ran = subprocess.run(["bash", "-c", retry("curl -Ls https://example.invalid/a.sh | bash -s -- --yes")],
                          env=env, capture_output=True, text=True)
     check("a dropped download is tried again, and half a script never runs",
-          ran.stdout.startswith("got --yes") and "-4 -Ls https://example.invalid/a.sh" in ran.stdout and "half" not in ran.stderr,
+          ran.stdout.startswith("got --yes") and "-4 -Ls https://example.invalid/a.sh" in ran.stdout and "half" not in ran.stderr + ran.stdout,
           ran.stdout + ran.stderr)
     os.remove(os.path.join(fake, "curl"))
     with open(os.path.join(fake, "curl"), "w") as fh:
