@@ -114,10 +114,28 @@ TRANSLATION_DIRS = [
 # GitHub URL for translations
 TRANSLATION_BASE_URL = "https://raw.githubusercontent.com/KevoBato/sbua/main/app/translation"
 
+class _IPv4HTTPSHandler(urllib.request.HTTPSHandler):
+    """https over IPv4 only: an IPv6 address can't be reached from an IPv4
+    source address, so the connection goes on to the IPv4 ones."""
+
+    def https_open(self, req):
+        import http.client
+
+        def connection(host, **kwargs):
+            return http.client.HTTPSConnection(host, source_address=("0.0.0.0", 0), **kwargs)
+        return self.do_open(connection, req)
+
+
+def _open_ipv4(request, timeout: float):
+    return urllib.request.build_opener(_IPv4HTTPSHandler()).open(request, timeout=timeout)
+
+
 def fetch_url_with_retry(url: str, headers: dict, timeout: int = 5, retries: int = 2) -> bytes:
     """
     Fetch URL with exponential backoff retry logic.
-    Returns the response bytes or raises an exception after all retries fail.
+    The last retry uses IPv4: on some home networks GitHub drops many IPv6
+    connections. Returns the response bytes or raises an exception after all
+    retries fail.
     Set retries=0 for a single attempt with no error logging (useful for silent fallbacks).
     """
     import time
@@ -133,7 +151,8 @@ def fetch_url_with_retry(url: str, headers: dict, timeout: int = 5, retries: int
                 time.sleep(wait_time)
 
             req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=timeout) as response:
+            open_url = _open_ipv4 if retries and attempt == retries else urllib.request.urlopen
+            with open_url(req, timeout=timeout) as response:
                 return response.read()
         except urllib.error.HTTPError as e:
             last_error = e
@@ -924,17 +943,20 @@ MODERN_FONT_REGULAR = (
 )
 
 
+def sys_font(size: int, bold: bool = False):
+    """A console-style font, scaled with the screen."""
+    for path in (MODERN_FONT_BOLD if bold else MODERN_FONT_REGULAR):
+        if os.path.exists(path):
+            try:
+                return pygame.font.Font(path, S(size))
+            except Exception:
+                pass
+    return pygame.font.SysFont("DejaVu Sans", S(size), bold=bold)
+
+
 def load_console_fonts():
     """Fonts for the console-style home and app grids. Unlike load_fonts(),
     these scale with the screen, so tiles look the same at 720p and 4K."""
-    def sys_font(size: int, bold: bool = False):
-        for path in (MODERN_FONT_BOLD if bold else MODERN_FONT_REGULAR):
-            if os.path.exists(path):
-                try:
-                    return pygame.font.Font(path, S(size))
-                except Exception:
-                    pass
-        return pygame.font.SysFont("DejaVu Sans", S(size), bold=bold)
     return {
         "hero": sys_font(30, bold=True),
         "display": sys_font(42, bold=True),
@@ -3036,6 +3058,30 @@ def slim_footer_height() -> int:
     return UI_FONTS["body"].get_height() + S(14)
 
 
+# (hints, screen size, pad style) -> how draw_footer() fits them
+FOOTER_FITS: Dict[tuple, tuple] = {}
+
+
+def fit_footer_hints(hints: str):
+    """(font, separator, side margin, width) that fits the hints in one row.
+    A narrow (portrait) screen gets tighter gaps first, then smaller text."""
+    key = (hints, W, H, PAD_STYLE)
+    if key not in FOOTER_FITS:
+        scratch = pygame.Surface((1, 1), pygame.SRCALPHA)
+        body = UI_FONTS["body"]
+        for size, sep, margin in ((17, 5, 48), (17, 3, 24), (16, 3, 24), (15, 3, 24),
+                                  (14, 3, 24), (14, 2, 12), (13, 2, 12), (12, 2, 12),
+                                  (11, 2, 12), (10, 1, 8)):
+            font = body if size == 17 else sys_font(size)
+            width = draw_hints_line(scratch, hints, font, FG, (0, 0), sep_text=" " * sep)
+            if width <= W - 2 * S(margin):
+                break
+        if len(FOOTER_FITS) > 200:
+            FOOTER_FITS.clear()
+        FOOTER_FITS[key] = (font, " " * sep, S(margin), width)
+    return FOOTER_FITS[key]
+
+
 def draw_footer(surf, hints: str, status: str = "", height: int = 0) -> int:
     """Bottom button bar: status text on the left, button hints on the right.
     Returns the bar height."""
@@ -3046,13 +3092,13 @@ def draw_footer(surf, hints: str, status: str = "", height: int = 0) -> int:
     pygame.draw.line(surf, LINE, (0, H - h), (W, H - h), 1)
     font = UI_FONTS["body"]
     y = H - h + (h - font.get_height()) // 2
-    # Measure the hints off-screen first so they can be right-aligned
-    scratch = pygame.Surface((W, h), pygame.SRCALPHA)
-    hints_w = draw_hints_line(scratch, hints, font, FG, (0, 0), sep_text="     ")
-    hints_x = max(S(48), W - S(48) - hints_w)
+    # The hints are measured first so they can be right-aligned
+    hints_font, sep, margin, hints_w = fit_footer_hints(hints)
+    hints_x = max(margin, W - margin - hints_w)
     if status:
         draw_text(surf, fit_text(status, font, max(0, hints_x - S(96))), font, MUTED, (S(48), y))
-    draw_hints_line(surf, hints, font, FG, (hints_x, y), sep_text="     ")
+    hints_y = H - h + (h - hints_font.get_height()) // 2
+    draw_hints_line(surf, hints, hints_font, FG, (hints_x, hints_y), sep_text=sep)
     return h
 
 
@@ -7707,6 +7753,16 @@ class SupaDocUndoScreen(BaseScreen):
         draw_footer(screen, hints)
 
 
+def download_with_retries(download: str) -> str:
+    """Shell that runs a "curl ... <script>" into $TMPSCRIPT, trying up to 3
+    times. On some home networks GitHub drops many IPv6 connections, so the
+    last try uses IPv4. $TMPSCRIPT is empty when every try failed."""
+    if re.match(r"curl\s", download):
+        download = "curl $net " + download[len("curl"):].strip()
+    return (f"for net in '' '' -4; do {download} > \"$TMPSCRIPT\" && [ -s \"$TMPSCRIPT\" ] && break; "
+            f": > \"$TMPSCRIPT\"; sleep 2; done; ")
+
+
 class RunListScreen(BaseScreen):
     def __init__(self, jobs: List[Tuple[str, str]], title: str = None):
         self.jobs = jobs
@@ -7892,22 +7948,28 @@ export -f clear
         # Optional updater package: may add shell setup (never a different command)
         cmd, hook_wrap = run_wrap_install_hooks(name, cmd)
 
+        # "curl ... | sh" installers: downloaded the same way, then run by sh.
+        # Piped, a failed download would leave sh nothing to run, a success.
+        piped_sh = re.match(r"\s*curl\s[^|]*\|\s*sh(?:\s+-s)?(?:\s+--)?(?P<args>(?:\s[^|;&]*)?)$", cmd)
+
         # Special handling for curl | bash commands - inject wrappers into the piped script
-        if "curl" in cmd and "|" in cmd and "bash" in cmd:
+        if piped_sh or ("curl" in cmd and "|" in cmd and "bash" in cmd):
             # Download script to temp file, prepend wrappers, then execute
             # This ensures the dialog wrapper is available to the downloaded script
             parts = cmd.split("|", 1)
             if len(parts) == 2:
                 curl_part = parts[0].strip()
                 # Arguments for the script: curl ... | bash -s -- <args>
-                script_args = re.sub(r"^\s*bash(\s+-s)?(\s+--)?", "", parts[1]).strip()
+                script_args = (piped_sh.group("args") if piped_sh else
+                               re.sub(r"^\s*bash(\s+-s)?(\s+--)?", "", parts[1])).strip()
+                run_script = "sh" if piped_sh else "source"
                 wrapper_code = f"{dialog_wrap}{es_wrap}{overlay_wrap}{interactive_wrap}{system_wrap}{hook_wrap}"
                 cmd = (
                     f"{debug_start}"
                     f"TMPSCRIPT=$(mktemp); "
                     # A failed download fails the job (an empty script would "succeed")
-                    f"if {curl_part} > \"$TMPSCRIPT\" && [ -s \"$TMPSCRIPT\" ]; then "
-                    f"( {wrapper_code} source \"$TMPSCRIPT\" {script_args}); bua_rc=$?; "
+                    f"{download_with_retries(curl_part)}if [ -s \"$TMPSCRIPT\" ]; then "
+                    f"( {wrapper_code} {run_script} \"$TMPSCRIPT\" {script_args}); bua_rc=$?; "
                     f"else echo '[BUA] Could not download the installer.'; bua_rc=1; fi; "
                     f"rm -f \"$TMPSCRIPT\""
                     f"{debug_end}{exit_rc}"
@@ -7920,18 +7982,35 @@ export -f clear
         self.runner.run(cmd)
         self.started = True
 
+    def cancel(self):
+        """B: stop the running job and leave. The hooks still hear that it
+        ended, so the Updater puts back what the job dropped from the Ports
+        list (favorites, play counts)."""
+        running = self.started and not self.all_finished
+        self.runner.kill()
+        if running:
+            try:   # let it stop writing first
+                self.runner.proc.wait(timeout=2)
+            except Exception:
+                pass
+            run_hooks("job_finished", self.jobs[self.current][0], False)
+        pop_screen()
+
     def handle(self, events):
         for e in events:
             if e.type == pygame.QUIT:
                 clean_exit(0)
             if e.type == pygame.KEYDOWN:
                 if e.key == pygame.K_ESCAPE:
-                    self.runner.kill(); pop_screen(); return
+                    self.cancel(); return
+                if e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):  # Enter to continue
+                    if self.all_finished:
+                        pop_screen(); return
                 if e.key == pygame.K_x:  # X to toggle log view
                     self.show_log = not self.show_log
             if e.type == pygame.JOYBUTTONDOWN:
                 if e.button in (BTN_B, BTN_BACK):  # B/Back
-                    self.runner.kill(); pop_screen(); return
+                    self.cancel(); return
                 if e.button in (BTN_A, BTN_START):  # A/Start to continue
                     if self.all_finished:
                         pop_screen(); return
@@ -10150,8 +10229,10 @@ UPDATER_RETRY_WAITS = (1, 2)
 
 
 def updater_read_url(url: str, max_bytes: int, timeout: float = 10) -> bytes:
-    """GET url, at most max_bytes, tried up to 3 times. A 4xx answer or a
-    file that is too large is not tried again: those don't fix themselves."""
+    """GET url, at most max_bytes, tried up to 3 times. On some home networks
+    GitHub drops many IPv6 connections, so the last try uses IPv4 (as
+    download_with_retries does). A 4xx answer or a file that is too large is
+    not tried again: those don't fix themselves."""
     name = url.rsplit("/", 1)[-1]
     waits = (0,) + UPDATER_RETRY_WAITS
     for attempt, wait in enumerate(waits, 1):
@@ -10160,7 +10241,8 @@ def updater_read_url(url: str, max_bytes: int, timeout: float = 10) -> bytes:
         try:
             request = urllib.request.Request(
                 url, headers={"User-Agent": "BUA-Updater", "Cache-Control": "no-cache"})
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            open_url = _open_ipv4 if attempt == len(waits) else urllib.request.urlopen
+            with open_url(request, timeout=timeout) as response:
                 data = response.read(max_bytes + 1)
         except Exception as exc:
             permanent = isinstance(exc, urllib.error.HTTPError) and exc.code < 500

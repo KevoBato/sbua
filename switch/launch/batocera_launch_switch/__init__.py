@@ -5,8 +5,8 @@ from batocera_launch import Command, Emulator, HotkeysContext
 
 # batocera-launch emulators for the Switch emulators (Batocera 44 and later,
 # which have no configgen). The installer registers each as an entry point under
-# its name in ES ("eden-emu", "ryujinx-emu", ...). Before the game starts, they write the emulator's
-# settings from what Batocera resolved (options chosen in ES, the players'
+# its name in ES ("eden-emu", "ryujinx-emu", ...). Before the game starts, they
+# write the emulator's settings from what Batocera resolved (options chosen in ES, the players'
 # controllers) with the add-on's switch_config.py, shared with the configgen
 # generators of Batocera 43 and earlier, which also gives the command: the
 # game, or the emulator's own window for the rom "config" (F1 > Applications
@@ -55,11 +55,6 @@ class Citron(Eden):
 @cached_dataclass
 class Suyu(Eden):
     es_name = 'suyu-emu'
-
-
-@cached_dataclass
-class NxEmu(Eden):
-    es_name = 'nxemu-emu'
 
 
 @cached_dataclass

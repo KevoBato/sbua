@@ -2,7 +2,7 @@
 # Installer for the Nintendo Switch emulators. No questions: it installs them
 # all, and running it again updates them:
 #   Eden, Eden Nightly (both the PGO builds), Citron Neo, suyu,
-#   Ryujinx, Ryujinx Canary, Kenji-NX, NXEmu
+#   Ryujinx, Ryujinx Canary, Kenji-NX
 #
 # Installs each one's latest Linux AppImage to
 # /userdata/system/add-ons/switch and adds a Nintendo Switch system to
@@ -22,8 +22,6 @@
 #   touch the stable one's saves. Firmware is installed in each emulator's own
 #   window.
 # - Games go in /userdata/roms/switch (.nsp, .xci, .nsz, .xcz).
-# - NXEmu has no decryption: it uses no keys, and only runs games and firmware
-#   that are already decrypted (.dnsp, .dxci).
 # The Switch list in ES holds only your games: the emulators open from F1.
 #
 # TODO: bring back the Nextendo builds (Citron Nextendo, Ryujinx Nextendo)
@@ -39,8 +37,8 @@
 # finds emulators through Python entry points, so the installer reads the
 # Batocera version and installs the matching launcher.
 # Optional: EDEN_URL, EDEN_NIGHTLY_URL, CITRON_URL, SUYU_URL, RYUJINX_URL,
-# RYUJINX_CANARY_URL, KENJINX_URL, NXEMU_URL=<direct .AppImage link> to install
-# a specific build.
+# RYUJINX_CANARY_URL, KENJINX_URL=<direct .AppImage link> to install a
+# specific build.
 
 # Variables
 install_dir="/userdata/system/add-ons/switch"
@@ -58,15 +56,15 @@ app_url="${SBUA_APP_URL:-https://github.com/KevoBato/sbua/raw/main/app}"
 setup_revision=2
 
 # The ids are switch_config.py's; each one's name in ES is "<id>-emu"
-EMULATORS=(eden eden-nightly citron suyu ryujinx ryujinx-canary kenjinx nxemu)
+EMULATORS=(eden eden-nightly citron suyu ryujinx ryujinx-canary kenjinx)
 declare -A NAME=(
     [eden]="Eden" [eden-nightly]="Eden Nightly" [citron]="Citron Neo" [suyu]="suyu"
-    [ryujinx]="Ryujinx" [ryujinx-canary]="Ryujinx Canary" [kenjinx]="Kenji-NX" [nxemu]="NXEmu"
+    [ryujinx]="Ryujinx" [ryujinx-canary]="Ryujinx Canary" [kenjinx]="Kenji-NX"
 )
 declare -A URL_OVERRIDE=(
     [eden]="${EDEN_URL:-}" [eden-nightly]="${EDEN_NIGHTLY_URL:-}" [citron]="${CITRON_URL:-}"
     [suyu]="${SUYU_URL:-}" [ryujinx]="${RYUJINX_URL:-}" [ryujinx-canary]="${RYUJINX_CANARY_URL:-}"
-    [kenjinx]="${KENJINX_URL:-}" [nxemu]="${NXEMU_URL:-}"
+    [kenjinx]="${KENJINX_URL:-}"
 )
 
 # unpacked <id>: whether the emulator is kept unpacked. Ryujinx refuses to run
@@ -144,16 +142,6 @@ latest() {
         kenjinx)
             release_asset https://git.ryujinx.app/api/v1/repos/projects/Kenji-NX/releases/latest \
                 '.*-linux_x64\.AppImage' ;;
-        nxemu)
-            # Its GitHub releases are Windows only; its site has the Linux
-            # AppImage of each development build. The highest build number.
-            curl -fsSL --max-time 20 https://www.nxemu.com/downloads-development.html | python3 -c '
-import re, sys
-builds = re.findall(r"https://www\.nxemu\.com/download/nxemu-dev-([0-9]+(?:-[0-9]+)+)-([0-9a-f]+)-appimage", sys.stdin.read())
-if builds:
-    number, commit = max(builds, key=lambda b: [int(n) for n in b[0].split("-")])
-    print(f"{number}-{commit}", f"https://www.nxemu.com/download/nxemu-dev-{number}-{commit}-appimage")'
-            ;;
     esac
 }
 
@@ -266,14 +254,13 @@ fi
 
 # BUA's updater checking for an update: report the latest builds, install
 # nothing. An emulator whose site doesn't answer counts as unchanged, so one
-# that is down doesn't stop the others' updates. So does NXEmu, whose site gets
-# development builds all the time: it is updated along with the others.
+# that is down doesn't stop the others' updates.
 if [ -n "${BUA_REGISTRATION_ONLY:-}" ]; then
     builds=()
     answered=""
     for id in "${EMULATORS[@]}"; do
         version=""
-        [ "$id" = nxemu ] || read -r version _ < <(latest "$id" 2>/dev/null)
+        read -r version _ < <(latest "$id" 2>/dev/null)
         [ -n "$version" ] && answered=1
         builds+=("$id=${version:-$(installed_version "$id")}")
     done
@@ -364,7 +351,6 @@ suyu-emu = batocera_launch_switch:Suyu
 ryujinx-emu = batocera_launch_switch:Ryujinx
 ryujinx-canary-emu = batocera_launch_switch:RyujinxCanary
 kenjinx-emu = batocera_launch_switch:KenjiNx
-nxemu-emu = batocera_launch_switch:NxEmu
 ENTRY_POINTS
     rm -rf "$install_dir/generator"
 else
@@ -460,8 +446,8 @@ if [ -d "$rom_dir" ]; then
     cat > "$rom_dir/_info.txt" <<'EOF'
 Nintendo Switch games: .nsp, .xci, .nsz or .xcz files.
 
-Emulators: Eden, Eden Nightly, Citron Neo, suyu, Ryujinx, Ryujinx Canary,
-  Kenji-NX and NXEmu. Eden runs games by default. To use another for a game,
+Emulators: Eden, Eden Nightly, Citron Neo, suyu, Ryujinx, Ryujinx Canary
+  and Kenji-NX. Eden runs games by default. To use another for a game,
   pick it under Emulator in the game's settings (or in the Switch system
   settings for every game).
 Keys (shared): prod.keys and title.keys in /userdata/bios/switch
@@ -469,9 +455,7 @@ Saves: each emulator has its own folder in /userdata/saves/switch, with its
   firmware, updates and DLC. Saves are not shared between emulators.
 Firmware: install it in each emulator's own window, in F1 > Applications
   (Eden, Eden Nightly, Citron Neo, suyu: Tools > Install Firmware; Ryujinx,
-  Ryujinx Canary, Kenji-NX: in the Actions or Tools menu; NXEmu: File menu).
-NXEmu has no decryption: it can't run the files above, only games and firmware
-  that are already decrypted (.dnsp, .dxci).
+  Ryujinx Canary, Kenji-NX: in the Actions or Tools menu).
 
 What you change in an emulator's own window is what your games use; the
 controllers come from EmulationStation until you change them there.

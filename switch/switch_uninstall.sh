@@ -1,6 +1,7 @@
 #!/bin/bash
-# Uninstaller for the Switch emulators, installed by switch.sh. Also removes the previous Switch pack, which earlier versions of
-# the add-on installed, if any of it is still there (extra/remove-old-pack.sh).
+# Uninstaller for the Switch emulators, installed by switch.sh. Also removes
+# the previous Switch pack, which earlier versions of the add-on installed, if
+# any of it is still there (extra/remove-old-pack.sh).
 #
 # Removes the emulators and their launchers (configgen generators on Batocera
 # 43, batocera-launch emulators on 44), the Switch system and its settings
@@ -23,7 +24,7 @@ INSTALL_DIR="/userdata/system/add-ons/switch"
 ES_CONFIG_DIR="/userdata/system/configs/emulationstation"
 ROMS="/userdata/roms/switch"
 BATOCERA_CONF="/userdata/system/batocera.conf"
-EMULATORS=(eden eden-nightly citron suyu ryujinx ryujinx-canary kenjinx nxemu)
+EMULATORS=(eden eden-nightly citron suyu ryujinx ryujinx-canary kenjinx)
 
 main() {
     local id
@@ -64,14 +65,14 @@ main() {
 
     # The installer's settings: a game's own emulator choice stays
     [ -f "${BATOCERA_CONF}" ] && sed -i -E \
-        -e '/^switch\.(emulator|core)=(eden|eden-nightly|citron|suyu|ryujinx|ryujinx-canary|kenjinx|nxemu)-emu$/d' \
+        -e '/^switch\.(emulator|core)=(eden|eden-nightly|citron|suyu|ryujinx|ryujinx-canary|kenjinx)-emu$/d' \
         -e '/^switch\.bezel=none$/d' \
         "${BATOCERA_CONF}"
 
     # Your data: keys, firmware, saves and the emulators' settings
     local data=() dir
     for dir in /userdata/bios/switch /userdata/saves/switch \
-        /userdata/system/configs/{eden,eden-nightly,citron,suyu,yuzu,Ryujinx,Ryujinx-canary,Kenji-NX,nxemu}; do
+        /userdata/system/configs/{eden,eden-nightly,citron,suyu,yuzu,Ryujinx,Ryujinx-canary,Kenji-NX}; do
         [ -e "${dir}" ] && data+=("${dir}")
     done
     if [ "${#data[@]}" -gt 0 ] && bua_ask "Switch" \

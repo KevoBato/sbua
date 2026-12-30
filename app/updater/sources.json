@@ -80,7 +80,7 @@
     "Stremio Menu Entry": ["none"],
     "Boot to Other OS": ["none"],
     "Sunshine": ["github SunshineStream/Sunshine"],
-    "Switch": ["forgejo git.ryujinx.app/ryubing/ryujinx", "url https://stable.eden-emu.dev/latest/release.json", "url https://nightly.eden-emu.dev/latest/release.json", "forgejo git.mythrax-rs.org/Citron-NEO/CI@nightly-linux", "github suyu-emu/suyu-main", "forgejo git.ryujinx.app/ryubing/canary", "forgejo git.ryujinx.app/projects/Kenji-NX", "github N3xoX1/nxemu"],
+    "Switch": ["forgejo git.ryujinx.app/ryubing/ryujinx", "url https://stable.eden-emu.dev/latest/release.json", "url https://nightly.eden-emu.dev/latest/release.json", "forgejo git.mythrax-rs.org/Citron-NEO/CI@nightly-linux", "github suyu-emu/suyu-main", "forgejo git.ryujinx.app/ryubing/canary", "forgejo git.ryujinx.app/projects/Kenji-NX"],
     "Tailscale": ["url https://pkgs.tailscale.com/stable/?mode=json"],
     "Telegraf": ["github influxdata/telegraf"],
     "Ubuntu MATE (Webtop)": ["none"],

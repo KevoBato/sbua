@@ -9,12 +9,13 @@
 | `.github/scripts/check_uninstallers.py` | 2026-12-07 20:47:35 -0500 |
 | `.github/scripts/update_repo_images.py` | 2026-12-03 18:18:36 +0000 |
 | `.github/scripts/update_script_dates.py` | 2025-11-27 21:41:34 +0000 |
-| `.github/updater/build_updates.py` | 2026-12-19 15:06:27 -0500 |
-| `.github/updater/reinstall_safety.py` | 2026-12-06 14:41:05 -0700 |
-| `.github/updater/tests/bua_test_env.py` | 2026-12-19 14:10:39 -0500 |
-| `.github/updater/tests/run_tests.sh` | 2026-12-19 14:59:40 -0500 |
+| `.github/updater/build_updates.py` | 2026-12-30 01:18:52 -0500 |
+| `.github/updater/reinstall_safety.py` | 2026-12-30 00:41:51 -0500 |
+| `.github/updater/tests/bua_test_env.py` | 2026-12-29 23:20:41 -0500 |
+| `.github/updater/tests/run_tests.sh` | 2026-12-29 23:20:41 -0500 |
 | `.github/updater/tests/stubs/pygame.py` | 2026-12-06 14:41:05 -0700 |
-| `.github/updater/tests/test_check.py` | 2026-12-19 14:59:40 -0500 |
+| `.github/updater/tests/test_build.py` | 2026-12-30 01:18:52 -0500 |
+| `.github/updater/tests/test_check.py` | 2026-12-30 01:51:37 -0500 |
 | `.github/updater/tests/test_loader.py` | 2026-12-19 14:10:39 -0500 |
 | `7zip/7zip.sh` | 2026-11-03 16:50:41 -0500 |
 | `7zip/7zip_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
@@ -22,7 +23,7 @@
 | `amazonluna/amazonluna_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
 | `app/SBUA.sh` | 2026-11-28 16:33:57 -0500 |
 | `app/bua_cli.py` | 2026-11-28 16:33:57 -0500 |
-| `app/bua_installerx86.py` | 2026-12-19 14:10:39 -0500 |
+| `app/bua_installerx86.py` | 2026-12-30 01:51:37 -0500 |
 | `app/bua_uninstall_helpers.sh` | 2026-12-07 20:47:35 -0500 |
 | `app/dep.sh` | 2026-11-03 16:50:41 -0500 |
 | `app/install.sh` | 2026-11-28 16:33:57 -0500 |
@@ -38,7 +39,7 @@
 | `app/templates/local_template.sh` | 2026-12-15 22:32:28 -0500 |
 | `app/templates/template.sh` | 2026-12-15 22:32:28 -0500 |
 | `app/uninstall.sh` | 2026-12-07 20:47:35 -0500 |
-| `app/updater/bua_updater_overlay.py` | 2026-12-19 15:01:30 -0500 |
+| `app/updater/bua_updater_overlay.py` | 2026-12-30 01:51:37 -0500 |
 | `app/usercustomize.py` | 2026-05-10 23:34:28 +0100 |
 | `arcademanager/arcademanager.sh` | 2026-11-27 23:12:14 -0500 |
 | `arcademanager/arcademanager_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
@@ -70,7 +71,7 @@
 | `bua-doctor/bua-doctor.sh` | 2026-12-08 02:06:26 -0500 |
 | `chiaki/chiaki.sh` | 2026-12-07 20:47:35 -0500 |
 | `chiaki/chiaki_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
-| `chrome/chrome.sh` | 2026-12-07 20:47:35 -0500 |
+| `chrome/chrome.sh` | 2026-12-24 17:26:02 -0500 |
 | `chrome/chrome_uninstall.sh` | 2026-11-03 16:50:41 -0500 |
 | `conty/conty.sh` | 2026-11-26 16:35:27 +0000 |
 | `conty/conty_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
@@ -115,7 +116,7 @@
 | `f1/f1_uninstall.sh` | 2026-12-13 17:04:39 -0500 |
 | `filezilla/filezilla.sh` | 2026-11-03 16:50:41 -0500 |
 | `filezilla/filezilla_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
-| `firefox/firefox.sh` | 2026-11-27 23:44:07 -0500 |
+| `firefox/firefox.sh` | 2026-12-24 17:26:02 -0500 |
 | `firefox/firefox_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
 | `firewall/firewall.sh` | 2026-12-18 23:24:45 -0500 |
 | `firewall/firewall_uninstall.sh` | 2026-12-18 23:24:45 -0500 |
@@ -133,7 +134,7 @@
 | `gcm/gcm_uninstall.sh` | 2026-12-12 13:08:27 -0700 |
 | `gparted/gparted.sh` | 2026-12-15 22:32:28 -0500 |
 | `gparted/gparted_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
-| `greenlight/greenlight.sh` | 2026-11-27 22:18:20 -0500 |
+| `greenlight/greenlight.sh` | 2026-12-24 17:26:02 -0500 |
 | `greenlight/greenlight_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
 | `heroic/create_game_launchers.sh` | 2026-12-12 18:57:30 -0500 |
 | `heroic/heroic.sh` | 2026-11-27 22:18:20 -0500 |
@@ -186,7 +187,7 @@
 | `legiongofixes/legiongo_setup.py` | 2026-12-19 15:37:45 -0500 |
 | `legiongofixes/legiongofixes.sh` | 2026-12-19 15:37:45 -0500 |
 | `legiongofixes/legiongofixes_uninstall.sh` | 2026-12-19 15:37:45 -0500 |
-| `librewolf/librewolf.sh` | 2026-11-27 23:12:14 -0500 |
+| `librewolf/librewolf.sh` | 2026-12-24 17:26:02 -0500 |
 | `localsend/localsend.sh` | 2026-12-10 20:10:20 -0500 |
 | `localsend/localsend_uninstall.sh` | 2026-11-28 16:18:19 -0500 |
 | `lunaria/extra/lunaria-cursor.py` | 2026-12-18 22:45:41 -0500 |
@@ -199,7 +200,7 @@
 | `lunaria/lunaria.sh` | 2026-12-18 22:45:41 -0500 |
 | `lunaria/lunaria_uninstall.sh` | 2026-12-18 22:45:41 -0500 |
 | `lutris/extra/create-lutris-launchers.sh` | 2026-05-04 21:46:58 +0100 |
-| `lutris/lutris.sh` | 2026-12-15 22:32:28 -0500 |
+| `lutris/lutris.sh` | 2026-12-24 17:26:02 -0500 |
 | `lutris/lutris2.sh` | 2026-11-28 00:20:47 -0500 |
 | `lutris/lutris2_uninstall.sh` | 2026-12-07 09:27:07 -0500 |
 | `lutris/lutris_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
@@ -315,9 +316,9 @@
 | `v40wine/v40wine.sh` | 2026-11-27 22:18:20 -0500 |
 | `vclean/vclean.sh` | 2026-11-03 16:50:41 -0500 |
 | `vclean/vclean_uninstall.sh` | 2025-11-13 22:29:18 +0000 |
-| `vesktop/vesktop.sh` | 2026-11-28 01:05:34 -0500 |
+| `vesktop/vesktop.sh` | 2026-12-24 17:26:02 -0500 |
 | `vesktop/vesktop_uninstall.sh` | 2026-12-07 09:45:19 -0500 |
-| `vlc/vlc.sh` | 2026-12-15 22:32:28 -0500 |
+| `vlc/vlc.sh` | 2026-12-24 17:26:02 -0500 |
 | `vlc/vlc_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
 | `wayvnc/wayvnc.sh` | 2026-11-27 23:12:14 -0500 |
 | `wayvnc/wayvnc_uninstall.sh` | 2026-11-28 02:27:04 +0000 |

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Sets up the Switch emulators for a game started from EmulationStation, or for their own window (F1 > Applications, which starts
-them through the launcher with the rom "config", as Batocera's own F1 entries
-do). Called by the configgen generators on Batocera 43 and earlier and by the
-batocera-launch emulators on 44 and later: configure() returns the command
-and its environment.
+"""Sets up the Switch emulators for a game started from EmulationStation, or
+for their own window (F1 > Applications, which starts them through the launcher
+with the rom "config", as Batocera's own F1 entries do). Called by the
+configgen generators on Batocera 43 and earlier and by the batocera-launch
+emulators on 44 and later: configure() returns the command and its
+environment.
 
-The emulators are of three kinds, each set up the same way within its kind:
+The emulators are of two kinds, each set up the same way within its kind:
 - Eden, Eden Nightly, Citron Neo and suyu (all from yuzu): qt-config.ini
 - Ryujinx, Ryujinx Canary and Kenji-NX: Config.json
-- NXEmu: NxEmu.config (JSON)
 Each has its own settings and saves; only the keys are shared.
 
 Before a game:
-- the options of that emulator (eden_*, citron_*, ryujinx_*, ...) chosen in ES for the game or the system
-  (es_features_switch.cfg). An option left on its default in ES gets back the
+- the options of that emulator (eden_*, citron_*, ryujinx_*, ...) chosen in ES
+  for the game or the system (es_features_switch.cfg). An option left on its default in ES gets back the
   emulator's own value, the one set in its window, so the choices for one game
   don't leak into the next. If that value is changed in the emulator's window
   in the meantime, the new value is kept.
@@ -919,163 +919,6 @@ def configure_ryujinx(emu, config, controllers, game):
     return env
 
 
-# --- NXEmu: NxEmu.config ------------------------------------------------------
-# JSON, one object per module. NXEmu leaves out what is on its default.
-
-NXEMU_DATA = f"{SAVES}/nxemu"
-NXEMU_JSON = f"{CONFIGS}/nxemu/NxEmu.config"
-
-# ES option -> (path in the JSON, how the ES value becomes the JSON value)
-NXEMU_OPTIONS = {
-    "nxemu_console_mode": (("nxemu-os", "system", "docked_mode"), str),
-    "nxemu_memory_layout": (("nxemu-os", "system", "memory_layout_mode"), str),
-    "nxemu_speed_limit": (("nxemu-os", "system", "speed_limit"), int),
-    "nxemu_resolution": (("nxemu-video", "video", "resolution_setup"), str),
-    "nxemu_vsync": (("nxemu-video", "video", "vsync_mode"), str),
-    "nxemu_scaling_filter": (("nxemu-video", "video", "scaling_filter"), str),
-    "nxemu_anti_aliasing": (("nxemu-video", "video", "anti_aliasing"), str),
-    "nxemu_aspect_ratio": (("nxemu-video", "video", "aspect_ratio"), str),
-    "nxemu_gpu_accuracy": (("accuracy", "gpu"), str),
-    "nxemu_async_shaders": (("nxemu-video", "video", "use_asynchronous_shaders"), _bool),
-    "nxemu_disk_shader_cache": (("nxemu-video", "video", "use_disk_shader_cache"), _bool),
-    "nxemu_anisotropy": (("nxemu-video", "video", "anisotropic_filtering"), str),
-    "nxemu_astc_decode": (("nxemu-video", "video", "astc_decode_mode"), str),
-    "nxemu_astc_recompression": (("nxemu-video", "video", "astc_recompression_method"), str),
-    "nxemu_vram_usage": (("nxemu-video", "video", "vram_usage_mode"), str),
-}
-
-# NXEmu's name for a button -> qt-config.ini's (the mappings are written alike)
-NXEMU_BUTTONS = {
-    "A": "button_a", "B": "button_b", "X": "button_x", "Y": "button_y",
-    "DUp": "button_dup", "DDown": "button_ddown", "DLeft": "button_dleft", "DRight": "button_dright",
-    "L": "button_l", "R": "button_r", "ZL": "button_zl", "ZR": "button_zr",
-    "LStick": "button_lstick", "RStick": "button_rstick",
-    "Plus": "button_plus", "Minus": "button_minus", "Home": "button_home",
-}
-
-
-class NxEmu:
-    name = "nxemu"
-
-
-def _json_get(conf, path):
-    for key in path:
-        if not isinstance(conf, dict) or key not in conf:
-            return _MISSING
-        conf = conf[key]
-    return conf
-
-
-def _json_set(conf, path, value):
-    if value == _MISSING:
-        # Out, with the sections that leaves empty
-        parent = _json_get(conf, path[:-1])
-        if isinstance(parent, dict):
-            parent.pop(path[-1], None)
-            if not parent and len(path) > 1:
-                _json_set(conf, path[:-1], _MISSING)
-        return
-    for key in path[:-1]:
-        if not isinstance(conf.get(key), dict):
-            conf[key] = {}
-        conf = conf[key]
-    conf[path[-1]] = value
-
-
-def nxemu_options(conf, state, config):
-    options = state.setdefault("options", {})
-    for option, (path, convert) in NXEMU_OPTIONS.items():
-        raw = _get(config, option) if config is not None else None
-        value = None
-        if raw not in (None, "auto", "default"):
-            try:
-                value = convert(raw)
-            except ValueError:
-                pass
-        cur = _json_get(conf, path)
-        saved = options.get(option)
-        # NXEmu drops a value that is its default when it saves
-        ours = saved is not None and cur in (saved["written"], _MISSING)
-        if value is not None:
-            options[option] = {"base": saved["base"] if ours else cur, "written": value}
-            _json_set(conf, path, value)
-            log(f"nxemu: {'/'.join(path)}={value} (from EmulationStation)")
-        elif saved is not None:
-            if ours:
-                _json_set(conf, path, saved["base"])
-            del options[option]
-
-
-def nxemu_controls(conf):
-    """Every player's mappings, {"0/Button/A": mapping}."""
-    found = {}
-    for n in range(PLAYERS):
-        for group in ("Button", "Analog", "Motion"):
-            values = _json_get(conf, ("nxemu-input", "controller", f"player_{n}", group))
-            if isinstance(values, dict):
-                found.update({f"{n}/{group}/{k}": v for k, v in values.items() if v})
-    return found
-
-
-def nxemu_same(written, current):
-    return all(_eden_params(v) == _eden_params(current.get(k)) for k, v in written.items())
-
-
-def nxemu_controllers(conf, pads):
-    """Player 1 to 8 from ES's pads, as Pro Controllers."""
-    for n, (_pad, mapping) in enumerate(pad_mappings(pads)):
-        player = ("nxemu-input", "controller", f"player_{n}")
-        for name, key in NXEMU_BUTTONS.items():
-            _json_set(conf, (*player, "Button", name), mapping[key])
-        _json_set(conf, (*player, "Analog", "LStick"), mapping["lstick"])
-        _json_set(conf, (*player, "Analog", "RStick"), mapping["rstick"])
-        _json_set(conf, (*player, "Motion", "Left"), mapping["motionleft"])
-        _json_set(conf, (*player, "Motion", "Right"), mapping["motionright"])
-        _json_set(conf, (*player, "ControllerType"), "ProController")
-        _json_set(conf, (*player, "Connected"), True)
-    for n in range(len(pads), PLAYERS):
-        _json_set(conf, ("nxemu-input", "controller", f"player_{n}", "Connected"), False)
-
-
-def configure_nxemu(_emu, config, controllers, game):
-    os.makedirs(NXEMU_DATA, exist_ok=True)
-    os.makedirs(os.path.dirname(NXEMU_JSON), exist_ok=True)
-    conf = {}
-    if os.path.exists(NXEMU_JSON):
-        try:
-            with open(NXEMU_JSON, encoding="utf-8") as f:
-                conf = json.load(f)
-        except (OSError, ValueError):
-            log("nxemu: NxEmu.config can't be read, left as it is")
-            return {}
-    before = json.dumps(conf, sort_keys=True)
-    state = _load_state("nxemu")
-    nxemu_options(conf, state, config if game else None)
-    if game is not None:
-        _json_set(conf, ("UI", "EnableDiscordPresence"), False)
-        _json_set(conf, ("UI", "ConfirmBeforeStopping"), False)
-        dirs = _json_get(conf, ("UI", "GameDirectories"))
-        if not isinstance(dirs, list) or not dirs:
-            _json_set(conf, ("UI", "GameDirectories"), [ROMS])
-    if game:
-        pads = players(controllers)
-        current = nxemu_controls(conf)
-        customized = any("engine:sdl" in str(v) for v in current.values())
-        if pads and _decide(controller_mode(config), state.get("controls", {}), current, not customized, nxemu_same):
-            nxemu_controllers(conf, pads)
-            state["controls"] = {"written": nxemu_controls(conf)}
-            log(f"nxemu: {len(pads)} controller(s) from EmulationStation")
-        else:
-            log("nxemu: controls as set up in the emulator")
-    if json.dumps(conf, sort_keys=True) != before:
-        tmp = NXEMU_JSON + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(conf, f, indent=2)
-        os.replace(tmp, NXEMU_JSON)
-    _save_state("nxemu", state)
-    return {}
-
-
 # --- the emulators ------------------------------------------------------------
 # By the add-on's id, which is also its program's name in the add-on's folder.
 # ES's name for each is "<id>-emu": the names an older Switch pack used for
@@ -1092,7 +935,6 @@ EMULATORS = {e.name: e for e in (
     # a newer one
     Ryujinx("kenjinx", "Kenji-NX", KENJINX_OPTIONS, "GamepadSDL2",
             {"version": 59, "audio_backend": "SDL2"}),
-    NxEmu(),
 )}
 
 
@@ -1112,14 +954,10 @@ def configure(es_name, config, controllers, rom):
             command += ["-r", emu.home]
         if game:
             command += ["--fullscreen", game]
-    elif isinstance(emu, Yuzu):
+    else:
         command = [f"{ADDON}/{emu.name}.AppImage"]
         if game:
             command += ["-f", "-g", game]
-    else:
-        command = [f"{ADDON}/nxemu.AppImage", "--user-dir", NXEMU_DATA, "--config", NXEMU_JSON]
-        if game:
-            command += ["-f", "--exit-on-stop", "--no-confirm-stop", "-g", game]
     log(f"{emu.name}: {game or 'its own window'}")
     return command, dict(env(emu), **extra)
 
@@ -1127,15 +965,11 @@ def configure(es_name, config, controllers, rom):
 def _configure(emu, config, controllers, game):
     if isinstance(emu, Ryujinx):
         return configure_ryujinx(emu, config, controllers, game)
-    if isinstance(emu, Yuzu):
-        return configure_yuzu(emu, config, controllers, game)
-    return configure_nxemu(emu, config, controllers, game)
+    return configure_yuzu(emu, config, controllers, game)
 
 
 def settings_file(emu):
-    if isinstance(emu, Ryujinx):
-        return emu.json
-    return emu.ini if isinstance(emu, Yuzu) else NXEMU_JSON
+    return emu.json if isinstance(emu, Ryujinx) else emu.ini
 
 
 def adopt_controls():
@@ -1153,7 +987,7 @@ def main():
         for emu in EMULATORS.values():
             if isinstance(emu, Yuzu):
                 prepare_yuzu(emu)
-            elif isinstance(emu, Ryujinx):
+            else:
                 prepare_ryujinx(emu)
     elif args == ["--adopt-controls"]:
         adopt_controls()

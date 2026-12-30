@@ -63,7 +63,8 @@ main() {
            /userdata/system/.local/lib/python3*/site-packages/batocera_launch_eglantine-*.dist-info
     rm -rf "${INSTALL_DIR:?}"
     rm -f "${ES_CONFIG_DIR}/es_systems_switch2.cfg" "${ES_CONFIG_DIR}/es_features_switch2.cfg" \
-        /userdata/system/logs/eglantine.log "${ROMS}/_info.txt"
+        /userdata/system/logs/eglantine.log "${ROMS}/_info.txt" \
+        "${ROMS}/theme.xml" "${ROMS}/images/switch2-logo.svg"
 
     # The installer's settings: a game's own emulator choice stays
     [ -f "${BATOCERA_CONF}" ] && sed -i -E \

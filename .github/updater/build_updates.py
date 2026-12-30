@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Write app/updates.json: what the Updater compares installs against.
+"""Write the updates lists: what the Updater compares installs against.
 
-For every add-on in app/apps_x86.json it records:
+app/updater/config.json names the app lists, each with its sources and the
+updates list to write (app/updates.json for x86). For every add-on in an app
+list it records:
 
-  script         a fingerprint of the add-on's SBUA installer and the repo
+  script         a fingerprint of the add-on's installer and the repo
                  files it uses: the whole add-on folder when no other
                  add-on installs from it, else the installer alone, plus
-                 any repo file it links to (uninstallers left out)
+                 any repo file it links to (uninstallers, pictures and
+                 text files left out: they change no install)
   script_since   when this run first saw that fingerprint
   keeps_settings False when running the installer again may delete the
                  add-on's settings (reinstall_safety.py)
@@ -15,6 +18,8 @@ For every add-on in app/apps_x86.json it records:
                  new, a "label" to show (a tag) and "since", when this
                  file first had that id
   flatpaks       Flatpak app ids, which boxes check themselves
+  addon_dirs     the folders in /userdata/system/add-ons its installer fills:
+                 an install that leaves all of them empty went wrong
   folder         the add-on's own folder in the repo, which is also its
                  folder in /userdata/system/add-ons: boxes count the add-on
                  as installed when that folder has files
@@ -29,10 +34,12 @@ changes nothing.
 When a lookup fails, the source's entry from the last run is kept, so one
 network hiccup doesn't make every box see a change. A GitHub release that
 is missing or has no files (BUA replaces releases by deleting them and
-uploading again under the same tag) is treated the same way.
+uploading again under the same tag) is treated the same way. So is one that
+is still being uploaded, and files added to it later don't count as new: a
+release is one update, not one for each file.
 
 Usage: build_updates.py [--check] [--offline]
-  --check    only check app/updater/sources.json against the app list
+  --check    only check the source lists against the app lists
   --offline  no lookups: sources keep last run's entries (tests)
 Lookups use GITHUB_TOKEN (or GH_TOKEN) when it is set.
 """
@@ -54,10 +61,14 @@ ROOT = os.environ.get("BUA_REPO") or os.path.abspath(os.path.join(HERE, "..", ".
 sys.path.insert(0, HERE)
 import reinstall_safety  # noqa: E402
 
-APP_LIST = "app/apps_x86.json"
-SOURCES = "app/updater/sources.json"
-OUTPUT = os.environ.get("BUA_UPDATES_OUT") or "app/updates.json"
+with open(os.path.join(ROOT, "app", "updater", "config.json"), encoding="utf-8") as _fh:
+    CONFIG = json.load(_fh)
+# Tests: a folder for the updates lists, instead of the checkout
+OUT_DIR = os.environ.get("BUA_UPDATES_DIR") or ROOT
 SCHEMA = 2
+# How "script" is made. When that changes every fingerprint does, though no
+# add-on did: raise this, and the "since" dates are kept for that one run.
+FINGERPRINT = 3
 URL_HASH_LIMIT = 8 * 1024 * 1024
 # Installers are fetched with curl, and some sites (npsget, iso2zar) send
 # curl the script but anything else a web page that changes on every visit.
@@ -65,11 +76,12 @@ USER_AGENT = "curl/8.5.0"
 
 # A file of this repo, as installers and the app list link to it
 REPO_FILE = re.compile(
-    r"KevoBato/sbua/(?:raw/)?(?:refs/heads/)?main/([A-Za-z0-9_.+/-]+?\.[A-Za-z0-9]+)(?=[\s\"'|;)>]|$)")
+    re.escape(CONFIG["repo"]) + r"/(?:raw/)?(?:refs/heads/)?main/([A-Za-z0-9_.+/-]+?\.[A-Za-z0-9]+)(?=[\s\"'|;)>]|$)")
 SOURCE = re.compile(
     r"^(?:none"
     r"|github [\w.-]+/[\w.-]+(?:@[^\s/]+(?:/\S+)?)?"
     r"|branch [\w.-]+/[\w.-]+@\S+"
+    r"|folder [\w.-]+/[\w.-]+@[^\s/]+/\S+"
     r"|forgejo [\w.-]+/[\w.-]+/[\w.-]+(?:@[^\s/]+)?"
     r"|flatpak [\w.-]+"
     r"|url https?://\S+)$")
@@ -87,12 +99,12 @@ def load_json(path: str):
 
 # ---------------------------------------------------------------- checks
 
-def check_sources(apps: list, sources: dict) -> list:
+def check_sources(apps: list, sources: dict, app_list: str, source_list: str) -> list:
     """Problems with sources.json: add-ons missing, unknown, or a source
     line that isn't one of the known types."""
     names = {a["name"] for a in apps}
-    problems = [f"{n}: no entry in {SOURCES}" for n in sorted(names - set(sources))]
-    problems += [f"{n}: in {SOURCES} but not in {APP_LIST}" for n in sorted(set(sources) - names)]
+    problems = [f"{n}: no entry in {source_list}" for n in sorted(names - set(sources))]
+    problems += [f"{n}: in {source_list} but not in {app_list}" for n in sorted(set(sources) - names)]
     for name, lines in sources.items():
         if not isinstance(lines, list) or not lines:
             problems.append(f"{name}: needs a list of sources (or [\"none\"])")
@@ -110,7 +122,7 @@ def installer_paths(entry: dict) -> list:
 
 
 def _skip(path: str) -> bool:
-    return (path.endswith("_uninstall.sh") or "/__pycache__/" in path
+    return (path.endswith(("_uninstall.sh", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".md")) or "/__pycache__/" in path
             or (path.startswith("app/") and path.endswith(".json"))
             or not os.path.isfile(os.path.join(ROOT, path)))
 
@@ -121,16 +133,17 @@ def tracked_files(folder: str) -> list:
     return [p for p in out.split("\0") if p]
 
 
-def script_files(installer: str, own_folder: bool) -> list:
+def script_files(installer: str, own_folder: bool, others: frozenset = frozenset()) -> list:
     """The repo files an installer uses: its folder when the add-on has it
     to itself, the installer, and repo files it links to (followed into
-    the scripts they are)."""
+    the scripts they are). Not others, the installers of the other app
+    lists (ARM64's beside x86's), unless it links to them."""
     files, todo = set(), [installer]
     if own_folder:
         # Files in git only: a local __pycache__ or editor file is no change
         folder = installer.split("/", 1)[0]
         for rel in tracked_files(folder):
-            if not _skip(rel):
+            if not _skip(rel) and rel not in others:
                 files.add(rel)
                 if rel.endswith(".sh"):
                     todo.append(rel)
@@ -179,12 +192,71 @@ def utc(stamp: str) -> str:
     return when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def keeps_settings(installer: str) -> bool:
+def hours_between(earlier: str, later: str) -> float:
+    """Hours from one UTC time to another; endless when it's negative."""
+    from datetime import datetime
+    form = "%Y-%m-%dT%H:%M:%SZ"
     try:
-        result = reinstall_safety.analyze(read(installer))
-    except Exception:
-        return False
-    return result.get("verdict") == "keeps_settings"
+        hours = (datetime.strptime(later, form) - datetime.strptime(earlier, form)).total_seconds() / 3600
+    except ValueError:
+        return float("inf")
+    return hours if hours >= 0 else float("inf")
+
+
+def keeps_settings(installer: str) -> bool:
+    """For the installer and any of this repo's installers it runs."""
+    todo, seen = [installer], set()
+    while todo:
+        path = todo.pop()
+        if path in seen or _skip(path):
+            continue
+        seen.add(path)
+        try:
+            result = reinstall_safety.analyze(read(path))
+        except Exception:
+            return False
+        if result.get("verdict") != "keeps_settings":
+            return False
+        for url in result.get("nested") or []:
+            todo += REPO_FILE.findall(url)
+    return True
+
+
+# A line that creates or writes into a folder of /userdata/system/add-ons
+ADDON_WRITE = re.compile(
+    r"(?:mkdir\s+(?:-p\s+)?|-o\s+|-O\s+|--output\s+|-d\s+|-C\s+|>\s*"
+    r"|mv\s+(?:-f\s+)?\S+\s+|cp\s+(?:-[a-zA-Z]+\s+)?\S+\s+)"
+    r"[\"']?/userdata/system/add-ons/([A-Za-z0-9][A-Za-z0-9._+-]*)")
+# "[ -d folder ]" only looks whether it's there
+CONDITION = re.compile(r"(?:^|(?<=[\s;&|(!]))(?:\[\[?\s.*?\s\]\]?(?=[\s;&|)]|$)|test\s[^;&|]*)")
+ASSIGNMENT = re.compile(r"""(?m)^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(["']?)([^"'\n;]*?)\2\s*$""")
+# Folders of add-ons/ that aren't one add-on's own
+SHARED_DIRS = {"bua", "bua_logos", "sbua", "sbua_logos", "tmp", "bin", "lib", "logs", "extra"}
+# An archive put there to unpack is deleted again: nothing to look for later
+ARCHIVE = re.compile(r"\.(?:tar|tgz|gz|xz|zst|bz2|zip|7z|part)$")
+
+
+def addon_dirs(script: str) -> list:
+    """The folders in /userdata/system/add-ons an installer fills."""
+    variables = {}
+    for name, _quote, value in ASSIGNMENT.findall(script):
+        variables.setdefault(name, value)
+
+    def expand(text: str) -> str:
+        for _ in range(8):
+            before = text
+            for name, value in variables.items():
+                text = text.replace("${" + name + ",,}", value.lower()).replace("${" + name + "}", value)
+                text = re.sub(rf"\${name}\b", lambda _m, v=value: v, text)
+            if text == before:
+                break
+        return text
+
+    found = set()
+    for line in script.splitlines():
+        if not line.lstrip().startswith("#"):
+            found.update(ADDON_WRITE.findall(expand(CONDITION.sub(" ", line))))
+    return sorted(name for name in found - SHARED_DIRS if not ARCHIVE.search(name))
 
 
 # ---------------------------------------------------------------- lookups
@@ -207,6 +279,11 @@ def github(path: str):
 
 def short_hash(value) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def files_end(files: list) -> str:
+    """When the last of a release's files was uploaded."""
+    return max((f[3] or "" for f in files), default="")
 
 
 def lookup_github(spec: str) -> dict | None:
@@ -240,10 +317,22 @@ def lookup_github(spec: str) -> dict | None:
     if pattern and not assets:
         return None  # emptied mid-replacement, or the file is gone
     files = sorted((a.get("name"), a.get("id"), a.get("size"), a.get("updated_at")) for a in assets)
+    published = release.get("published_at") or ""
+
+    def release_id(files: list) -> str:
+        return short_hash([release.get("id"), release.get("tag_name"), files])
+
+    # The ids it had while its files were being uploaded. Not for one that
+    # gets files long after it was published: a rolling release.
+    earlier = [] if tag and tag != "newest" else [
+        release_id([f for f in files if (f[3] or "") <= upto]) for upto in sorted({f[3] or "" for f in files})
+        if hours_between(utc(published), utc(files_end(files))) <= UPLOAD_HOURS]
     date = max((a.get("updated_at") or "" for a in assets), default="") or release.get("published_at") or ""
     # One file of a release that holds many (BUA's AppImages): its date
     label = date[:10] if pattern else release.get("tag_name") or ""
-    return {"id": short_hash([release.get("id"), release.get("tag_name"), files]), "label": label, "date": date}
+    # A draft's files can be older than the release itself
+    return {"id": release_id(files), "label": label, "date": max(date, published),
+            "earlier": earlier, "files": len(files), "published": "" if pattern else published}
 
 
 def lookup_branch(spec: str) -> dict | None:
@@ -254,6 +343,19 @@ def lookup_branch(spec: str) -> dict | None:
         return None
     date = ((commit.get("commit") or {}).get("committer") or {}).get("date") or ""
     return {"id": sha[:16], "label": sha[:7], "date": date}
+
+
+def lookup_folder(spec: str) -> dict | None:
+    """spec: OWNER/REPO@BRANCH/PATH, for an installer that runs another
+    repo's code: the latest commit that touched PATH."""
+    repo, _, rest = spec.partition("@")
+    branch, _, path = rest.partition("/")
+    commits = github(f"repos/{repo}/commits?per_page=1&sha={urllib.parse.quote(branch)}"
+                     f"&path={urllib.parse.quote(path)}")
+    if not commits:
+        return None
+    date = ((commits[0].get("commit") or {}).get("committer") or {}).get("date") or ""
+    return {"id": commits[0]["sha"][:16], "label": commits[0]["sha"][:7], "date": date}
 
 
 def lookup_forgejo(spec: str) -> dict | None:
@@ -297,113 +399,161 @@ def lookup_url(url: str) -> dict | None:
     return {"id": short_hash([marker, length]), "label": "", "date": date}
 
 
-LOOKUPS = {"github": lookup_github, "branch": lookup_branch, "forgejo": lookup_forgejo, "url": lookup_url}
+LOOKUPS = {"github": lookup_github, "branch": lookup_branch, "folder": lookup_folder,
+           "forgejo": lookup_forgejo, "url": lookup_url}
+
+
+# Sources whose date is when their files were published. A commit's isn't:
+# it can be pushed long after it was made.
+RELEASES = ("github", "forgejo")
+RECENT_HOURS = 12
+# A release's files can be uploaded one by one, for hours (Brave's: 15). It
+# counts once it has been out this long,
+SETTLE_HOURS = 1
+# ... one without files a day later (some never have any: Telegraf),
+EMPTY_HOURS = 24
+# ... and files added within this long of publishing it are still the same one.
+UPLOAD_HOURS = 72
+
+
+def still_uploading(info: dict, now: str) -> bool:
+    age = hours_between(utc(info.get("published") or ""), now)
+    return age < (SETTLE_HOURS if info.get("files") else EMPTY_HOURS)
 
 
 # ---------------------------------------------------------------- main
 
-def main() -> int:
-    args = sys.argv[1:]
-    apps = load_json(APP_LIST)["apps"]
-    sources = load_json(SOURCES)["apps"]
-    problems = check_sources(apps, sources)
-    for problem in problems:
-        print(f"::error::{problem}")
-    if problems:
-        print(f"Fix {SOURCES}: every add-on needs its sources, or [\"none\"].", file=sys.stderr)
-        return 1
-    if "--check" in args:
-        print(f"{SOURCES} covers all {len(apps)} add-ons")
-        return 0
-    offline = "--offline" in args
-
-    from datetime import datetime, timezone
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    previous, previous_apps = {}, {}
-    out_path = os.path.join(ROOT, OUTPUT)
-    if os.path.isfile(out_path):
-        with open(out_path, encoding="utf-8") as fh:
-            previous_apps = json.load(fh).get("apps") or {}
-        for entry in previous_apps.values():
-            previous.update(entry.get("sources") or {})
-
-    # Which folders hold more than one add-on's installer
-    folder_count = {}
-    for entry in apps:
-        for path in installer_paths(entry):
-            folder = path.split("/", 1)[0]
-            folder_count[folder] = folder_count.get(folder, 0) + 1
-
+def look_up(wanted: list, previous: dict, now: str, offline: bool) -> tuple:
+    """({source: entry}, [sources whose lookup failed])."""
     found, failed = {}, []
-    wanted = sorted({s for lines in sources.values() for s in lines
-                     if s.split(" ", 1)[0] in LOOKUPS})
     for spec in wanted:
         if offline:
             if spec in previous:
                 found[spec] = previous[spec]
             continue
         kind, value = spec.split(" ", 1)
+        info, why = None, "nothing found (mid-replacement?)"
         try:
             info = LOOKUPS[kind](value)
         except Exception as exc:
-            info, error = None, exc
+            why = f"lookup failed ({exc})"
             failed.append(spec)
-        else:
-            error = None
-        if info is not None:
-            # "since": kept while the id stays; else now (or, the first time
-            # a source is seen, its own date)
-            old = previous.get(spec)
-            if old and old.get("id") == info["id"]:
-                since = old.get("since") or now
-            else:
-                since = now if old else (utc(info.get("date", "")) or now)
-            info = {"id": info["id"], "label": info["label"], "since": since}
+        old = previous.get(spec)
+        if info and old and old.get("id") != info["id"]:
+            if old.get("id") in info.get("earlier", ()):
+                info["id"] = old["id"]   # the same release, with more files
+            elif still_uploading(info, now):
+                info, why = None, "just published, may still be uploading"
         if info is None:
-            why = f"lookup failed ({error})" if error else "nothing found (mid-replacement?)"
-            if spec in previous:
-                print(f"::warning::{spec}: {why}; keeping last run's entry")
-                found[spec] = previous[spec]
-            else:
-                print(f"::warning::{spec}: {why}")
+            print(f"::warning::{spec}: {why}" + ("; keeping last run's entry" if old else ""))
+            if old:
+                found[spec] = old
             continue
-        found[spec] = info
+        # "since": kept while the id stays. For a new id, when it appeared:
+        # its own date the first time a source is seen, or for a release
+        # published since about the last run. GitHub starts these runs hours
+        # late, and boxes that installed in between already have it. Anything
+        # older only counts from now (a test release made the latest one).
+        since = utc(info.get("date", "")) or now
+        if old and old.get("id") == info["id"]:
+            since = old.get("since") or now
+        elif old and not (kind in RELEASES and hours_between(since, now) <= RECENT_HOURS):
+            since = now
+        found[spec] = {"id": info["id"], "label": info["label"], "since": since}
+    return found, failed
 
+
+def other_installers(apps: list, all_apps: list) -> frozenset:
+    """The installers only the other app lists use."""
+    def paths(entries):
+        return {p for entry in entries for p in installer_paths(entry)}
+    return frozenset(set().union(*(paths(a) for a in all_apps)) - paths(apps))
+
+
+def build_entry(entry: dict, lines: list, found: dict, folder_count: dict, old: dict,
+                same_fingerprint: bool, now: str, others: frozenset = frozenset()) -> dict:
+    """One add-on's entry in the updates list."""
+    record = {"keeps_settings": True}
+    installers = installer_paths(entry)
+    own = [p.split("/", 1)[0] for p in installers if folder_count[p.split("/", 1)[0]] == 1]
+    if own:
+        record["folder"] = own[0]
+    files = sorted({f for path in installers
+                    for f in script_files(path, folder_count[path.split("/", 1)[0]] == 1, others)})
+    if files:
+        record["script"] = fingerprint(files)
+        if old.get("script") and (old["script"] == record["script"] or not same_fingerprint):
+            record["script_since"] = old.get("script_since") or now
+        else:
+            record["script_since"] = now if old.get("script") else (last_change(files) or now)
+        present = [p for p in installers if not _skip(p)]
+        record["keeps_settings"] = all(keeps_settings(p) for p in present)
+        dirs = sorted({d for p in present for d in addon_dirs(read(p))})
+        if dirs:
+            record["addon_dirs"] = dirs
+    record["sources"] = {s: found[s] for s in lines if s in found}
+    flatpaks = [s.split(" ", 1)[1] for s in lines if s.startswith("flatpak ")]
+    if flatpaks:
+        record["flatpaks"] = flatpaks
+    return record
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    lists, problems = [], []
+    for item in CONFIG["lists"]:
+        apps, sources = load_json(item["apps"])["apps"], load_json(item["sources"])["apps"]
+        problems += check_sources(apps, sources, item["apps"], item["sources"])
+        lists.append((item, apps, sources))
+    for problem in problems:
+        print(f"::error::{problem}")
+    if problems:
+        print("Every add-on needs its sources, or [\"none\"].", file=sys.stderr)
+        return 1
+    if "--check" in args:
+        for item, apps, _sources in lists:
+            print(f"{item['sources']} covers all {len(apps)} add-ons")
+        return 0
+
+    from datetime import datetime, timezone
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    previous, last_run = {}, {}
+    for item, _apps, _sources in lists:
+        path = os.path.join(OUT_DIR, item["updates"])
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as fh:
+                data = last_run[item["updates"]] = json.load(fh)
+            for entry in (data.get("apps") or {}).values():
+                previous.update(entry.get("sources") or {})
+
+    wanted = sorted({s for _item, _apps, sources in lists for lines in sources.values() for s in lines
+                     if s.split(" ", 1)[0] in LOOKUPS})
+    offline = "--offline" in args
+    found, failed = look_up(wanted, previous, now, offline)
     if wanted and not offline and len(failed) == len(wanted):
-        print("Every lookup failed; leaving the file as it is", file=sys.stderr)
+        print("Every lookup failed; leaving the files as they are", file=sys.stderr)
         return 1
 
-    result = {}
-    for entry in apps:
-        name = entry["name"]
-        lines = sources[name]
-        record = {"keeps_settings": True}
-        installers = installer_paths(entry)
-        if installers:
-            own = [p.split("/", 1)[0] for p in installers if folder_count[p.split("/", 1)[0]] == 1]
-            if own:
-                record["folder"] = own[0]
-            files = sorted({f for path in installers
-                            for f in script_files(path, folder_count[path.split("/", 1)[0]] == 1)})
-            if files:
-                record["script"] = fingerprint(files)
-                old = previous_apps.get(name) or {}
-                if old.get("script") == record["script"]:
-                    record["script_since"] = old.get("script_since") or now
-                else:
-                    record["script_since"] = now if old.get("script") else (last_change(files) or now)
-                record["keeps_settings"] = all(keeps_settings(p) for p in installers if not _skip(p))
-        record["sources"] = {s: found[s] for s in lines if s in found}
-        flatpaks = [s.split(" ", 1)[1] for s in lines if s.startswith("flatpak ")]
-        if flatpaks:
-            record["flatpaks"] = flatpaks
-        result[name] = record
-
-    data = {"schema": SCHEMA, "apps": result}
-    with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(data, fh, indent=1, sort_keys=True)
-        fh.write("\n")
-    print(f"Wrote {OUTPUT}: {len(result)} add-ons, {len(found)}/{len(wanted)} sources, {len(failed)} lookups failed")
+    for item, apps, sources in lists:
+        last = last_run.get(item["updates"]) or {}
+        # Which folders hold more than one add-on's installer
+        folder_count = {}
+        for entry in apps:
+            for path in installer_paths(entry):
+                folder = path.split("/", 1)[0]
+                folder_count[folder] = folder_count.get(folder, 0) + 1
+        others = other_installers(apps, [a for _item, a, _sources in lists])
+        result = {entry["name"]: build_entry(
+            entry, sources[entry["name"]], found, folder_count,
+            (last.get("apps") or {}).get(entry["name"]) or {},
+            last.get("fingerprint", 1) == FINGERPRINT, now, others) for entry in apps}
+        out = os.path.join(OUT_DIR, item["updates"])
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump({"schema": SCHEMA, "fingerprint": FINGERPRINT, "apps": result}, fh, indent=1, sort_keys=True)
+            fh.write("\n")
+        print(f"Wrote {item['updates']}: {len(result)} add-ons")
+    print(f"{len(found)}/{len(wanted)} sources, {len(failed)} lookups failed")
     return 0
 
 

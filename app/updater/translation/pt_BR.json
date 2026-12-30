@@ -14,6 +14,13 @@
   "updater_new_release": "Nova versão {version}",
   "updater_new_download": "Novo download",
   "updater_flatpak_update": "Atualização do Flatpak",
+  "updater_flatpak_unchecked": "Não foi possível verificar atualizações do Flatpak",
   "updater_may_reset": "reinstalar pode redefinir as configurações",
-  "updater_up_to_date": "Atualizado"
+  "updater_up_to_date": "Atualizado",
+  "updater_install_incomplete": "Instalação incompleta",
+  "updater_install_incomplete_detail": "Nenhum arquivo em {folder}",
+  "updater_wrong_arch": "Compilado para outro processador",
+  "updater_wrong_arch_detail": "{file} é para {arch}; reinstalar instala a versão deste aparelho",
+  "updater_installed_nothing": "{app} terminou sem erros, mas nada foi instalado em {folder}.",
+  "updater_installed_nothing_hint": "Verifique o log de instalação e tente instalar novamente."
 }
