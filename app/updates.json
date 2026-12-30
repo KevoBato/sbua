@@ -31,7 +31,6 @@
   },
   "Android": {
    "addon_dirs": [
-    "android-bua",
     "lunaria"
    ],
    "folder": "lunaria",
@@ -287,9 +286,6 @@
    }
   },
   "F1": {
-   "addon_dirs": [
-    "f1"
-   ],
    "folder": "f1",
    "keeps_settings": true,
    "script": "64626f4c6b6fdf45",
@@ -1190,6 +1186,6 @@
    }
   }
  },
- "fingerprint": 2,
+ "fingerprint": 3,
  "schema": 2
 }
