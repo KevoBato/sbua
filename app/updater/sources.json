@@ -97,6 +97,7 @@
     "Wi-Fi Watchdog": ["none"],
     "x86-64-v3 Migration": ["github klova5/batocera-wayland-v3-migrate"],
     "YouTube": ["none"],
-    "Game Content Manager (GCM)": ["github klova5/Game-Content-Manager-GCM-for-Batocera"]
+    "Game Content Manager (GCM)": ["github klova5/Game-Content-Manager-GCM-for-Batocera"],
+    "AnyPS5 on Batocera": ["branch rmach89/anyps5bato@main", "github boykopovar/AnyPS5"]
   }
 }
