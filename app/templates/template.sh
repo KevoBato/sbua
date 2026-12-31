@@ -45,6 +45,13 @@ fi
 chmod a+x "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage"
 echo "$APP_NAME AppImage downloaded and marked as executable."
 
+# Tell BUA's Updater which release was installed (only when BUA runs this
+# installer with its updater package; otherwise bua_register isn't defined).
+release_tag=$(echo "$appimage_url" | sed -n 's#.*/releases/download/\([^/]*\)/.*#\1#p')
+if [ -n "$release_tag" ] && declare -F bua_register >/dev/null 2>&1; then
+    bua_register "$release_tag" "github_release" "${REPO%%/*}" "${REPO#*/}" "custom" "" "" "" "$release_tag"
+fi
+
 # Create persistent log directory
 mkdir -p "$LOGS_DIR"
 
@@ -92,7 +99,7 @@ curl http://127.0.0.1:1234/reloadgames
 echo "Downloading $APP_NAME logo..."
 curl -L -o "$LOGO_PATH" "$LOGO_URL"
 echo "Adding logo to $APP_NAME entry in gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
+xmlstarlet ed -d "/gameList/game[path='./${APP_NAME}.sh']" -s "/gameList" -t elem -n "game" -v "" \
   -s "/gameList/game[last()]" -t elem -n "path" -v "./${APP_NAME}.sh" \
   -s "/gameList/game[last()]" -t elem -n "name" -v "$APP_NAME" \
   -s "/gameList/game[last()]" -t elem -n "image" -v "./images/${APP_NAME,,}-logo.png" \

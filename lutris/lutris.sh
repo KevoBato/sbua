@@ -31,8 +31,8 @@ fi
 # Step 2: Download Lutris Parts
 echo "Downloading Lutris parts..."
 mkdir -p /userdata/system/add-ons/lutris
-wget -q --show-progress -O /userdata/system/add-ons/lutris/lutris_part_aa "$appimage_url/lutris_part_aa"
-wget -q --show-progress -O /userdata/system/add-ons/lutris/lutris_part_bb "$appimage_url/lutris_part_ab"
+wget -q --show-progress -O /userdata/system/add-ons/lutris/lutris_part_aa "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/lutris_part_aa"
+wget -q --show-progress -O /userdata/system/add-ons/lutris/lutris_part_bb "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/lutris_part_ab"
 
 if [ $? -ne 0 ]; then
     dialog --title "Lutris" --msgbox "Failed to download Lutris parts." 8 60
@@ -141,10 +141,13 @@ echo "Downloading Lutris logo..."
 curl -L -o /userdata/roms/ports/images/lutrislogo.jpg https://github.com/KevoBato/sbua/raw/main/lutris/extra/lutris-hero.jpg
 
 echo "Adding logo to Lutris entry in gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
-  -s "/gameList/game[last()]" -t elem -n "path" -v "./Lutris.sh" \
-  -s "/gameList/game[last()]" -t elem -n "name" -v "Lutris" \
-  -s "/gameList/game[last()]" -t elem -n "image" -v "./images/lutrislogo.jpg" \
+# One entry only: a reinstall or update keeps the one that is there (with its
+# favorite and play time) and removes extra copies older installers added
+xmlstarlet ed -d "/gameList/game[path='./Lutris.sh'][position()>1]" \
+  -s "/gameList[not(game[path='./Lutris.sh'])]" -t elem -n "game" -v "" \
+  -s "/gameList/game[last()][not(path)]" -t elem -n "path" -v "./Lutris.sh" \
+  -s "/gameList/game[path='./Lutris.sh'][not(name)]" -t elem -n "name" -v "Lutris" \
+  -s "/gameList/game[path='./Lutris.sh'][not(image)]" -t elem -n "image" -v "./images/lutrislogo.jpg" \
   /userdata/roms/ports/gamelist.xml > /userdata/roms/ports/gamelist.xml.tmp && mv /userdata/roms/ports/gamelist.xml.tmp /userdata/roms/ports/gamelist.xml
 
 curl http://127.0.0.1:1234/reloadgames

@@ -1,0 +1,289 @@
+#!/bin/bash
+# Batocera service "firewall", from the SBUA add-on Firewall: a basic
+# inbound firewall, like a desktop operating system's.
+#
+# Allowed in: everything from the local network (home networks
+# 10.x/172.16-31.x/192.168.x, 100.64.x as used by Tailscale, link-local,
+# IPv6 local fc00::/7 and fe80::/10, and the subnets of Batocera's own
+# network adapters, e.g. the IPv6 prefix your router hands out), replies to connections Batocera made
+# itself, and ICMP (ping, IPv6 neighbour discovery). New connections from
+# anywhere else, i.e. the internet (often reachable over IPv6), are dropped.
+# Outgoing traffic is not limited.
+#
+# Extra ports open to everyone: /userdata/system/configs/firewall/allow-ports
+# (see the comments in that file), then restart the service.
+#
+# Two ways of filtering, picked automatically:
+#  - iptables (Batocera 44 and later): stateful, tracks connections.
+#  - tc (kernels without iptables, e.g. Batocera 43): stateless filters on
+#    each network adapter. Blocks new TCP connections and UDP to ports below
+#    32768 from outside; UDP ports 32768-65535 stay open (replies to
+#    Batocera's own UDP traffic, such as games and DNS, arrive there).
+#
+# Only this firewall's own rules are added and removed: the iptables chain
+# BUA_FIREWALL (and its jump from INPUT), and tc filters with priorities
+# 49100-49199.
+#
+# Usage: firewall {start|stop|restart|status}
+
+chain=BUA_FIREWALL
+config=/userdata/system/configs/firewall/allow-ports
+mode_file=/run/bua-firewall.mode
+subnets_file=/run/bua-firewall.subnets
+watch_pid=/run/bua-firewall.watch.pid
+self=$(readlink -f "$0")
+pref_first=49100
+pref_last=49199
+lan4="10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 169.254.0.0/16"
+lan6="fc00::/7 fe80::/10"
+
+ipt4=$(command -v iptables-legacy || command -v iptables)
+ipt6=$(command -v ip6tables-legacy || command -v ip6tables)
+
+log() { echo "firewall: $*"; }
+
+# Physical network adapters (Ethernet, Wi-Fi); not lo, VPNs or bridges
+adapters() {
+    for d in /sys/class/net/*; do
+        [ -e "$d/device" ] && echo "${d##*/}"
+    done
+}
+
+# The subnets Batocera's adapters are on (address/prefix), IPv4 or IPv6
+# ($1 = 4 or 6). Devices there are on the same network as Batocera even
+# with public addresses, like the IPv6 prefix from the router. Read when
+# the firewall starts (at boot).
+local_subnets() {
+    local dev
+    for dev in $(adapters); do
+        ip -o "-$1" addr show dev "$dev" scope global 2>/dev/null | awk '{print $4}'
+    done | sort -u
+}
+
+# "first last proto" for each valid line of the allow-ports file
+allowed_ports() {
+    [ -f "$config" ] || return 0
+    sed 's/#.*//' "$config" | while read -r spec rest; do
+        [ -n "$spec" ] || continue
+        if [[ "$spec" =~ ^([0-9]{1,5})(-([0-9]{1,5}))?/(tcp|udp|both)$ ]]; then
+            first=${BASH_REMATCH[1]}; last=${BASH_REMATCH[3]:-$first}; proto=${BASH_REMATCH[4]}
+            if [ "$first" -ge 1 ] && [ "$first" -le "$last" ] && [ "$last" -le 65535 ]; then
+                case $proto in
+                    both) echo "$first $last tcp"; echo "$first $last udp" ;;
+                    *) echo "$first $last $proto" ;;
+                esac
+                continue
+            fi
+        fi
+        log "skipped '$spec${rest:+ $rest}' in $config (write it like 8080/tcp, 5000-5010/udp or 55435/both)" >&2
+    done
+}
+
+# --- iptables (stateful) --------------------------------------------------
+
+iptables_works() {
+    [ -n "$ipt4" ] && [ -n "$ipt6" ] || return 1
+    "$ipt4" -w -n -L INPUT >/dev/null 2>&1 && "$ipt6" -w -n -L INPUT >/dev/null 2>&1 || return 1
+    # Connection tracking is what makes it stateful
+    "$ipt4" -w -N "${chain}_CHECK" 2>/dev/null
+    "$ipt4" -w -A "${chain}_CHECK" -m conntrack --ctstate ESTABLISHED -j RETURN 2>/dev/null
+    local ok=$?
+    "$ipt4" -w -F "${chain}_CHECK" 2>/dev/null
+    "$ipt4" -w -X "${chain}_CHECK" 2>/dev/null
+    return $ok
+}
+
+iptables_remove() {
+    for ipt in "$ipt4" "$ipt6"; do
+        [ -n "$ipt" ] || continue
+        while "$ipt" -w -D INPUT -j "$chain" 2>/dev/null; do :; done
+        "$ipt" -w -F "$chain" 2>/dev/null
+        "$ipt" -w -X "$chain" 2>/dev/null
+    done
+}
+
+# iptables_apply <iptables> <icmp protocol name> <local networks>
+iptables_apply() {
+    local ipt=$1 icmp=$2 lan=$3 net first last proto
+    "$ipt" -w -N "$chain" 2>/dev/null || "$ipt" -w -F "$chain" || return 1
+    "$ipt" -w -A "$chain" -i lo -j ACCEPT || return 1
+    "$ipt" -w -A "$chain" -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT || return 1
+    # Before INVALID: IPv6 neighbour discovery is not tracked
+    "$ipt" -w -A "$chain" -p "$icmp" -j ACCEPT || return 1
+    "$ipt" -w -A "$chain" -m conntrack --ctstate INVALID -j DROP || return 1
+    for net in $lan; do
+        "$ipt" -w -A "$chain" -s "$net" -j ACCEPT || return 1
+    done
+    while read -r first last proto; do
+        [ -n "$proto" ] || continue
+        "$ipt" -w -A "$chain" -p "$proto" --dport "$first:$last" -j ACCEPT || return 1
+    done < <(allowed_ports 2>/dev/null)
+    "$ipt" -w -A "$chain" -j DROP || return 1
+    "$ipt" -w -C INPUT -j "$chain" 2>/dev/null || "$ipt" -w -I INPUT 1 -j "$chain"
+}
+
+iptables_start() {
+    iptables_apply "$ipt4" icmp "$lan4 $(local_subnets 4)"         && iptables_apply "$ipt6" ipv6-icmp "$lan6 $(local_subnets 6)"
+}
+
+# --- tc (stateless, for kernels without iptables) --------------------------
+
+tc_works() {
+    command -v tc >/dev/null || return 1
+    local dev added=0 ok=1
+    dev=$(adapters | head -n1)
+    [ -n "$dev" ] || return 1
+    tc qdisc show dev "$dev" | grep -q clsact || { tc qdisc add dev "$dev" clsact 2>/dev/null || return 1; added=1; }
+    # A filter that matches nothing real (TEST-NET-3), removed straight away
+    tc filter add dev "$dev" ingress pref "$pref_last" protocol ip flower \
+        src_ip 203.0.113.0/24 ip_proto tcp tcp_flags 0x2/0x12 action ok 2>/dev/null && ok=0
+    tc filter del dev "$dev" ingress pref "$pref_last" 2>/dev/null
+    [ "$added" = 1 ] && tc qdisc del dev "$dev" clsact 2>/dev/null
+    return $ok
+}
+
+tc_remove() {
+    local dev pref
+    for dev in $(ls /sys/class/net); do
+        for pref in $(tc filter show dev "$dev" ingress 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "pref") print $(i + 1)}' | sort -u); do
+            [ "$pref" -ge "$pref_first" ] && [ "$pref" -le "$pref_last" ] && tc filter del dev "$dev" ingress pref "$pref" 2>/dev/null
+        done
+        # The clsact queue only if this firewall added it and nothing else uses it
+        if [ -e "/run/bua-firewall.clsact.$dev" ]; then
+            [ -z "$(tc filter show dev "$dev" ingress 2>/dev/null)" ] && [ -z "$(tc filter show dev "$dev" egress 2>/dev/null)" ] \
+                && tc qdisc del dev "$dev" clsact 2>/dev/null
+            rm -f "/run/bua-firewall.clsact.$dev"
+        fi
+    done
+}
+
+tc_start() {
+    local dev pref net first last proto family
+    for dev in $(adapters); do
+        if ! tc qdisc show dev "$dev" | grep -q clsact; then
+            tc qdisc add dev "$dev" clsact || return 1
+            touch "/run/bua-firewall.clsact.$dev"
+        fi
+        pref=$pref_first
+        add() {
+            [ "$pref" -le "$pref_last" ] || { log "too many rules for tc (shorten allow-ports)"; return 1; }
+            tc filter add dev "$dev" ingress pref "$pref" "$@" || return 1
+            pref=$((pref + 1))
+        }
+        # Allowed: the local network, ICMP, DHCP replies, NTP, the user's ports
+        for net in $lan4 $(local_subnets 4); do add protocol ip flower src_ip "$net" action ok || return 1; done
+        for net in $lan6 $(local_subnets 6); do add protocol ipv6 flower src_ip "$net" action ok || return 1; done
+        add protocol ip flower ip_proto icmp action ok || return 1
+        add protocol ipv6 flower ip_proto icmpv6 action ok || return 1
+        add protocol ip flower ip_proto udp src_port 67 dst_port 68 action ok || return 1
+        for family in ip ipv6; do
+            add protocol "$family" flower ip_proto udp src_port 123 dst_port 123 action ok || return 1
+        done
+        while read -r first last proto; do
+            [ -n "$proto" ] || continue
+            for family in ip ipv6; do
+                add protocol "$family" flower ip_proto "$proto" dst_port "$first-$last" action ok || return 1
+            done
+        done < <(allowed_ports 2>/dev/null)
+        # Dropped: new TCP connections (SYN without ACK) and UDP to low ports
+        for family in ip ipv6; do
+            add protocol "$family" flower ip_proto tcp tcp_flags 0x2/0x12 action drop || return 1
+            add protocol "$family" flower ip_proto udp dst_port 1-32767 action drop || return 1
+        done
+    done
+}
+
+# --- service ------------------------------------------------------------
+
+remove_rules() {
+    iptables_remove
+    command -v tc >/dev/null && tc_remove
+    rm -f "$mode_file" "$subnets_file"
+}
+
+# Sets up all rules from scratch
+apply() {
+    remove_rules
+    { local_subnets 4; local_subnets 6; } > "$subnets_file"
+    if iptables_works; then
+        if iptables_start; then
+            echo iptables > "$mode_file"
+            log "on (iptables, $(allowed_ports 2>/dev/null | wc -l) extra port rule(s))"
+            allowed_ports >/dev/null
+            return 0
+        fi
+        log "could not set up iptables rules, trying tc"
+        iptables_remove
+    fi
+    if tc_works; then
+        if tc_start; then
+            echo tc > "$mode_file"
+            log "on (tc on $(echo $(adapters)), $(allowed_ports 2>/dev/null | wc -l) extra port rule(s))"
+            allowed_ports >/dev/null
+            return 0
+        fi
+        tc_remove
+    fi
+    remove_rules
+    log "this system can't filter network traffic (no iptables or tc support in its kernel); firewall is off"
+    return 1
+}
+
+# The service starts at the end of boot, sometimes before Wi-Fi has its
+# addresses, and the router's IPv6 prefix can change: while the firewall
+# is on, set the rules up again whenever the adapters' subnets change.
+watch() {
+    while sleep 30; do
+        [ -f "$mode_file" ] || exit 0
+        if [ "$({ local_subnets 4; local_subnets 6; })" != "$(cat "$subnets_file" 2>/dev/null)" ]; then
+            apply >/dev/null 2>&1
+        fi
+    done
+}
+
+stop_watch() {
+    [ -f "$watch_pid" ] && kill "$(cat "$watch_pid")" 2>/dev/null
+    rm -f "$watch_pid"
+}
+
+start() {
+    stop_watch
+    apply || return 1
+    setsid bash "$self" watch </dev/null >/dev/null 2>&1 &
+    echo $! > "$watch_pid"
+}
+
+stop() {
+    stop_watch
+    remove_rules
+    log "off"
+}
+
+status() {
+    if [ -n "$ipt4" ] && "$ipt4" -w -C INPUT -j "$chain" 2>/dev/null; then
+        # The last rule is the one that drops what nothing else allowed
+        dropped4=$("$ipt4" -w -n -v -x -L "$chain" 2>/dev/null | awk '$3 == "DROP" {n = $1} END {print n}')
+        dropped6=$("$ipt6" -w -n -v -x -L "$chain" 2>/dev/null | awk '$3 == "DROP" {n = $1} END {print n}')
+        log "on (iptables; dropped since start: ${dropped4:-0} IPv4, ${dropped6:-0} IPv6 packets)"
+    elif [ "$(cat "$mode_file" 2>/dev/null)" = tc ] && [ -n "$(tc filter show dev "$(adapters | head -n1)" ingress 2>/dev/null)" ]; then
+        log "on (tc on $(echo $(adapters)))"
+    else
+        log "off"
+        return 3
+    fi
+}
+
+case "$1" in
+    start) start ;;
+    stop) stop ;;
+    restart) start ;;
+    status) status ;;
+    watch) watch ;;
+    check)
+        if iptables_works; then log "supported (iptables)"
+        elif tc_works; then log "supported (tc)"
+        else log "not supported by this system's kernel"; exit 1
+        fi
+        ;;
+    *) echo "Usage: $0 {start|stop|restart|status}"; exit 1 ;;
+esac

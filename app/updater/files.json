@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "comment": "Files the app downloads from main into a temporary folder each start, then runs bua_updater_overlay.py.",
+  "files": [
+    "bua_updater_overlay.py",
+    "config.json",
+    "translation/de.json",
+    "translation/en.json",
+    "translation/es.json",
+    "translation/fr.json",
+    "translation/it.json",
+    "translation/pl.json",
+    "translation/pt_BR.json",
+    "translation/ru.json"
+  ]
+}

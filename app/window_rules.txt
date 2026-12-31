@@ -23,6 +23,7 @@ firefox*                maximize
 Brave-browser*          maximize
 vlc                     maximize
 freetube                maximize
+Org.localsend.localsend_app maximize
 Moonlight               fullscreen
 stremio                 fullscreen
 # Stremio's window when started from Ports (through batocera-launch)

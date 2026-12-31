@@ -1,43 +1,42 @@
 #!/bin/bash
-# Launch wrapper for Eglantine (Switch 2), called by the eglantine generator
-# (or batocera-launch emulator on Batocera 44+) with the game's .sw2 folder.
-# With no game, or with the "Eglantine.sw2" entry the installer puts in the
-# Switch 2 list (a file, not a folder), it opens the emulator's own window,
-# for keys, firmware, controllers and settings. F1 > Applications uses that too.
+# Launch wrapper for the Switch 2 emulators (Eglantine, Lichii), the
+# command their generators (or batocera-launch emulators on Batocera 44+) give,
+# after writing the emulator's settings, controllers and folders
+# (eglantine_config.py):
+#   eglantine-launch.sh <eglantine|lichii> [game]
+# A game is a dump folder named <Game>.sw2, or a .nup or .nx file (opened as
+# it is; Eglantine has no .nx loader, so eglantine_config.py picks Lichii for
+# those). With no game, it opens that emulator's own window, for keys,
+# firmware, controllers and settings (F1 > Applications).
 
 install_dir="/userdata/system/add-ons/eglantine"
 log_file="/userdata/system/logs/eglantine.log"
-qt_config="/userdata/system/.config/eden/qt-config.ini"
 
-# Auto-detect the X display (it can be :0 or :1 depending on how X started)
-[ -n "$DISPLAY" ] || export DISPLAY=:$(ls /tmp/.X11-unix | head -n1 | tr -dc 0-9).0
-export QT_QPA_PLATFORM=xcb
-unset WAYLAND_DISPLAY
-
-# Hotkey+Start sends Alt+F4, which the emulator answers with "Are you sure
-# you want to close?" unless it is told never to ask (confirmStop: 0 always
-# ask, 1 depends on the game, 2 never ask)
-if [ ! -f "$qt_config" ]; then
-    mkdir -p "$(dirname "$qt_config")"
-    printf '[UI]\nconfirmStop\\default=false\nconfirmStop=2\n' > "$qt_config"
-elif grep -q '^confirmStop=' "$qt_config"; then
-    sed -i 's/^confirmStop\\default=.*/confirmStop\\default=false/; s/^confirmStop=.*/confirmStop=2/' "$qt_config"
-elif grep -q '^\[UI\]$' "$qt_config"; then
-    sed -i 's/^\[UI\]$/[UI]\nconfirmStop\\default=false\nconfirmStop=2/' "$qt_config"
-fi
+emulator="eglantine"
+case "$1" in
+    eglantine|lichii) emulator="$1"; shift ;;
+esac
 
 # The last argument is the game; with no arguments ${@: -1} would be $0
 target=""
 [ $# -gt 0 ] && target="${@: -1}"
 
-# The emulator's window: put back its own settings (no game's ES choices)
-if [ -z "$target" ] || { [ -f "$target" ] && [ "${target##*.}" = "sw2" ]; }; then
-    python3 "$install_dir/eglantine-settings.py" > "$log_file" 2>&1
-    exec "$install_dir/eglantine.AppImage" >> "$log_file" 2>&1
+appimage="$install_dir/$emulator.AppImage"
+if [ ! -x "$appimage" ]; then
+    echo "[eglantine] $emulator is not installed ($appimage). Install the Switch 2 add-on again." > "$log_file"
+    exit 1
+fi
+
+[ -n "$DISPLAY" ] || export DISPLAY=$(getLocalXDisplay)
+unset WAYLAND_DISPLAY
+
+# The emulator's own window
+if [ -z "$target" ]; then
+    exec "$appimage" > "$log_file" 2>&1
 fi
 
 # A Switch 2 dump is a folder (base/exefs/main, base/romfs, ...); the
-# emulator wants its exefs/main file
+# emulator wants its exefs/main file. A .nup or .nx file is opened as it is.
 game="$target"
 if [ -d "$target" ]; then
     game=""
@@ -50,12 +49,11 @@ if [ -d "$target" ]; then
     [ -n "$game" ] || game=$(find "$target" -maxdepth 4 -type f -path "*/exefs/main" | sort | head -n1)
 fi
 if [ ! -f "$game" ]; then
-    echo "No exefs/main found in $target" > "$log_file"
+    echo "Not a Switch 2 game (no exefs/main in it): $target" > "$log_file"
     exit 1
 fi
 
-# The settings chosen for this game (or the system) in EmulationStation
-python3 "$install_dir/eglantine-settings.py" "$target" > "$log_file" 2>&1
+echo "[eglantine] starting $emulator ($(cat "$install_dir/$emulator.version" 2>/dev/null))" > "$log_file"
 
 total_mb=0
 while read -r name value unit; do
@@ -86,9 +84,28 @@ fi
 # EGLANTINE_MIN_FREE_MB=<MB> sets the limit (default 10% of RAM, at least 1.5 GB).
 # setsid gives the AppImage and the emulator it starts their own process
 # group, so the watchdog can kill them all whatever the emulator is called.
-(echo 1000 > /proc/self/oom_score_adj; exec setsid "$install_dir/eglantine.AppImage" -f -g "$game") >> "$log_file" 2>&1 &
+(echo 1000 > /proc/self/oom_score_adj; exec setsid "$appimage" -f -g "$game") >> "$log_file" 2>&1 &
 pid=$!
 renice -n -10 $$ >/dev/null 2>&1
+
+# Stopped by Batocera (batocera-launch or ES ending the game): close the
+# emulator too. In its own process group, it doesn't get the signal by itself
+# and would keep running after ES comes back.
+stop_emulator() {
+    echo "[eglantine] stopped, closing the emulator" >> "$log_file"
+    kill -TERM -- -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.25
+    done
+    kill -9 -- -"$pid" 2>/dev/null || kill -9 "$pid" 2>/dev/null
+    if [ -n "$zram_added" ]; then
+        swapoff /dev/zram0 && echo 1 > /sys/block/zram0/reset
+        echo "$swappiness" > /proc/sys/vm/swappiness
+    fi
+    exit 143
+}
+trap stop_emulator TERM INT HUP
 
 min_free_mb=${EGLANTINE_MIN_FREE_MB:-$((total_mb / 10))}
 [ -n "$EGLANTINE_MIN_FREE_MB" ] || [ "$min_free_mb" -ge 1536 ] || min_free_mb=1536

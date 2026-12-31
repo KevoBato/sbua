@@ -1,0 +1,1191 @@
+{
+ "apps": {
+  "7zip": {
+   "addon_dirs": [
+    "7zip"
+   ],
+   "folder": "7zip",
+   "keeps_settings": true,
+   "script": "a28c00438ab91176",
+   "script_since": "2026-11-28T05:11:23Z",
+   "sources": {}
+  },
+  "Alpine XFCE (Webtop)": {
+   "addon_dirs": [
+    "alpine"
+   ],
+   "keeps_settings": true,
+   "script": "b974a8070b385026",
+   "script_since": "2026-12-10T05:35:02Z",
+   "sources": {}
+  },
+  "Amazon Luna": {
+   "addon_dirs": [
+    "google-chrome"
+   ],
+   "folder": "amazonluna",
+   "keeps_settings": true,
+   "script": "3cbd319af4d0aba0",
+   "script_since": "2026-12-24T22:59:50Z",
+   "sources": {}
+  },
+  "Android": {
+   "addon_dirs": [
+    "lunaria"
+   ],
+   "folder": "lunaria",
+   "keeps_settings": true,
+   "script": "c3daa27466e71bd7",
+   "script_since": "2026-12-19T03:47:53Z",
+   "sources": {
+    "github KevoBato/lunaria@newest": {
+     "id": "004769dde0e4beb3",
+     "label": "2026.12.28-bua",
+     "since": "2026-12-29T12:48:02Z"
+    }
+   }
+  },
+  "Arcade Manager": {
+   "addon_dirs": [
+    "arcademanager"
+   ],
+   "folder": "arcademanager",
+   "keeps_settings": true,
+   "script": "e430592cef4dc438",
+   "script_since": "2026-11-28T04:12:14Z",
+   "sources": {
+    "github cosmo0/arcade-manager": {
+     "id": "82e153f6fb1d50c7",
+     "label": "v26.1",
+     "since": "2026-12-09T21:38:53Z"
+    }
+   }
+  },
+  "Arch KDE (Webtop)": {
+   "addon_dirs": [
+    "arch"
+   ],
+   "keeps_settings": true,
+   "script": "2cd0566e6481791c",
+   "script_since": "2026-12-10T05:35:02Z",
+   "sources": {}
+  },
+  "Arr-In-One": {
+   "addon_dirs": [
+    "arrinone"
+   ],
+   "keeps_settings": true,
+   "script": "8ce1d5014c75395e",
+   "script_since": "2026-12-10T05:35:02Z",
+   "sources": {}
+  },
+  "Arr-In-One Downloaders": {
+   "addon_dirs": [
+    "arrinone"
+   ],
+   "keeps_settings": true,
+   "script": "9db65c12e41a29fa",
+   "script_since": "2025-11-14T03:44:50Z",
+   "sources": {}
+  },
+  "AzaharPlus": {
+   "addon_dirs": [
+    "azaharplus"
+   ],
+   "folder": "azaharplus",
+   "keeps_settings": false,
+   "script": "3302479b8c1a6d01",
+   "script_since": "2026-12-14T12:52:25Z",
+   "sources": {
+    "github AzaharPlus/AzaharPlus": {
+     "id": "cfd83cc45b37653f",
+     "label": "AZAHAR_PLUS_2127_1_A",
+     "since": "2026-12-04T07:43:17Z"
+    }
+   }
+  },
+  "Boot to Other OS": {
+   "addon_dirs": [
+    "bootos",
+    "esmenulabels"
+   ],
+   "folder": "bootos",
+   "keeps_settings": true,
+   "script": "0d5084bc3e9766ec",
+   "script_since": "2026-12-12T18:02:06Z",
+   "sources": {}
+  },
+  "Bottles": {
+   "addon_dirs": [
+    "bottles"
+   ],
+   "flatpaks": [
+    "com.usebottles.bottles"
+   ],
+   "folder": "bottles",
+   "keeps_settings": true,
+   "script": "ff5ac221defef13b",
+   "script_since": "2026-11-28T03:18:20Z",
+   "sources": {}
+  },
+  "Brave": {
+   "addon_dirs": [
+    "brave"
+   ],
+   "folder": "brave",
+   "keeps_settings": true,
+   "script": "ee7dab133cc904ba",
+   "script_since": "2026-12-19T03:47:53Z",
+   "sources": {
+    "github srevinsaju/Brave-AppImage@newest": {
+     "id": "bbbc180db200957d",
+     "label": "v1.104.38",
+     "since": "2026-12-30T16:20:38Z"
+    }
+   }
+  },
+  "CLI Tools": {
+   "keeps_settings": true,
+   "script": "823306591df981c4",
+   "script_since": "2026-11-28T03:18:20Z",
+   "sources": {
+    "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/cli.tar.xz": {
+     "id": "4f97487df4dae00f",
+     "label": "2025-03-25",
+     "since": "2025-03-25T03:21:59Z"
+    }
+   }
+  },
+  "CasaOS": {
+   "addon_dirs": [
+    "casaos"
+   ],
+   "keeps_settings": true,
+   "script": "188ced53a90ae784",
+   "script_since": "2026-12-10T05:35:02Z",
+   "sources": {}
+  },
+  "Chiaki": {
+   "addon_dirs": [
+    "chiaki"
+   ],
+   "folder": "chiaki",
+   "keeps_settings": true,
+   "script": "0b1d87202ae57948",
+   "script_since": "2026-12-08T02:05:14Z",
+   "sources": {
+    "github chiaki-ng/chiaki-ng": {
+     "id": "d22341084fd53bd6",
+     "label": "v1.10.1",
+     "since": "2026-11-03T08:58:50Z"
+    }
+   }
+  },
+  "Chrome": {
+   "addon_dirs": [
+    "google-chrome"
+   ],
+   "folder": "chrome",
+   "keeps_settings": true,
+   "script": "218c223b22ab3f86",
+   "script_since": "2026-12-24T22:59:50Z",
+   "sources": {
+    "github ivan-hc/Chrome-appimage": {
+     "id": "47d3ada505953895",
+     "label": "continuous",
+     "since": "2026-12-30T07:49:45Z"
+    }
+   }
+  },
+  "Conty": {
+   "addon_dirs": [
+    "conty"
+   ],
+   "folder": "conty",
+   "keeps_settings": true,
+   "script": "cb8c8c30c19ae502",
+   "script_since": "2026-11-28T03:18:20Z",
+   "sources": {
+    "github Kron4ek/Conty": {
+     "id": "5240d393adabe230",
+     "label": "1.29.5",
+     "since": "2026-11-29T12:50:36Z"
+    }
+   }
+  },
+  "Custom Wine": {
+   "folder": "wine-custom",
+   "keeps_settings": true,
+   "script": "d9fd23ed0f7e66ce",
+   "script_since": "2026-12-08T02:05:14Z",
+   "sources": {}
+  },
+  "Dark Mode": {
+   "addon_dirs": [
+    "darkmode"
+   ],
+   "folder": "dark",
+   "keeps_settings": true,
+   "script": "c97904b21396d77b",
+   "script_since": "2026-11-28T03:18:20Z",
+   "sources": {}
+  },
+  "Docker": {
+   "keeps_settings": true,
+   "script": "09f53f8bc5fd3383",
+   "script_since": "2026-12-10T05:35:02Z",
+   "sources": {
+    "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/batocera-containers": {
+     "id": "f7999121370c3386",
+     "label": "2025-11-14",
+     "since": "2025-11-14T01:53:48Z"
+    }
+   }
+  },
+  "Eglantine (Switch 2)": {
+   "addon_dirs": [
+    "eglantine"
+   ],
+   "folder": "eglantine",
+   "keeps_settings": true,
+   "script": "d7f405f4d838dc52",
+   "script_since": "2026-12-30T17:44:19Z",
+   "sources": {
+    "github Eglantine-Community/Eglantine": {
+     "id": "dea12765a7554063",
+     "label": "v1.2.1",
+     "since": "2026-12-29T03:46:46Z"
+    },
+    "github zortos293/Lichii": {
+     "id": "d007c1846e5e4cee",
+     "label": "build-861",
+     "since": "2026-12-29T20:52:08Z"
+    }
+   }
+  },
+  "Emby": {
+   "addon_dirs": [
+    "emby"
+   ],
+   "keeps_settings": true,
+   "script": "e35d6d8ee76cee8f",
+   "script_since": "2026-12-10T05:35:02Z",
+   "sources": {}
+  },
+  "Extras": {
+   "folder": "extra",
+   "keeps_settings": true,
+   "script": "f24927b2d21159ee",
+   "script_since": "2025-05-22T16:48:53Z",
+   "sources": {
+    "branch git-developer/batocera-extra@main": {
+     "id": "1bc68240be8df01d",
+     "label": "1bc6824",
+     "since": "2026-11-23T06:42:57Z"
+    }
+   }
+  },
+  "F1": {
+   "folder": "f1",
+   "keeps_settings": true,
+   "script": "64626f4c6b6fdf45",
+   "script_since": "2026-12-19T06:37:31Z",
+   "sources": {}
+  },
+  "FileZilla": {
+   "addon_dirs": [
+    "filezilla"
+   ],
+   "folder": "filezilla",
+   "keeps_settings": true,
+   "script": "bc4dfaaecd79cce9",
+   "script_since": "2026-11-03T21:50:41Z",
+   "sources": {}
+  },
+  "Firefox": {
+   "addon_dirs": [
+    "firefox"
+   ],
+   "folder": "firefox",
+   "keeps_settings": true,
+   "script": "b7c92748479b2cc8",
+   "script_since": "2026-12-24T22:59:50Z",
+   "sources": {
+    "github srevinsaju/Firefox-AppImage@firefox-nightly": {
+     "id": "54564ec066d6b38a",
+     "label": "firefox-nightly",
+     "since": "2026-12-30T12:16:25Z"
+    }
+   }
+  },
+  "Firewall": {
+   "folder": "firewall",
+   "keeps_settings": true,
+   "script": "1401516d2d4cdb62",
+   "script_since": "2026-12-19T04:26:28Z",
+   "sources": {}
+  },
+  "Flathub": {
+   "addon_dirs": [
+    "google-chrome"
+   ],
+   "folder": "flathub",
+   "keeps_settings": true,
+   "script": "98d7058dc0ead200",
+   "script_since": "2026-12-24T22:59:50Z",
+   "sources": {}
+  },
+  "FreeTube": {
+   "addon_dirs": [
+    "freetube"
+   ],
+   "folder": "freetube",
+   "keeps_settings": true,
+   "script": "d8fce417d1aea4ff",
+   "script_since": "2026-12-19T03:47:53Z",
+   "sources": {
+    "github FreeTubeApp/FreeTube@newest": {
+     "id": "5e78490178233b15",
+     "label": "v0.26.1-beta",
+     "since": "2026-12-11T07:43:22Z"
+    }
+   }
+  },
+  "GParted": {
+   "addon_dirs": [
+    "gparted"
+   ],
+   "folder": "gparted",
+   "keeps_settings": true,
+   "script": "552bb57ccca219d9",
+   "script_since": "2026-12-19T03:47:53Z",
+   "sources": {
+    "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/gparted.AppImage": {
+     "id": "58c092b2d0aff663",
+     "label": "2025-12-11",
+     "since": "2025-12-11T02:15:14Z"
+    }
+   }
+  },
+  "Game Content Manager (GCM)": {
+   "addon_dirs": [
+    "game-content-manager"
+   ],
+   "folder": "gcm",
+   "keeps_settings": true,
+   "script": "013f62bd5eaa7e51",
+   "script_since": "2026-12-19T03:47:53Z",
+   "sources": {
+    "github klova5/Game-Content-Manager-GCM-for-Batocera": {
+     "id": "f3374f88e5af911d",
+     "label": "GCM-v4.5",
+     "since": "2026-12-19T23:10:52Z"
+    }
+   }
+  },
+  "Gamescope": {
+   "folder": "gamescope",
+   "keeps_settings": true,
+   "script": "74de4cc3d022e38f",
+   "script_since": "2026-11-03T21:50:41Z",
+   "sources": {}
+  },
+  "Greenlight": {
+   "addon_dirs": [
+    "greenlight"
+   ],
+   "folder": "greenlight",
+   "keeps_settings": true,
+   "script": "1b2c1fb803b522e0",
+   "script_since": "2026-12-24T22:59:50Z",
+   "sources": {
+    "github unknownskl/greenlight": {
+     "id": "027acf6571515f32",
+     "label": "v2.4.2",
+     "since": "2026-06-05T17:31:10Z"
+    }
+   }
+  },
+  "Heroic": {
+   "addon_dirs": [
+    "heroic"
+   ],
+   "folder": "heroic",
+   "keeps_settings": false,
+   "script": "aa37586a108dbc9d",
+   "script_since": "2026-12-19T03:47:53Z",
+   "sources": {
+    "github Heroic-Games-Launcher/HeroicGamesLauncher": {
+     "id": "bd352aee59881135",
+     "label": "v2.22.4",
+     "since": "2026-11-21T16:47:16Z"
+    }
+   }
+  },
+  "IPTV Nator": {
+   "addon_dirs": [
+    "iptvnator"
+   ],
+   "folder": "iptvnator",
+   "keeps_settings": true,
+   "script": "879f9b5509c30c66",
+   "script_since": "2026-12-19T03:47:53Z",
+   "sources": {
+    "github 4gray/iptvnator": {
+     "id": "a96681537657e91b",
+     "label": "v0.26.0",
+     "since": "2026-12-17T21:01:00Z"
+    }
+   }
+  },
+  "IPv6 Fix": {
+   "folder": "ipv6fix",
+   "keeps_settings": true,
+   "script": "76b961b9e12853ce",
+   "script_since": "2026-12-19T20:33:11Z",
+   "sources": {}
+  },
+  "Input Leap": {
+   "addon_dirs": [
+    "inputleap"
+   ],
+   "flatpaks": [
+    "io.github.input_leap.input-leap"
+   ],
+   "folder": "inputleap",
+   "keeps_settings": true,
+   "script": "67094576cc8293b1",
+   "script_since": "2026-12-08T02:05:14Z",
+   "sources": {}
+  },
+  "Itch.io": {
+   "flatpaks": [
+    "io.itch.itch"
+   ],
+   "folder": "itchio",
+   "keeps_settings": true,
+   "script": "6bc1ce1985a9f8ff",
+   "script_since": "2026-12-08T02:05:14Z",
+   "sources": {}
+  },
+  "JDownloader": {
+   "addon_dirs": [
+    "jdownloader"
+   ],
+   "folder": "jdownloader",
+   "keeps_settings": true,
+   "script": "c4c15c4af5f709c5",
+   "script_since": "2026-12-08T02:05:14Z",
+   "sources": {}
+  },
+  "Java Runtime": {
+   "addon_dirs": [
+    "java"
+   ],
+   "folder": "java",
+   "keeps_settings": true,
+   "script": "25af02809580b930",
+   "script_since": "2026-11-28T03:18:20Z",
+   "sources": {}
+  },
+  "Jellyfin": {
+   "addon_dirs": [
+    "jellyfin"
+   ],
+   "keeps_settings": true,
+   "script": "9bc1f497dedb4abc",
+   "script_since": "2026-12-10T05:35:02Z",
+   "sources": {}
+  },
+  "Jellyfin Player": {
+   "addon_dirs": [
+    "jellyfin-player"
+   ],
+   "folder": "jellyfin-client",
+   "keeps_settings": true,
+   "script": "5be027bb278fa0cd",
+   "script_since": "2026-12-19T03:47:53Z",
+   "sources": {
+    "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/JellyfinPlayer-x86_64.AppImage": {
+     "id": "82c2be12f8dee27f",
+     "label": "2026-04-20",
+     "since": "2026-04-20T02:10:26Z"
+    }
+   }
+  },
+  "KDE Plasma Desktop": {
+   "addon_dirs": [
+    "kdeplasma"
+   ],
+   "folder": "kdeplasma",
+   "keeps_settings": true,
+   "script": "74e661fa6b1861bf",
+   "script_since": "2026-12-19T04:35:43Z",
+   "sources": {}
+  },
+  "KytyPS5": {
+   "addon_dirs": [
+    "kytyps5"
+   ],
+   "folder": "kytyps5",
+   "keeps_settings": true,
+   "script": "23c8932a87f93a9a",
+   "script_since": "2026-12-08T04:25:27Z",
+   "sources": {
+    "github KytyPS5/KytyPS5@newest": {
+     "id": "e0f74d6479dc19c9",
+     "label": "KytyPS5-2026-12-04-d3e3251",
+     "since": "2026-12-04T01:23:54Z"
+    }
+   }
+  },
+  "Legion Go Fixes": {
+   "addon_dirs": [
+    "legiongofixes"
+   ],
+   "folder": "legiongofixes",
+   "keeps_settings": true,
+   "script": "8980d41098474635",
+   "script_since": "2026-12-19T20:39:05Z",
+   "sources": {}
+  },
+  "LocalSend": {
+   "addon_dirs": [
+    "localsend"
+   ],
+   "folder": "localsend",
+   "keeps_settings": true,
+   "script": "f5ba4bf13d51985d",
+   "script_since": "2026-12-11T01:13:01Z",
+   "sources": {
+    "github localsend/localsend": {
+     "id": "5be112db231bffcd",
+     "label": "v1.19.1",
+     "since": "2026-12-11T20:55:33Z"
+    }
+   }
+  },
+  "Lutris": {
+   "addon_dirs": [
+    "lutris"
+   ],
+   "folder": "lutris",
+   "keeps_settings": true,
+   "script": "b7034807ed6ffd35",
+   "script_since": "2026-12-24T22:59:50Z",
+   "sources": {
+    "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/lutris_part_*": {
+     "id": "e0cc8752c0b1c578",
+     "label": "2025-02-20",
+     "since": "2025-02-20T02:15:49Z"
+    }
+   }
+  },
+  "Modern Control Center": {
+   "addon_dirs": [
+    "bcc-custom"
+   ],
+   "folder": "bcc-custom",
+   "keeps_settings": true,
+   "script": "205cfedf3ac9d344",
+   "script_since": "2026-12-17T03:46:12Z",
+   "sources": {}
+  },
+  "Moonlight": {
+   "addon_dirs": [
+    "moonlight"
+   ],
+   "folder": "moonlight",
+   "keeps_settings": true,
+   "script": "2bc69c212b458520",
+   "script_since": "2026-12-19T03:47:53Z",
+   "sources": {
+    "github moonlight-stream/moonlight-qt": {
+     "id": "8ae00951db43d056",
+     "label": "v6.2.0",
+     "since": "2026-10-04T00:44:34Z"
+    }
+   }
+  },
+  "Mubi": {
+   "addon_dirs": [
+    "google-chrome"
+   ],
+   "folder": "mubi",
+   "keeps_settings": true,
+   "script": "f5dd1f7bcce54444",
+   "script_since": "2026-12-24T22:59:50Z",
+   "sources": {}
+  },
+  "NVIDIA Clocker": {
+   "keeps_settings": true,
+   "sources": {
+    "branch nicolai-6/batocera-nvidia-clocker@main": {
+     "id": "d272683aab3708b0",
+     "label": "d272683",
+     "since": "2025-04-21T19:19:27Z"
+    }
+   }
+  },
+  "NVIDIA Patcher": {
+   "folder": "nvidiapatch",
+   "keeps_settings": true,
+   "script": "b1ed606a3abbfb9f",
+   "script_since": "2026-11-28T05:11:23Z",
+   "sources": {}
+  },
+  "Native Desktop": {
+   "folder": "native-desktop",
+   "keeps_settings": true,
+   "script": "fb2e9cab62dae7ce",
+   "script_since": "2026-12-10T06:17:10Z",
+   "sources": {}
+  },
+  "NetWatch": {
+   "addon_dirs": [
+    "netwatch"
+   ],
+   "folder": "netwatch",
+   "keeps_settings": true,
+   "script": "d878bfdb03ea399b",
+   "script_since": "2026-11-03T21:50:41Z",
+   "sources": {}
+  },
+  "OBS": {
+   "addon_dirs": [
+    "obs"
+   ],
+   "folder": "obs",
+   "keeps_settings": true,
+   "script": "8617ab686ccc5660",
+   "script_since": "2026-12-19T03:47:53Z",
+   "sources": {
+    "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/obs.AppImage": {
+     "id": "4957a6e2a8a236b0",
+     "label": "2025-01-12",
+     "since": "2025-01-12T02:50:38Z"
+    }
+   }
+  },
+  "OpenRGB": {
+   "addon_dirs": [
+    "openrgb"
+   ],
+   "folder": "openrgb",
+   "keeps_settings": true,
+   "script": "68945c6608037f7e",
+   "script_since": "2026-12-08T02:05:14Z",
+   "sources": {}
+  },
+  "Overlay Remove": {
+   "folder": "overlay-remove",
+   "keeps_settings": true,
+   "script": "95190a3d6b18c572",
+   "script_since": "2026-11-28T03:18:20Z",
+   "sources": {}
+  },
+  "Parsec": {
+   "addon_dirs": [
+    "parsec"
+   ],
+   "flatpaks": [
+    "com.parsecgaming.parsec"
+   ],
+   "folder": "parsec",
+   "keeps_settings": true,
+   "script": "7e7f24f4d75111d5",
+   "script_since": "2026-11-28T05:20:47Z",
+   "sources": {}
+  },
+  "PeaZip": {
+   "addon_dirs": [
+    "peazip"
+   ],
+   "folder": "peazip",
+   "keeps_settings": true,
+   "script": "59552013099d4814",
+   "script_since": "2026-12-19T03:47:53Z",
+   "sources": {
+    "github peazip/PeaZip": {
+     "id": "3025b66bfcbb751c",
+     "label": "11.5.0",
+     "since": "2026-12-05T08:08:32Z"
+    }
+   }
+  },
+  "Plex": {
+   "flatpaks": [
+    "tv.plex.PlexHTPC"
+   ],
+   "folder": "plex",
+   "keeps_settings": true,
+   "script": "8e8a9d64f8905e4b",
+   "script_since": "2026-11-28T06:05:34Z",
+   "sources": {}
+  },
+  "PortMaster": {
+   "addon_dirs": [
+    "portmaster"
+   ],
+   "folder": "portmaster",
+   "keeps_settings": true,
+   "script": "d7fa3fb0f8163b25",
+   "script_since": "2026-12-08T02:05:14Z",
+   "sources": {
+    "github PortsMaster/PortMaster-GUI": {
+     "id": "ceab1b7206fbbdfb",
+     "label": "2026.12.16-1557",
+     "since": "2026-12-16T15:58:39Z"
+    }
+   }
+  },
+  "QEMU GA": {
+   "folder": "qga",
+   "keeps_settings": true,
+   "script": "bfee16e266f5003d",
+   "script_since": "2026-11-28T05:11:23Z",
+   "sources": {}
+  },
+  "Quiver Launcher": {
+   "addon_dirs": [
+    "quiverlauncher"
+   ],
+   "folder": "quiverlauncher",
+   "keeps_settings": true,
+   "script": "b51f2a6e17bb86f8",
+   "script_since": "2026-12-08T02:05:14Z",
+   "sources": {
+    "github QuiverLauncher/quiver-launcher": {
+     "id": "eff83c4a3284b1d1",
+     "label": "v4.4.1",
+     "since": "2026-12-26T03:08:00Z"
+    }
+   }
+  },
+  "RGSX": {
+   "keeps_settings": true,
+   "sources": {
+    "url https://bit.ly/rgsx-install": {
+     "id": "7bbadf2cabb1b8ca",
+     "label": "",
+     "since": "2026-10-18T00:40:29Z"
+    }
+   }
+  },
+  "Raspberry Pi Imager": {
+   "addon_dirs": [
+    "rpi"
+   ],
+   "folder": "rpi",
+   "keeps_settings": true,
+   "script": "dfd3222f4bbd9d5a",
+   "script_since": "2026-12-08T02:05:14Z",
+   "sources": {
+    "github raspberrypi/rpi-imager": {
+     "id": "0cb9d9321a6de61d",
+     "label": "v2.1.0",
+     "since": "2026-12-14T14:00:10Z"
+    }
+   }
+  },
+  "Riverhorse": {
+   "addon_dirs": [
+    "riverhorse"
+   ],
+   "folder": "riverhorse",
+   "keeps_settings": true,
+   "script": "32fdd7424335b011",
+   "script_since": "2026-11-28T04:12:14Z",
+   "sources": {
+    "github thenotoriousfox/riverhorse": {
+     "id": "632b1299ad164c60",
+     "label": "v1.5.1",
+     "since": "2026-12-19T19:58:04Z"
+    }
+   }
+  },
+  "SPELUNKR": {
+   "addon_dirs": [
+    "spelunkr"
+   ],
+   "folder": "spelunkr",
+   "keeps_settings": true,
+   "script": "b043b177b3247002",
+   "script_since": "2026-12-19T19:58:04Z",
+   "sources": {
+    "github Weigh13/spelunkr-pc": {
+     "id": "d2bcf34ef01f0a7c",
+     "label": "v1.1.2",
+     "since": "2026-12-28T09:57:21Z"
+    },
+    "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/spelunkr-libs.tar.xz": {
+     "id": "1bf35b52400cbedf",
+     "label": "2026-12-19",
+     "since": "2026-12-19T07:52:02Z"
+    }
+   }
+  },
+  "ShadPS4": {
+   "addon_dirs": [
+    "shadps4"
+   ],
+   "folder": "shadps4plus",
+   "keeps_settings": false,
+   "script": "8a250649a45198b4",
+   "script_since": "2026-11-28T03:18:20Z",
+   "sources": {
+    "github AzaharPlus/shadPS4Plus@SHAD_PS4_PLUS_0_12_0_A": {
+     "id": "a304ad4001252278",
+     "label": "SHAD_PS4_PLUS_0_12_0_A",
+     "since": "2025-12-02T06:53:52Z"
+    }
+   }
+  },
+  "Soar": {
+   "addon_dirs": [
+    "soar"
+   ],
+   "folder": "soar",
+   "keeps_settings": true,
+   "script": "2159eaffb8e90886",
+   "script_since": "2026-11-28T05:11:23Z",
+   "sources": {
+    "github pkgforge/soar": {
+     "id": "b4887ad78c570e50",
+     "label": "v0.15.0",
+     "since": "2026-12-21T15:46:19Z"
+    }
+   }
+  },
+  "Steam": {
+   "addon_dirs": [
+    "steam"
+   ],
+   "folder": "steam",
+   "keeps_settings": true,
+   "script": "0ccccf7a451b6ce1",
+   "script_since": "2026-12-19T03:47:53Z",
+   "sources": {
+    "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/steam.AppImage": {
+     "id": "473dacb5cd76e882",
+     "label": "2026-04-16",
+     "since": "2026-04-16T21:21:09Z"
+    }
+   }
+  },
+  "Stremio": {
+   "flatpaks": [
+    "com.stremio.Stremio"
+   ],
+   "folder": "stremio",
+   "keeps_settings": true,
+   "script": "c40ac00d014d8699",
+   "script_since": "2026-11-28T06:05:34Z",
+   "sources": {}
+  },
+  "Stremio Menu Entry": {
+   "addon_dirs": [
+    "esmenulabels",
+    "stremiomenu"
+   ],
+   "folder": "stremiomenu",
+   "keeps_settings": true,
+   "script": "e3b6e1b924dcd8fd",
+   "script_since": "2026-12-12T18:02:06Z",
+   "sources": {}
+  },
+  "Sunshine": {
+   "addon_dirs": [
+    "sunshine"
+   ],
+   "folder": "sunshine",
+   "keeps_settings": true,
+   "script": "400fcd713c31a36c",
+   "script_since": "2026-12-08T02:05:14Z",
+   "sources": {
+    "github SunshineStream/Sunshine": {
+     "id": "12c8c584e8914060",
+     "label": "v2026.914.233613",
+     "since": "2026-09-15T02:06:05Z"
+    }
+   }
+  },
+  "Switch": {
+   "addon_dirs": [
+    "switch"
+   ],
+   "folder": "switch",
+   "keeps_settings": true,
+   "script": "93e35e22fa792ec6",
+   "script_since": "2026-12-12T22:45:51Z",
+   "sources": {
+    "forgejo git.ryujinx.app/ryubing/ryujinx": {
+     "id": "73f1c60a672da10d",
+     "label": "1.4.0",
+     "since": "2026-11-30T01:34:04Z"
+    },
+    "url https://stable.eden-emu.dev/latest/release.json": {
+     "id": "009e44e6618b59e5",
+     "label": "",
+     "since": "2026-12-10T00:58:52Z"
+    }
+   }
+  },
+  "Tailscale": {
+   "addon_dirs": [
+    "tailscale"
+   ],
+   "folder": "tailscale",
+   "keeps_settings": true,
+   "script": "9852189906e28bd1",
+   "script_since": "2026-11-28T04:44:07Z",
+   "sources": {
+    "url https://pkgs.tailscale.com/stable/?mode=json": {
+     "id": "52d2c283447f30fb",
+     "label": "",
+     "since": "2026-12-19T19:05:24Z"
+    }
+   }
+  },
+  "Telegraf": {
+   "addon_dirs": [
+    "telegraf"
+   ],
+   "folder": "telegraf",
+   "keeps_settings": true,
+   "script": "ec3598ecd788868b",
+   "script_since": "2026-12-08T02:05:14Z",
+   "sources": {
+    "github influxdata/telegraf": {
+     "id": "c2420d7259d70e66",
+     "label": "v1.41.0",
+     "since": "2026-12-14T22:49:41Z"
+    }
+   }
+  },
+  "Ubuntu MATE (Webtop)": {
+   "addon_dirs": [
+    "ubuntu"
+   ],
+   "keeps_settings": true,
+   "script": "91346069bcf37738",
+   "script_since": "2026-12-10T05:35:02Z",
+   "sources": {}
+  },
+  "UmbrelOS": {
+   "addon_dirs": [
+    "umbrel"
+   ],
+   "keeps_settings": true,
+   "script": "524c58eff354cd9c",
+   "script_since": "2026-12-10T05:35:02Z",
+   "sources": {}
+  },
+  "VClean": {
+   "folder": "vclean",
+   "keeps_settings": true,
+   "script": "11096cec302ad0dc",
+   "script_since": "2026-11-03T21:50:41Z",
+   "sources": {}
+  },
+  "VLC": {
+   "addon_dirs": [
+    "vlc"
+   ],
+   "folder": "vlc",
+   "keeps_settings": true,
+   "script": "c241d4bfe777f1b0",
+   "script_since": "2026-12-24T22:59:50Z",
+   "sources": {
+    "github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/vlc.AppImage": {
+     "id": "f70b9b8442a2199f",
+     "label": "2025-03-09",
+     "since": "2025-03-09T19:52:47Z"
+    }
+   }
+  },
+  "Vesktop": {
+   "addon_dirs": [
+    "vesktop"
+   ],
+   "folder": "vesktop",
+   "keeps_settings": true,
+   "script": "f5e08b0974e5a12c",
+   "script_since": "2026-12-24T22:59:50Z",
+   "sources": {
+    "github Vencord/Vesktop": {
+     "id": "3f1b9d1ac042e62a",
+     "label": "v1.7.3",
+     "since": "2026-12-21T23:06:28Z"
+    }
+   }
+  },
+  "WayVNC": {
+   "folder": "wayvnc",
+   "keeps_settings": true,
+   "script": "4945e10b6b4519ea",
+   "script_since": "2026-11-28T04:12:14Z",
+   "sources": {}
+  },
+  "WayVNC Headless": {
+   "folder": "wayvnc_headless",
+   "keeps_settings": true,
+   "script": "ce68593097df2a5e",
+   "script_since": "2026-12-08T02:05:14Z",
+   "sources": {}
+  },
+  "Wi-Fi Watchdog": {
+   "folder": "wifiwatchdog",
+   "keeps_settings": true,
+   "script": "6f858840144d61e1",
+   "script_since": "2026-12-19T20:47:30Z",
+   "sources": {}
+  },
+  "WinBoat": {
+   "addon_dirs": [
+    "winboat"
+   ],
+   "flatpaks": [
+    "com.freerdp.FreeRDP"
+   ],
+   "folder": "winboat",
+   "keeps_settings": true,
+   "script": "3aff34543f129613",
+   "script_since": "2026-12-15T04:50:59Z",
+   "sources": {
+    "github winboat-org/winboat": {
+     "id": "6e21e58a8cf5a691",
+     "label": "v0.9.2",
+     "since": "2026-08-25T17:37:38Z"
+    }
+   }
+  },
+  "Windows Game Tools": {
+   "addon_dirs": [
+    "windowsgametools"
+   ],
+   "folder": "windowsgametools",
+   "keeps_settings": true,
+   "script": "530351de2fd2e6f3",
+   "script_since": "2026-12-19T06:06:51Z",
+   "sources": {}
+  },
+  "WonderFitter Lightgun": {
+   "addon_dirs": [
+    "wflightgun"
+   ],
+   "folder": "wflightgun",
+   "keeps_settings": true,
+   "script": "af4a35b310c7718d",
+   "script_since": "2026-12-02T21:11:25Z",
+   "sources": {}
+  },
+  "X11VNC": {
+   "folder": "x11vnc",
+   "keeps_settings": true,
+   "script": "a6bd3b6834fa3f39",
+   "script_since": "2026-11-28T04:12:14Z",
+   "sources": {}
+  },
+  "YouTube": {
+   "addon_dirs": [
+    "google-chrome"
+   ],
+   "folder": "youtubetv",
+   "keeps_settings": false,
+   "script": "21773d3376648058",
+   "script_since": "2026-12-24T22:59:50Z",
+   "sources": {}
+  },
+  "chdress": {
+   "keeps_settings": true,
+   "sources": {
+    "forgejo codeberg.org/NeverAnswers/chdress": {
+     "id": "3ce127875fb18a2a",
+     "label": "v0.6.1",
+     "since": "2026-12-21T05:53:24Z"
+    }
+   }
+  },
+  "iso2zar": {
+   "keeps_settings": true,
+   "sources": {
+    "forgejo codeberg.org/NeverAnswers/iso2zar": {
+     "id": "cfdfde2b01efa25d",
+     "label": "v0.1.3",
+     "since": "2026-12-21T05:53:24Z"
+    }
+   }
+  },
+  "npsget": {
+   "keeps_settings": true,
+   "sources": {
+    "forgejo codeberg.org/NeverAnswers/npsget": {
+     "id": "ccf95935f721026a",
+     "label": "3.0.1",
+     "since": "2026-12-21T05:53:24Z"
+    }
+   }
+  },
+  "ps3i": {
+   "keeps_settings": true,
+   "sources": {
+    "forgejo codeberg.org/NeverAnswers/ps3i": {
+     "id": "f46f1333f08e2c07",
+     "label": "v2.0.2",
+     "since": "2026-12-12T23:44:57Z"
+    }
+   }
+  },
+  "qBittorrent": {
+   "addon_dirs": [
+    "qbittorrent"
+   ],
+   "folder": "qbittorrent",
+   "keeps_settings": true,
+   "script": "6b53e9192997ce6d",
+   "script_since": "2026-12-08T02:05:14Z",
+   "sources": {
+    "github c0re100/qBittorrent-Enhanced-Edition": {
+     "id": "1e6d3c84e9224e46",
+     "label": "release-5.3.2.10",
+     "since": "2026-12-27T20:46:12Z"
+    }
+   }
+  },
+  "x86-64-v3 Migration": {
+   "addon_dirs": [
+    "v3-migrate"
+   ],
+   "folder": "v3-migrate",
+   "keeps_settings": true,
+   "script": "1bad1aa8c6eaf8b4",
+   "script_since": "2026-11-28T03:18:20Z",
+   "sources": {
+    "github klova5/batocera-wayland-v3-migrate": {
+     "id": "ae776904ec2a1780",
+     "label": "v2.1.0",
+     "since": "2026-11-24T22:31:51Z"
+    }
+   }
+  },
+  "xbased": {
+   "addon_dirs": [
+    "xbased"
+   ],
+   "folder": "xbased",
+   "keeps_settings": true,
+   "script": "5db4e48b63fd7dfe",
+   "script_since": "2026-12-08T03:57:07Z",
+   "sources": {
+    "github crazyriddler/xbased": {
+     "id": "137167dadc7a6592",
+     "label": "v1.4.11",
+     "since": "2026-12-30T05:01:30Z"
+    }
+   }
+  }
+ },
+ "fingerprint": 3,
+ "schema": 2
+}

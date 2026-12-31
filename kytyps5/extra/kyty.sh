@@ -12,6 +12,9 @@ export SDL_VIDEODRIVER=x11
 
 cd "$install_dir" || exit 1
 
+# Saves, trophies and download data in /userdata/saves/ps5/kyty
+[ -f "$install_dir/kyty-dirs.sh" ] && bash "$install_dir/kyty-dirs.sh"
+
 # A game can be a folder; Kyty wants its eboot.bin
 target="${@: -1}"
 game_path="$target"
@@ -24,7 +27,9 @@ if [ -d "$target" ]; then
 fi
 
 # The settings saved in Kyty's launcher window (F1 > Applications), passed the
-# way the launcher passes them; none until the launcher has been opened once
+# way the launcher passes them, with EmulationStation's options for the game
+# (KYTY_ES_OPTIONS) in place of the same settings; none until the launcher has
+# been opened once or an option is set in EmulationStation
 kyty_args=()
 [ -f "$install_dir/kyty-args.py" ] && mapfile -d '' kyty_args < <(python3 "$install_dir/kyty-args.py" "$target")
 

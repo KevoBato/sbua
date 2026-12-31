@@ -8,6 +8,20 @@
 
 REPO_RAW="https://raw.githubusercontent.com/KevoBato/sbua/main/app"
 
+# Reject unsupported operating systems before any installation changes.
+if [ ! -f /usr/share/batocera/batocera.version ] ||
+   [ ! -s /usr/share/batocera/batocera.version ] ||
+   [ ! -f /usr/share/batocera/batocera.arch ] ||
+   [ ! -s /usr/share/batocera/batocera.arch ] ||
+   [ ! -f /usr/bin/batocera-settings-get ] ||
+   [ ! -x /usr/bin/batocera-settings-get ] ||
+   [ ! -f /usr/bin/batocera-save-overlay ] ||
+   [ ! -x /usr/bin/batocera-save-overlay ]; then
+    echo "ERROR: BUA is only supported on Batocera Linux." >&2
+    exit 1
+fi
+
+
 # URLs
 SYMLINK_MANAGER_URL="$REPO_RAW/symlinks.sh"
 LAUNCHER_URL="$REPO_RAW/SBUA.sh"
@@ -175,55 +189,5 @@ if [ ! -f "$USERCUSTOMIZE_DIR/usercustomize.py" ]; then
     curl -fLs -o "$USERCUSTOMIZE_DIR/usercustomize.py" "$REPO_RAW/usercustomize.py"
 fi
 
-# The updater package (the Updater screen): BUA's release, shared in
-# add-ons/bua/updater. Checked against this SHA256; keep both in step with
-# UPDATER_PACKAGE_URL / UPDATER_PACKAGE_SHA256 in bua_installerx86.py.
-BUA_UPDATER_URL="${BUA_UPDATER_URL:-https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/updater-v3/bua-updater-x86_64.tar.gz}"
-BUA_UPDATER_SHA256="a1d3100300328dfdaa46f9bdf91c90a3540cf8bb69a0f1eb5f786c68d28b565f"
-BUA_UPDATER_DIR="/userdata/system/add-ons/bua/updater"
-
-install_bua_updater() {
-    local tmp
-    tmp="$(mktemp -d)" || return 1
-    if ! curl -fLs --retry 3 -o "$tmp/updater.tar.gz" "$BUA_UPDATER_URL"; then
-        echo "Could not download the updater package."
-    elif ! echo "$BUA_UPDATER_SHA256  $tmp/updater.tar.gz" | sha256sum -c --status; then
-        echo "The updater package failed its checksum; not installed."
-    elif ! python3 - "$tmp/updater.tar.gz" "$tmp/x" <<'BUA_EXTRACT'
-import os, sys, tarfile
-# Regular files and folders under updater/ only: no links, devices or ../
-with tarfile.open(sys.argv[1]) as tar:
-    for m in tar.getmembers():
-        parts = m.name.split("/")
-        if parts[0] != "updater" or m.name.startswith("/") or ".." in parts or not (m.isfile() or m.isdir()):
-            sys.exit(f"unsafe entry: {m.name}")
-    tar.extractall(sys.argv[2])
-BUA_EXTRACT
-    then
-        echo "The updater package could not be extracted."
-    else
-        mkdir -p "$(dirname "$BUA_UPDATER_DIR")"
-        rm -rf "$BUA_UPDATER_DIR.previous"
-        if [ -d "$BUA_UPDATER_DIR" ]; then mv "$BUA_UPDATER_DIR" "$BUA_UPDATER_DIR.previous"; fi
-        if mv "$tmp/x/updater" "$BUA_UPDATER_DIR"; then
-            echo "$BUA_UPDATER_SHA256" > "$BUA_UPDATER_DIR/.package-sha256"
-            rm -rf "$BUA_UPDATER_DIR.previous" "$tmp"
-            python3 "$BUA_UPDATER_DIR/install.py" || echo "Warning: the updater's post-install step failed."
-            echo "Updater package installed."
-            return 0
-        fi
-        [ -d "$BUA_UPDATER_DIR.previous" ] && mv "$BUA_UPDATER_DIR.previous" "$BUA_UPDATER_DIR"
-    fi
-    rm -rf "$tmp"
-    return 1
-}
-
-# An updater package that is already here is BUA's (or current): leave it
-if [ -d "$BUA_UPDATER_DIR" ]; then
-    echo "The updater package is already installed."
-else
-    echo "Installing the updater package..."
-    install_bua_updater || echo "Continuing without the updater package."
-fi
-
+echo
 echo "Installation complete! Open SUPER Unofficial Batocera Add-Ons from the Ports menu."

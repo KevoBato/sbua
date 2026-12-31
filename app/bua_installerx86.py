@@ -3,8 +3,34 @@
 
 import os
 import sys
+
+# Validate before importing GUI dependencies or performing startup work.
+def require_batocera():
+    markers = (
+        "/usr/share/batocera/batocera.version",
+        "/usr/share/batocera/batocera.arch",
+    )
+    utilities = (
+        "/usr/bin/batocera-settings-get",
+        "/usr/bin/batocera-save-overlay",
+    )
+    try:
+        supported = (
+            all(os.path.isfile(path) and os.path.getsize(path) > 0 for path in markers)
+            and all(os.path.isfile(path) and os.access(path, os.X_OK) for path in utilities)
+        )
+    except OSError:
+        supported = False
+    if not supported:
+        sys.exit("ERROR: SBUA is only supported on Batocera Linux.")
+
+
+if __name__ == "__main__":
+    require_batocera()
+
 import threading
 import subprocess
+import signal
 import pygame
 import json
 import math
@@ -22,6 +48,8 @@ import urllib.parse
 import time
 from typing import Dict, List, Tuple
 import hashlib
+import atexit
+import shutil
 
 # ------------------------------
 # Live Update Block
@@ -86,10 +114,28 @@ TRANSLATION_DIRS = [
 # GitHub URL for translations
 TRANSLATION_BASE_URL = "https://raw.githubusercontent.com/KevoBato/sbua/main/app/translation"
 
+class _IPv4HTTPSHandler(urllib.request.HTTPSHandler):
+    """https over IPv4 only: an IPv6 address can't be reached from an IPv4
+    source address, so the connection goes on to the IPv4 ones."""
+
+    def https_open(self, req):
+        import http.client
+
+        def connection(host, **kwargs):
+            return http.client.HTTPSConnection(host, source_address=("0.0.0.0", 0), **kwargs)
+        return self.do_open(connection, req)
+
+
+def _open_ipv4(request, timeout: float):
+    return urllib.request.build_opener(_IPv4HTTPSHandler()).open(request, timeout=timeout)
+
+
 def fetch_url_with_retry(url: str, headers: dict, timeout: int = 5, retries: int = 2) -> bytes:
     """
     Fetch URL with exponential backoff retry logic.
-    Returns the response bytes or raises an exception after all retries fail.
+    The last retry uses IPv4: on some home networks GitHub drops many IPv6
+    connections. Returns the response bytes or raises an exception after all
+    retries fail.
     Set retries=0 for a single attempt with no error logging (useful for silent fallbacks).
     """
     import time
@@ -105,7 +151,8 @@ def fetch_url_with_retry(url: str, headers: dict, timeout: int = 5, retries: int
                 time.sleep(wait_time)
 
             req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=timeout) as response:
+            open_url = _open_ipv4 if retries and attempt == retries else urllib.request.urlopen
+            with open_url(req, timeout=timeout) as response:
                 return response.read()
         except urllib.error.HTTPError as e:
             last_error = e
@@ -334,6 +381,7 @@ BUILTIN_STRINGS: Dict[str, str] = {
     "emulators_desc": "Install emulators that add systems to EmulationStation",
     "utilities": "Utilities",
     "utilities_desc": "Install game related add-ons",
+    "updater_cannot_check": "Can't check for updates right now ({error}). Check the internet connection and try again.",
     "theme": "Theme",
     "theme_desc": "Change BUA's color palette",
     "theme_blue": "Blue",
@@ -372,6 +420,45 @@ BUILTIN_STRINGS: Dict[str, str] = {
     "lib_filter": "Filter",
     "lib_status": "Status",
     "lib_categories": "Categories",
+    "nav_home": "Home",
+    "nav_catalog": "Catalog",
+    "nav_library": "Library",
+    "nav_downloads": "Downloads",
+    "nav_collapse": "Collapse",
+    "nav_expand": "Expand",
+    "nav_page": "Page",
+    "home_new": "New",
+    "home_whats_new": "What's New",
+    "home_whats_new_desc": "Add-ons whose installers changed most recently",
+    "home_loading": "Checking for updated add-ons...",
+    "updated_on": "Updated {date}",
+    "catalog_desc": "Every add-on SBUA can install. You bring the games.",
+    "catalog_count": "{count} add-ons",
+    "sort_label": "Sort",
+    "sort_newest": "Newest",
+    "sort_updated": "Recently updated",
+    "sort_az": "A to Z",
+    "lib_installed": "Installed",
+    "lib_update_ready": "Update ready",
+    "lib_update": "Update",
+    "lib_update_all": "Update all ({count})",
+    "lib_queued_updates": "{count} updates added to the queue",
+    "lib_installed_on": "Installed {date}",
+    "lib_empty": "Nothing installed yet. Find add-ons in the Catalog.",
+    "lib_no_updates": "Everything is up to date.",
+    "library_desc": "{count} installed. An add-on has an update when its installer changed after you installed it.",
+    "dl_desc": "{count} waiting. Start installs them one after another.",
+    "dl_empty": "Nothing in the queue.",
+    "dl_empty_hint": "Press X on any add-on to add it to the queue, then start them all from here.",
+    "dl_start": "Start install",
+    "dl_clear": "Clear",
+    "dl_cleared": "Queue cleared",
+    "det_close": "Close",
+    "det_added": "Added {date}",
+    "det_installed_on": "Installed {date}",
+    "det_prev_next": "Previous / next",
+    "det_uninstall_q": "Uninstall {app}?",
+    "card_queue": "Add to queue",
 }
 
 def check_language_exists(lang_data: Tuple[str, str, str], results: list, lock: threading.Lock):
@@ -690,8 +777,8 @@ def get_top_level() -> List[Tuple[str, str]]:
 # TOP_LEVEL will be initialized after translations load in play_splash_and_load()
 TOP_LEVEL = None
 
-# BUA Doctor (main screen): downloads and runs the latest checks each time
-DOCTOR_CMD = "curl -fsSL https://github.com/KevoBato/sbua/raw/refs/heads/main/bua-doctor/bua-doctor.sh | bash"
+# Supa Doc (main screen): it has its own screens; this runs it as a script instead
+DOCTOR_CMD = "curl -fsSL https://github.com/KevoBato/sbua/raw/refs/heads/main/supa-doc/supa-doc.sh | bash"
 
 SPECIAL_TOPLEVEL_RUN: Dict[str, str] = {
     # "Docker Menu" is a category in the UI
@@ -814,7 +901,14 @@ def init_display():
         display_info = pygame.display.Info()
         screen_width = display_info.current_w
         screen_height = display_info.current_h
-        screen = pygame.display.set_mode((screen_width, screen_height))
+        # Borderless, anchored at the top-left: a plain window gets a
+        # title bar from the window manager, which pushes a screen-sized
+        # window down so its bottom (the button hints) is cut off.
+        # NOFRAME covers the screen without changing the video mode;
+        # BUA_FULLSCREEN=1 asks for real fullscreen instead.
+        os.environ.setdefault("SDL_VIDEO_WINDOW_POS", "0,0")
+        flags = pygame.FULLSCREEN if os.environ.get("BUA_FULLSCREEN") == "1" else pygame.NOFRAME
+        screen = pygame.display.set_mode((screen_width, screen_height), flags)
 
     W, H = screen.get_size()
     UI_SCALE = max(1.0, min(W / 1280.0, H / 720.0))
@@ -838,11 +932,31 @@ def load_fonts():
 
 FONT, FONT_SMALL, FONT_BIG = load_fonts()
 
+# Rounder, more modern faces that ship with Batocera's EmulationStation.
+MODERN_FONT_BOLD = (
+    "/usr/share/emulationstation/themes/es-theme-carbon/art/fonts/Cabin-Bold.ttf",
+    "/usr/share/emulationstation/resources/Rubik-Regular.ttf",
+)
+MODERN_FONT_REGULAR = (
+    "/usr/share/emulationstation/resources/Rubik-Regular.ttf",
+    "/usr/share/emulationstation/themes/es-theme-carbon/art/fonts/Cabin-Regular.ttf",
+)
+
+
+def sys_font(size: int, bold: bool = False):
+    """A console-style font, scaled with the screen."""
+    for path in (MODERN_FONT_BOLD if bold else MODERN_FONT_REGULAR):
+        if os.path.exists(path):
+            try:
+                return pygame.font.Font(path, S(size))
+            except Exception:
+                pass
+    return pygame.font.SysFont("DejaVu Sans", S(size), bold=bold)
+
+
 def load_console_fonts():
     """Fonts for the console-style home and app grids. Unlike load_fonts(),
     these scale with the screen, so tiles look the same at 720p and 4K."""
-    def sys_font(size: int, bold: bool = False):
-        return pygame.font.SysFont("DejaVu Sans", S(size), bold=bold)
     return {
         "hero": sys_font(30, bold=True),
         "display": sys_font(42, bold=True),
@@ -894,12 +1008,22 @@ _BLUE_NEUTRALS = {name: globals()[name] for name in (
     "QUEUE_IDLE", "CHIP_FG", "CHIP_BG", "TEXT_SOFT", "TEXT_MSG", "TEXT_FAINT",
     "LOGO_PANEL")}
 
+# The blue theme's own neutrals: deep navy panels, like a game launcher
+_NAVY_NEUTRALS = {
+    "BG": (10, 18, 48), "BG_TOP": (24, 42, 104), "CARD": (26, 42, 100), "CARD_HI": (36, 60, 136),
+    "FG": (240, 244, 255), "MUTED": (150, 166, 208), "FOOTER_BG": (7, 13, 36), "PANEL_DARK": (16, 30, 78),
+    "LINE": (40, 62, 128), "DIALOG_FILL": (22, 38, 94), "DIALOG_BORDER": (56, 84, 160), "TRACK": (42, 66, 138),
+    "FIELD": (12, 24, 64), "ICON_IDLE": (176, 192, 232), "QUEUE_IDLE": (28, 70, 150), "CHIP_FG": (8, 40, 48),
+    "CHIP_BG": (64, 214, 232), "TEXT_SOFT": (200, 212, 242), "TEXT_MSG": (214, 222, 244),
+    "TEXT_FAINT": (100, 120, 172), "LOGO_PANEL": (14, 26, 70),
+}
+
 THEME_FILE = "/userdata/system/add-ons/sbua_theme.txt"
-DEFAULT_THEME = "red"  # SBUA: red by default; Settings > Theme still offers the rest
+DEFAULT_THEME = "red"  # SBUA: red by default; Settings > Theme offers the navy blue and the rest
 # Theme name -> accent color. The dark neutrals take the accent's hue;
 # gray and white use plain grays.
 THEMES: Dict[str, Tuple[int, int, int]] = {
-    "blue": (58, 166, 255),
+    "blue": (64, 214, 232),  # cyan on navy
     "green": (46, 204, 113),
     "red": (240, 72, 72),  # SBUA's red
     "orange": (255, 140, 40),
@@ -936,7 +1060,7 @@ def apply_theme(name: str):
     THEME = name
     accent = THEMES[name]
     if name == "blue":
-        neutrals = dict(_BLUE_NEUTRALS)
+        neutrals = dict(_NAVY_NEUTRALS)
     else:
         hue = colorsys.rgb_to_hsv(*(c / 255 for c in accent))[0]
         sat = 0.0 if name in ("gray", "white") else 1.0
@@ -1880,7 +2004,7 @@ def draw_hints_line(surf, hint_text: str, font, color, pos, sep_text: str = " | 
                         # draw keycap
                         pad_x = 6
                         pad_y = 2
-                        txt_img = font.render(tok, True, color)
+                        txt_img = font.render(tok, True, (30, 34, 42))  # dark on the light keycap
                         kw, kh = txt_img.get_width() + pad_x*2, txt_img.get_height() + pad_y*2
                         rect = pygame.Rect(x, y + (font.get_height() - kh)//2, kw, kh)
                         pygame.draw.rect(surf, (240, 243, 248), rect, border_radius=6)
@@ -1976,7 +2100,7 @@ def draw_hints_block_right(surf, hint_text: str, font, color, pos, line_gap: int
                 if kb:
                     tokens = [t.strip() for t in kb.split("+")]
                     for t_i, tok in enumerate(tokens):
-                        txt_img = font.render(tok, True, color)
+                        txt_img = font.render(tok, True, (30, 34, 42))  # dark on the light keycap
                         kw, kh = txt_img.get_width() + 12, txt_img.get_height() + 4
                         if draw:
                             rect = pygame.Rect(rx - (kw + x_local), y_draw + (font.get_height() - kh)//2, kw, kh)
@@ -2107,15 +2231,14 @@ def draw_monogram(surf, rect, name: str, font):
 
 LOGO_DIR = "/userdata/system/add-ons/sbua_logos"  # SBUA's own: BUA's cache resolves against BUA's repo
 LOGO_INDEX_FILE = os.path.join(LOGO_DIR, "index.json")
-REPO_TREE_URL = "https://api.github.com/repos/KevoBato/sbua/git/trees/main?recursive=1"
-LOGO_INDEX_MAX_AGE = 7 * 24 * 3600  # guess again after a week, to pick up new logos
-# Raise when the lookup rules change, so add-ons cached as having no logo
-# are looked up again with the new rules (logos already found are kept)
-LOGO_RULES = 2
-# How long "no logo" is remembered. Short, because a logo added to the repo
-# can take hours to show up: the updater package caches GitHub API answers
-# (the repo listing among them) for up to 6 hours.
-LOGO_MISS_MAX_AGE = 6 * 3600
+# Every image in the SBUA repo with its git hash, written to main by a
+# workflow (.github/workflows/repo-images.yml). Read once per run, instead of
+# asking the GitHub API for the repo's file list, and used to notice a saved
+# logo that has changed in the repo (its hash changes).
+REPO_IMAGES_URL = f"{BUA_BASE_URL}/app/repo-images.json"
+# A logo from outside the SBUA repo can't be checked for changes: it is
+# downloaded again after a week
+LOGO_EXTERNAL_MAX_AGE = 7 * 24 * 3600
 # Images that are not logos: key maps, controller pictures, backgrounds
 LOGO_SKIP = re.compile(r"(key|joy|acima|abaixo|direita|esquerda|button|screenshot|controller|wallpaper|background|splash|(?<![a-z])hero(?![a-z]))", re.I)
 # "hero" as a word of its own in a file name: celeste-hero.jpg, hero.png;
@@ -2124,13 +2247,13 @@ HERO_WORD = re.compile(r"(?<![a-z])hero(?![a-z])", re.I)
 
 _logo_lock = threading.Lock()
 _logo_index: Dict[str, str] = {}      # app -> logo file, or "" when none was found
-_logo_index_time = 0.0
-_logo_misses: Dict[str, float] = {}   # app -> when it was found to have no logo
+_logo_meta: Dict[str, dict] = {}      # app -> {"url", "sha", "time"} of its saved logo
 _logo_loaded = False
+_logo_checked = False                 # saved logos checked against the repo this run
 _logo_pending: List[str] = []
 _logo_requested: set = set()
 _logo_surfaces: Dict[tuple, pygame.Surface | None] = {}
-_logo_tree: List[str] | None = None
+_repo_image_list: Dict[str, str] | None = None   # repo path -> git hash, once per run
 _logo_thread: threading.Thread | None = None
 
 
@@ -2139,33 +2262,39 @@ def _slug(text: str) -> str:
 
 
 def _load_logo_index():
-    global _logo_index, _logo_index_time, _logo_loaded, _logo_misses
+    """Saved logos. Only logos found and still on disk are kept: "no logo" is
+    never saved, so a logo added to the repo shows up the next time BUA
+    starts. Logos from the repo are checked against its image list each run
+    (_check_saved_logos); others are kept for a week."""
+    global _logo_loaded
     _logo_loaded = True
     try:
         with open(LOGO_INDEX_FILE, encoding="utf-8") as f:
             data = json.load(f)
+        if data.get("schema") != 2:
+            return  # an older index has no hashes: look every logo up again once
         now = time.time()
-        if now - data.get("time", 0) < LOGO_INDEX_MAX_AGE:
-            _logo_index_time = data["time"]
-            same_rules = data.get("rules") == LOGO_RULES
-            # A miss is kept only while recent (and found under these rules);
-            # older ones, or ones with no time, are looked up again
-            _logo_misses = {k: t for k, t in data.get("misses", {}).items()
-                            if same_rules and now - t < LOGO_MISS_MAX_AGE}
-            _logo_index = {k: v for k, v in data.get("apps", {}).items()
-                           if (v and os.path.exists(v)) or (not v and k in _logo_misses)}
+        for app, entry in data.get("apps", {}).items():
+            if not isinstance(entry, dict):
+                continue
+            path = entry.get("file")
+            if not path or not os.path.exists(path):
+                continue
+            if not entry.get("sha") and now - (entry.get("time") or 0) >= LOGO_EXTERNAL_MAX_AGE:
+                continue
+            _logo_index[app] = path
+            _logo_meta[app] = {k: entry.get(k) for k in ("url", "sha", "time")}
     except Exception:
         pass
 
 
 def _save_logo_index():
-    global _logo_index_time
     try:
         os.makedirs(LOGO_DIR, exist_ok=True)
-        _logo_index_time = _logo_index_time or time.time()
         with _logo_lock:
-            data = {"time": _logo_index_time, "rules": LOGO_RULES, "apps": dict(_logo_index),
-                    "misses": dict(_logo_misses)}
+            data = {"schema": 2,
+                    "apps": {k: dict(_logo_meta.get(k, {}), file=v)
+                             for k, v in _logo_index.items() if v}}
         tmp = LOGO_INDEX_FILE + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(data, f)
@@ -2274,14 +2403,85 @@ def _installer_logo_url(app: str, last_resort: bool = False) -> str | None:
     return best
 
 
+def _repo_image_hashes() -> Dict[str, str]:
+    """Every image in the BUA repo with its git hash (app/repo-images.json on
+    main), downloaded once per run. Raises when it can't be downloaded."""
+    global _repo_image_list
+    if _repo_image_list is None:
+        data = json.loads(fetch_url_with_retry(
+            REPO_IMAGES_URL, {"User-Agent": "BUA", "Cache-Control": "no-cache"}, timeout=10))
+        images = data.get("images") if isinstance(data, dict) else None
+        if not isinstance(images, dict):
+            raise ValueError("repo-images.json has no image list")
+        _repo_image_list = {str(p): str(h) for p, h in images.items()}
+    return _repo_image_list
+
+
 def _repo_images() -> List[str]:
-    """Paths of every PNG/JPEG in the repo, fetched once per run."""
-    global _logo_tree
-    if _logo_tree is None:
-        data = json.loads(fetch_url_with_retry(REPO_TREE_URL, {"User-Agent": "BUA"}, timeout=10))
-        _logo_tree = [e["path"] for e in data.get("tree", [])
-                      if e.get("type") == "blob" and re.search(r"\.(png|jpe?g|webp)$", e["path"], re.I)]
-    return _logo_tree
+    """Paths of every PNG/JPEG/WebP in the repo."""
+    return [p for p in _repo_image_hashes() if re.search(r"\.(png|jpe?g|webp)$", p, re.I)]
+
+
+_REPO_FILE_URL = re.compile(
+    r"^https://(?:raw\.githubusercontent\.com/KevoBato/sbua"
+    r"|github\.com/KevoBato/sbua/raw)"
+    r"/(?:refs/heads/)?main/([^?#]+)")
+
+
+def _repo_path(url: str) -> str | None:
+    """The repo path of a file URL on SBUA's main branch, else None."""
+    m = _REPO_FILE_URL.match(url or "")
+    return urllib.parse.unquote(m.group(1)) if m else None
+
+
+def _logo_hash(url: str) -> str | None:
+    """The repo's git hash for a logo URL on BUA's main branch; None for
+    logos from elsewhere, or when the image list can't be downloaded."""
+    path = _repo_path(url)
+    if not path:
+        return None
+    try:
+        return _repo_image_hashes().get(path)
+    except Exception:
+        return None
+
+
+def _preferred_art_url(key: str) -> str | None:
+    """The art the app list or repo now names first for a logo (key: app) or
+    banner (key: hero:app): a listed URL, extra/<add-on>-logo.png, or a
+    -hero image. None when only a slower lookup (the installer) would tell."""
+    try:
+        if key.startswith(HERO_PREFIX):
+            app = key[len(HERO_PREFIX):]
+            return HERO_URLS.get(app) or _repo_hero_url(app)
+        return _listed_logo_url(key) or _explicit_logo_url(key)
+    except Exception:
+        return None
+
+
+def _check_saved_logos():
+    """Forget saved logos from the repo whose image has changed or gone since
+    they were downloaded, or that a better one has replaced (a -logo.png or
+    -hero image added after an icon was saved), so they are downloaded again.
+    Without the image list (offline) the saved logos are kept."""
+    try:
+        hashes = _repo_image_hashes()
+    except Exception as e:
+        print(f"[BUA] Could not check saved logos: {e}")
+        return
+    changed = []
+    with _logo_lock:
+        for app, meta in list(_logo_meta.items()):
+            path = _repo_path(meta.get("url") or "")
+            better = _preferred_art_url(app)
+            if (path and hashes.get(path) != meta.get("sha")) or (better and better != meta.get("url")):
+                changed.append(app)
+                _logo_index.pop(app, None)
+                _logo_meta.pop(app, None)
+                _logo_requested.discard(app)
+    if changed:
+        print(f"[BUA] Logos changed in the repo, downloading again: {', '.join(changed)}")
+        _save_logo_index()
 
 
 def _repo_logo_url(app: str) -> str | None:
@@ -2355,9 +2555,10 @@ def _repo_hero_url(app: str) -> str | None:
     return f"{BUA_BASE_URL}/{urllib.parse.quote(best)}" if best else None
 
 
-def _find_hero(app: str) -> str:
-    """Download the app's hero and return its file, or "" when it has none.
-    Like _find_logo, a failed download raises so it is tried again later."""
+def _find_hero(app: str) -> Tuple[str, str | None]:
+    """Download the app's hero and return its file and URL, or ("", None)
+    when it has none. Like _find_logo, a failed download raises so it is
+    tried again later."""
     failed = None
     for url in (HERO_URLS.get(app), _repo_hero_url(app)):
         if not url:
@@ -2367,14 +2568,15 @@ def _find_hero(app: str) -> str:
         except urllib.error.HTTPError as e:
             path, failed = "", e
         if path:
-            return path
+            return path, url
     if failed is not None:
         raise failed
-    return ""
+    return "", None
 
 
-def _find_logo(app: str) -> str:
-    """Download the app's logo and return its file, or "" when there is none.
+def _find_logo(app: str) -> Tuple[str, str | None]:
+    """Download the app's logo and return its file and URL, or ("", None)
+    when there is none.
     A logo the app list or installer names that turns out missing or not an
     image falls back to the next way of finding one. If one failed to
     download and nothing else turned up, this raises instead of returning "",
@@ -2391,13 +2593,17 @@ def _find_logo(app: str) -> str:
         except urllib.error.HTTPError as e:
             path, failed = "", e
         if path:
-            return path
+            return path, url
     if failed is not None:
         raise failed
-    return ""
+    return "", None
 
 
 def _logo_worker():
+    global _logo_checked
+    if not _logo_checked:
+        _logo_checked = True
+        _check_saved_logos()
     while True:
         with _logo_lock:
             # Newest request first: that's what is on screen now
@@ -2406,20 +2612,20 @@ def _logo_worker():
             return
         try:
             if app.startswith(HERO_PREFIX):
-                path = _find_hero(app[len(HERO_PREFIX):])
+                path, url = _find_hero(app[len(HERO_PREFIX):])
             else:
-                path = _find_logo(app)
+                path, url = _find_logo(app)
         except Exception as e:
             # Probably offline: guess again next time BUA starts
             print(f"[BUA] No logo for {app} yet: {e}")
             continue
+        meta = {"url": url, "sha": _logo_hash(url), "time": time.time()} if path else None
         with _logo_lock:
             _logo_index[app] = path
-            if path:
-                _logo_misses.pop(app, None)
-            else:
-                _logo_misses[app] = time.time()
-        _save_logo_index()
+            if meta:
+                _logo_meta[app] = meta
+        if path:
+            _save_logo_index()
 
 
 def _art_file(key: str) -> str | None:
@@ -2430,13 +2636,15 @@ def _art_file(key: str) -> str | None:
     if not _logo_loaded:
         _load_logo_index()
     path = _logo_index.get(key)
-    if path is None and key not in _logo_requested:
+    wanted = path is None and key not in _logo_requested
+    if wanted:
         _logo_requested.add(key)
         with _logo_lock:
             _logo_pending.append(key)
-        if _logo_thread is None or not _logo_thread.is_alive():
-            _logo_thread = threading.Thread(target=_logo_worker, daemon=True)
-            _logo_thread.start()
+    # The worker also checks saved logos against the repo, once per run
+    if (wanted or not _logo_checked) and (_logo_thread is None or not _logo_thread.is_alive()):
+        _logo_thread = threading.Thread(target=_logo_worker, daemon=True)
+        _logo_thread.start()
     return path
 
 
@@ -2446,7 +2654,7 @@ def app_hero(app: str, size: Tuple[int, int], radius: int = 0):
     path = _art_file(HERO_PREFIX + app)
     if not path:
         return None
-    key = (HERO_PREFIX + app, size, radius)
+    key = (HERO_PREFIX + app, path, (_logo_meta.get(HERO_PREFIX + app) or {}).get("sha"), size, radius)
     if key not in _logo_surfaces:
         try:
             img = pygame.image.load(path).convert_alpha()
@@ -2472,7 +2680,9 @@ def app_logo(app: str, box: Tuple[int, int]):
     path = _art_file(app)
     if not path:
         return None
-    key = (app, box)
+    # The hash is in the key: a logo downloaded again into the same file
+    # after a change in the repo is loaded again
+    key = (app, path, (_logo_meta.get(app) or {}).get("sha"), box)
     if key not in _logo_surfaces:
         try:
             img = pygame.image.load(path).convert_alpha()
@@ -2587,6 +2797,13 @@ def _round_line(surf, color, a, b, width: float):
         pygame.draw.circle(surf, color, p, width / 2)
 
 
+def _poly_line(surf, color, pts, width: float, closed: bool = False):
+    """Thick connected lines with rounded joins and ends."""
+    seq = list(pts) + [pts[0]] if closed else list(pts)
+    for a, b in zip(seq, seq[1:]):
+        _round_line(surf, color, a, b, width)
+
+
 def _draw_icon_shape(surf, kind: str, center, size: int, color):
     cx, cy = center
     half = size / 2
@@ -2655,11 +2872,52 @@ def _draw_icon_shape(surf, kind: str, center, size: int, color):
             r.center = (int(cx + ix * (q + gap)), cy - (q + gap) // 2)
             pygame.draw.rect(surf, color, r, width=bw, border_radius=max(1, q // 6))
     elif kind == "wine":
-        bowl = [P(-0.36, -0.5), P(0.36, -0.5), P(0.28, -0.02), P(0, 0.12), P(-0.28, -0.02)]
-        pygame.draw.polygon(surf, color, bowl, w)
-        pygame.draw.line(surf, color, P(-0.3, -0.24), P(0.3, -0.24), w)
-        pygame.draw.line(surf, color, P(0, 0.12), P(0, 0.46), w)
-        pygame.draw.line(surf, color, P(-0.26, 0.48), P(0.26, 0.48), w)
+        # A labelled bottle tipped up at the top left, pouring a stream
+        # straight down into a wine glass at the bottom right
+        lw = size * 0.075
+        u = size * 0.7                      # the bottle's length
+        tilt = math.radians(115)            # neck pointing down-right
+        bx, by = cx - size * 0.1, cy - size * 0.21  # the bottle's centre
+
+        def bottle(inset):
+            """The bottle's outline, upright and centred on 0, shrunk by inset."""
+            nw, bw = 0.095 * u - inset, 0.26 * u - inset
+            top, neck_end, body_top = -0.47 * u + inset, -0.2 * u, 0.0
+            bottom, rad = 0.47 * u - inset, 0.07 * u
+            right = [(nw, top), (nw, neck_end)]
+            for i in range(1, 13):          # shoulder: a smooth S from neck to body
+                t = i / 12
+                right.append((nw + (bw - nw) * t * t * (3 - 2 * t), neck_end + (body_top - neck_end) * t))
+            right.append((bw, bottom - rad))
+            for i in range(1, 7):           # rounded bottom corner
+                a = math.radians(15 * i)
+                right.append((bw - rad + rad * math.cos(a), bottom - rad + rad * math.sin(a)))
+            return right + [(-x, y) for x, y in reversed(right)]
+
+        def placed(pts):
+            c, s = math.cos(tilt), math.sin(tilt)
+            return [(bx + x * c - y * s, by + x * s + y * c) for x, y in pts]
+
+        # Filled, then the inset shape cut out: a clean outline with smooth corners
+        pygame.draw.polygon(surf, color, placed(bottle(0)))
+        pygame.draw.polygon(surf, (0, 0, 0, 0), placed(bottle(lw)))
+        label = [(-0.17 * u, 0.1 * u), (0.17 * u, 0.1 * u), (0.17 * u, 0.3 * u), (-0.17 * u, 0.3 * u)]
+        pygame.draw.polygon(surf, color, placed(label))
+        mouth = placed([(0, -0.47 * u)])[0]
+        # The glass: a bowl with wine in its lower half, a stem and a foot
+        gx, gy, r = cx + size * 0.25, cy + size * 0.14, size * 0.13
+        rim = gy - size * 0.1
+        _arc_band(surf, color, (gx, gy), r, 180, 360, lw)
+        _round_line(surf, color, (gx - r, gy), (gx - r - size * 0.01, rim), lw)
+        _round_line(surf, color, (gx + r, gy), (gx + r + size * 0.01, rim), lw)
+        pygame.draw.polygon(surf, color, [
+            (gx + (r - lw / 2) * math.cos(math.radians(a)), gy + size * 0.01 - (r - lw / 2) * math.sin(math.radians(a)))
+            for a in range(180, 361, 6)])
+        _round_line(surf, color, (gx, gy + r), (gx, cy + size * 0.42), lw)
+        _round_line(surf, color, (gx - size * 0.11, cy + size * 0.44), (gx + size * 0.11, cy + size * 0.44), lw)
+        # The pour
+        x = mouth[0] + size * 0.015
+        _round_line(surf, color, (x, mouth[1] + size * 0.08), (x, gy - size * 0.03), lw * 0.7)
     elif kind == "update":
         # A circular arrow: an open ring with its head pointing into the gap
         rad = size * 0.34
@@ -2677,19 +2935,33 @@ def _draw_icon_shape(surf, kind: str, center, size: int, color):
             (px - tx * hl * 0.45 - nx * hw, py - ty * hl * 0.45 - ny * hw),
         ])
     elif kind == "gear":
-        radius = size * 0.28
-        for k in range(8):
-            ang = math.radians(k * 45)
-            p1 = (cx + radius * 0.9 * math.cos(ang), cy + radius * 0.9 * math.sin(ang))
-            p2 = (cx + radius * 1.5 * math.cos(ang), cy + radius * 1.5 * math.sin(ang))
-            pygame.draw.line(surf, color, p1, p2, w * 2)
-        pygame.draw.circle(surf, color, (cx, cy), int(radius), w)
-        pygame.draw.circle(surf, color, (cx, cy), max(2, int(radius * 0.4)), w)
+        # Settings as three sliders, each knob at a different place
+        lw = size * 0.09
+        r = size * 0.095
+        x0, x1 = cx - size * 0.38, cx + size * 0.38
+        for dy, knob in ((-0.3, 0.18), (0.0, -0.2), (0.3, 0.06)):
+            y = cy + dy * size
+            kx = cx + knob * size
+            _round_line(surf, color, (x0, y), (kx - r - lw * 0.6, y), lw)
+            _round_line(surf, color, (kx + r + lw * 0.6, y), (x1, y), lw)
+            _arc_band(surf, color, (kx, y), r, 0, 360, lw, round_caps=False)
     elif kind == "doctor":
-        # medical cross
-        a, b = 0.24, 0.8
-        pts = [(-a, -b), (a, -b), (a, -a), (b, -a), (b, a), (a, a), (a, b), (-a, b), (-a, a), (-b, a), (-b, -a), (-a, -a)]
-        pygame.draw.polygon(surf, color, [P(x, y) for x, y in pts], w)
+        # A heart with a pulse line through it
+        lw = size * 0.085
+        sc = size * 0.028
+        heart = []
+        for k in range(90):
+            t = 2 * math.pi * k / 90
+            x = 16 * math.sin(t) ** 3
+            y = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+            heart.append((cx + x * sc, cy - y * sc - size * 0.04))
+        _poly_line(surf, color, heart, lw, closed=True)
+        pulse = [(-0.5, 0), (-0.2, 0), (-0.09, -0.22), (0.05, 0.2), (0.15, -0.06), (0.2, 0), (0.5, 0)]
+        pulse = [(cx + x * size, cy + size * 0.02 + y * size) for x, y in pulse]
+        # Clear a gap around the pulse line where it crosses the heart
+        # (this draws on draw_icon's own transparent canvas)
+        _poly_line(surf, (0, 0, 0, 0), pulse, lw * 2.6)
+        _poly_line(surf, color, pulse, lw)
     elif kind == "power":
         # The power symbol: a ring open at the top, and a stem through the gap
         lw = size * 0.1
@@ -2713,6 +2985,32 @@ def _draw_icon_shape(surf, kind: str, center, size: int, color):
         for dx in (-0.12, 0.12):
             px = cx + int(size * dx)
             pygame.draw.line(surf, color, (px, can.top + int(size * 0.12)), (px, can.bottom - int(size * 0.12)), w)
+    elif kind == "home":
+        pygame.draw.lines(surf, color, False, [P(-0.72, -0.02), P(0, -0.68), P(0.72, -0.02)], w + 1)
+        pygame.draw.lines(surf, color, False, [P(-0.5, -0.2), P(-0.5, 0.62), P(0.5, 0.62), P(0.5, -0.2)], w)
+        door = pygame.Rect(0, 0, int(size * 0.24), int(size * 0.34))
+        door.midbottom = P(0, 0.62)
+        pygame.draw.rect(surf, color, door, width=w, border_radius=max(1, int(size * 0.05)))
+    elif kind == "grid":
+        q = int(size * 0.36)
+        gap = int(size * 0.12)
+        for ix in (-1, 1):
+            for iy in (-1, 1):
+                r = pygame.Rect(0, 0, q, q)
+                r.center = (cx + ix * (q + gap) // 2, cy + iy * (q + gap) // 2)
+                pygame.draw.rect(surf, color, r, width=w, border_radius=max(1, int(size * 0.07)))
+    elif kind == "download":
+        pygame.draw.line(surf, color, P(0, -0.7), P(0, 0.24), w + 1)
+        pygame.draw.lines(surf, color, False, [P(-0.36, -0.1), P(0, 0.26), P(0.36, -0.1)], w + 1)
+        pygame.draw.line(surf, color, P(-0.66, 0.62), P(0.66, 0.62), w + 1)
+    elif kind in ("chevron_left", "chevron_right"):
+        d = -1 if kind == "chevron_left" else 1
+        pygame.draw.lines(surf, color, False, [P(-0.18 * d, -0.42), P(0.2 * d, 0), P(-0.18 * d, 0.42)], w + 1)
+    elif kind == "collapse":
+        box = pygame.Rect(0, 0, int(size * 0.9), int(size * 0.74))
+        box.center = (cx, cy)
+        pygame.draw.rect(surf, color, box, width=w, border_radius=max(1, int(size * 0.1)))
+        pygame.draw.line(surf, color, (box.x + box.w // 3, box.y), (box.x + box.w // 3, box.bottom - 1), w)
     elif kind == "search":
         radius = int(size * 0.3)
         lens = (int(cx - size * 0.1), int(cy - size * 0.1))
@@ -2727,9 +3025,10 @@ def _draw_icon_shape(surf, kind: str, center, size: int, color):
         pygame.draw.circle(surf, color, (cx, cy), int(size * 0.35), w)
 
 
-def draw_button_glyph(surf, key: str, center, size: int, fallback_fill=None, fallback_fg=None):
+def draw_button_glyph(surf, key: str, center, size: int, fallback_fill=None, fallback_fg=None, dark: bool = False):
     """One controller button (A, B, X, Y, LB, RB, START) as the current
-    controller draws it: its icon when there is one, else a keycap."""
+    controller draws it: its icon when there is one, else a keycap. dark
+    draws the icon in a dark color, for a light background."""
     mapped = STYLE_ICON_MAP.get(PAD_STYLE, STYLE_ICON_MAP["generic"]).get(key, key)
     icon = BUTTON_ICONS.get("START" if key == "START" else mapped) or BUTTON_ICONS.get(key)
     text = key
@@ -2739,6 +3038,9 @@ def draw_button_glyph(surf, key: str, center, size: int, fallback_fill=None, fal
     if icon is not None:
         w = max(1, int(icon.get_width() * size / max(1, icon.get_height())))
         img = _scale_and_style_icon(icon, w, size)  # lightens dark icons, as the hint bar does
+        if dark:
+            img = img.copy()
+            img.fill((30, 34, 42, 255), special_flags=pygame.BLEND_RGBA_MIN)
         surf.blit(img, img.get_rect(center=center))
         return img.get_width()
     font = UI_FONTS["small"]
@@ -2756,6 +3058,30 @@ def slim_footer_height() -> int:
     return UI_FONTS["body"].get_height() + S(14)
 
 
+# (hints, screen size, pad style) -> how draw_footer() fits them
+FOOTER_FITS: Dict[tuple, tuple] = {}
+
+
+def fit_footer_hints(hints: str):
+    """(font, separator, side margin, width) that fits the hints in one row.
+    A narrow (portrait) screen gets tighter gaps first, then smaller text."""
+    key = (hints, W, H, PAD_STYLE)
+    if key not in FOOTER_FITS:
+        scratch = pygame.Surface((1, 1), pygame.SRCALPHA)
+        body = UI_FONTS["body"]
+        for size, sep, margin in ((17, 5, 48), (17, 3, 24), (16, 3, 24), (15, 3, 24),
+                                  (14, 3, 24), (14, 2, 12), (13, 2, 12), (12, 2, 12),
+                                  (11, 2, 12), (10, 1, 8)):
+            font = body if size == 17 else sys_font(size)
+            width = draw_hints_line(scratch, hints, font, FG, (0, 0), sep_text=" " * sep)
+            if width <= W - 2 * S(margin):
+                break
+        if len(FOOTER_FITS) > 200:
+            FOOTER_FITS.clear()
+        FOOTER_FITS[key] = (font, " " * sep, S(margin), width)
+    return FOOTER_FITS[key]
+
+
 def draw_footer(surf, hints: str, status: str = "", height: int = 0) -> int:
     """Bottom button bar: status text on the left, button hints on the right.
     Returns the bar height."""
@@ -2766,13 +3092,13 @@ def draw_footer(surf, hints: str, status: str = "", height: int = 0) -> int:
     pygame.draw.line(surf, LINE, (0, H - h), (W, H - h), 1)
     font = UI_FONTS["body"]
     y = H - h + (h - font.get_height()) // 2
-    # Measure the hints off-screen first so they can be right-aligned
-    scratch = pygame.Surface((W, h), pygame.SRCALPHA)
-    hints_w = draw_hints_line(scratch, hints, font, FG, (0, 0), sep_text="     ")
-    hints_x = max(S(48), W - S(48) - hints_w)
+    # The hints are measured first so they can be right-aligned
+    hints_font, sep, margin, hints_w = fit_footer_hints(hints)
+    hints_x = max(margin, W - margin - hints_w)
     if status:
         draw_text(surf, fit_text(status, font, max(0, hints_x - S(96))), font, MUTED, (S(48), y))
-    draw_hints_line(surf, hints, font, FG, (hints_x, y), sep_text="     ")
+    hints_y = H - h + (h - hints_font.get_height()) // 2
+    draw_hints_line(surf, hints, hints_font, FG, (hints_x, hints_y), sep_text=sep)
     return h
 
 
@@ -3125,11 +3451,16 @@ class Runner:
         # Execute the command and wait for completion
         # Add 'wait' to ensure all background processes finish
         # Keep the job's exit code: 'wait' on its own always returns 0
-        full_cmd = f"({cmd}); bua_rc=$?; wait; exit $bua_rc"
+        # The job runs in its own terminal (below), which is closed when the job
+        # ends. That sends SIGHUP to anything the job left running, so a service
+        # an installer starts in the background (Sunshine's supervisor, for one)
+        # stopped as soon as its install finished, until the next reboot. The
+        # job ignores SIGHUP, and so does everything it starts.
+        full_cmd = f"trap '' HUP; ({cmd}); bua_rc=$?; wait; exit $bua_rc"
 
         # Create a PTY so the subprocess has a controlling terminal.
-        # Scripts like foclabroc's newswitch.sh redirect to /dev/tty, which
-        # requires a controlling terminal — without one bash errors with
+        # Scripts that redirect to /dev/tty need a controlling
+        # terminal — without one bash errors with
         # "No such device or address".
         master_fd, slave_fd = pty.openpty()
 
@@ -3178,7 +3509,18 @@ class Runner:
         threading.Thread(target=waiter, daemon=True).start()
 
     def kill(self):
+        # Stop the whole job, not just its shell: the job ignores SIGHUP (see
+        # run()), so what it started would otherwise keep running after the
+        # terminal closes, and a cancelled install would go on in the
+        # background. The job has its own process group; BUA's is never hit.
         if self.proc and self.proc.poll() is None:
+            try:
+                pgid = os.getpgid(self.proc.pid)
+                if pgid != os.getpgid(0):
+                    os.killpg(pgid, signal.SIGTERM)
+                    return
+            except Exception:
+                pass
             try:
                 self.proc.terminate()
             except Exception:
@@ -3367,10 +3709,20 @@ class MenuScreen(BaseScreen):
             push_screen(SettingsScreen())
             return
         if name == t("updater"):
+            # The Updater runs from main. If it couldn't be downloaded when
+            # BUA started, try again now, and say so if it still can't.
+            if UPDATER_LOAD_ERROR and not load_updater_package():
+                push_screen(InfoDialog(t("updater"), [
+                    t("updater_cannot_check").replace("{error}", UPDATER_LOAD_ERROR[:160])]))
+                return
             push_screen(UpdaterScreen())
             return
         if name == t("doctor"):
-            push_screen(RunListScreen([(name, DOCTOR_CMD)], title=name))
+            try:
+                push_screen(SupaDocScreen())
+            except Exception as e:
+                print(f"[BUA] Supa Doc screen failed, running it as a script: {e}")
+                push_screen(RunListScreen([(name, DOCTOR_CMD)], title=name))
             return
         # category -> check list screen
         english_name = category_map.get(name, name)
@@ -3574,16 +3926,11 @@ def addon_toggle_queue(key: str) -> str:
     return f"{t('dash_added')}: {key}"
 
 
-def addon_details(key: str):
-    lines = [DESCRIPTIONS.get(key, "")]
-    if is_installed(key):
-        lines += ["", f"{t('last_installed')} {get_last_install_date(key)}"]
-    updated = script_date(key)
-    if updated:
-        if len(lines) == 1:
-            lines.append("")
-        lines.append(f"{t('dash_script_updated')}: {updated}")
-    push_screen(InfoDialog(key, lines))
+def addon_details(key: str, apps: List[str] | None = None, owner=None):
+    """The add-on's details page, over the current screen. apps is the list
+    it is in, for LB/RB to flip through."""
+    apps = list(apps) if apps and key in apps else [key]
+    push_screen(DetailsPopup(owner or (SCREENS[-1] if SCREENS else None), apps, apps.index(key)))
 
 
 def draw_toast_at(message: str, topright):
@@ -3608,7 +3955,9 @@ def draw_action_button(rect, key: str, label: str, primary: bool, centered: bool
         pygame.draw.rect(screen, DIALOG_BORDER, rect, width=max(1, S(1)), border_radius=h // 2)
     content = glyph + S(12) + text.get_width()
     x = rect.x + (rect.w - content) // 2 if centered else rect.x + S(8)
-    draw_button_glyph(screen, key, (x + glyph // 2, rect.centery), glyph)
+    # On a light accent (white, yellow, cyan...) the button's symbol is dark, like its label
+    draw_button_glyph(screen, key, (x + glyph // 2, rect.centery), glyph,
+                      dark=primary and _luminance(ACCENT) > 0.4)
     screen.blit(text, (x + glyph + S(12), rect.centery - text.get_height() // 2))
 
 
@@ -3616,19 +3965,6 @@ def action_button_width(label: str, font_key: str = "tile", h: int | None = None
     h = h or S(48)
     glyph = h - S(14) if font_key != "tile" else h - S(16)
     return S(8) + glyph + S(12) + UI_FONTS[font_key].size(label)[0] + S(20)
-
-
-def draw_addon_logo(rect, key: str, mono_font):
-    """The add-on's logo on its panel, or its monogram until there is one."""
-    pygame.draw.rect(screen, LOGO_PANEL, rect, border_radius=max(6, rect.h // 6))
-    logo = app_logo(key, (int(rect.w * 0.82), int(rect.h * 0.82)))
-    if logo is not None:
-        screen.blit(logo, logo.get_rect(center=rect.center))
-    else:
-        side = int(min(rect.w, rect.h) * 0.72)  # square, however wide the panel is
-        mono = pygame.Rect(0, 0, side, side)
-        mono.center = rect.center
-        draw_monogram(screen, mono, key, mono_font)
 
 
 _FADE_CACHE: Dict[tuple, pygame.Surface] = {}
@@ -3654,166 +3990,523 @@ def hero_fade(size: Tuple[int, int], radius: int) -> pygame.Surface:
     return fade
 
 
-class DashboardScreen(MenuScreen):
-    """Home screen, console style: category tabs (LB/RB), the focused add-on
-    in a large banner with its actions (A install, X queue, Y details), and
-    a row of the category's add-ons ending in a View all card. Up goes to the
-    category tabs (A opens the category as a library), then to the menu
-    buttons: search and the top-level items that aren't categories (Custom
-    Wine, Updater, Doctor, Settings, Exit), which open as on MenuScreen."""
+# ------------------------------
+# Launcher: a sidebar (Home, Catalog, Library, Downloads, then the tools) and
+# the page it picks. This is SBUA's home screen.
+# ------------------------------
+
+LAUNCHER_PAGES = [  # (id, label key, icon)
+    ("home", "nav_home", "home"),
+    ("catalog", "nav_catalog", "search"),
+    ("library", "nav_library", "grid"),
+    ("downloads", "nav_downloads", "download"),
+]
+CAROUSEL_COUNT = 6          # newly added add-ons in the Home carousel
+CAROUSEL_SECONDS = 7.0      # time on each slide before the next
+WHATS_NEW_ROW = 12          # recently updated add-ons in the What's New row
+CATALOG_SORTS = ("sort_newest", "sort_updated", "sort_az")
+LIBRARY_FILTERS = ("lib_installed", "lib_update_ready", "dash_in_queue")
+
+_GRAD_CACHE: Dict[tuple, pygame.Surface] = {}
+
+
+def launcher_gradient(size, left, right, radius: int = 0, vertical: bool = False):
+    """A rounded box filled with a smooth two-color gradient, cached."""
+    key = (tuple(size), tuple(left), tuple(right), radius, vertical)
+    img = _GRAD_CACHE.get(key)
+    if img is None:
+        w, h = max(1, size[0]), max(1, size[1])
+        g = pygame.Surface((1, 2) if vertical else (2, 1), pygame.SRCALPHA)
+        g.set_at((0, 0), (*left, 255))
+        g.set_at((0, 1) if vertical else (1, 0), (*right, 255))
+        img = pygame.transform.smoothscale(g, (w, h))
+        if radius:
+            mask = pygame.Surface((w, h), pygame.SRCALPHA)
+            pygame.draw.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=radius)
+            img.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MIN)
+        if len(_GRAD_CACHE) > 128:
+            _GRAD_CACHE.clear()
+        _GRAD_CACHE[key] = img
+    return img
+
+
+def mix(a, b, f: float):
+    """a blended toward b by f (0..1)."""
+    return tuple(int(x + (y - x) * f) for x, y in zip(a, b))
+
+
+def nice_date(date: str) -> str:
+    """'2026-12-12' -> 'Dec 12, 2026' ('' stays '')."""
+    try:
+        d = time.strptime(date[:10], "%Y-%m-%d")
+    except (ValueError, TypeError):
+        return ""
+    return f"{time.strftime('%b', d)} {d.tm_mday}, {d.tm_year}"
+
+
+def last_install_cached(app: str) -> str:
+    """The date (YYYY-MM-DD) of the app's last successful install, or ''."""
+    installed_cached(app)  # refreshes the history twice a second at most
+    done = [e for e in _installed_cache["history"].get(app, []) if e.get("success")]
+    return str(done[-1].get("date", ""))[:10] if done else ""
+
+
+def update_ready(app: str) -> bool:
+    """Installed, and its installer changed after the last install."""
+    if not installed_cached(app):
+        return False
+    changed, installed = script_date(app), last_install_cached(app)
+    return bool(changed and installed and changed > installed)
+
+
+_UPDATED_CACHE = {"time": -10.0, "apps": []}
+
+
+def recently_updated() -> List[str]:
+    """Add-ons by the date their installer last changed, newest first."""
+    now = time.time()
+    if now - _UPDATED_CACHE["time"] > 2.0:
+        dated = [(script_date(a), a) for a in APPS]
+        _UPDATED_CACHE["apps"] = [a for d, a in sorted((x for x in dated if x[0]), key=lambda x: (x[0], x[1].lower()),
+                                                       reverse=True)]
+        _UPDATED_CACHE["time"] = now
+    return _UPDATED_CACHE["apps"]
+
+
+def draw_poster(rect, app: str, on: bool, subtitle: str = "", badge: str = ""):
+    """An add-on card: its art on a panel, the name and a subtitle below."""
+    f = UI_FONTS
+    art = pygame.Rect(rect.x, rect.y, rect.w, rect.w)
+    if on:
+        art = art.inflate(S(8), S(8))
+    radius = max(S(10), art.w // 10)
+    shadow = pygame.Surface(art.size, pygame.SRCALPHA)
+    pygame.draw.rect(shadow, (0, 0, 0, 120), shadow.get_rect(), border_radius=radius)
+    screen.blit(shadow, art.move(0, S(6)))
+    tint = monogram_color(app)
+    screen.blit(launcher_gradient(art.size, mix(CARD_HI, tint, 0.22), mix(CARD, BG, 0.3), radius, vertical=True),
+                art.topleft)
+    logo = app_logo(app, (int(art.w * 0.7), int(art.h * 0.7)))
+    if logo is not None:
+        screen.blit(logo, logo.get_rect(center=art.center))
+    else:
+        mono = pygame.Rect(0, 0, int(art.w * 0.56), int(art.w * 0.56))
+        mono.center = art.center
+        draw_monogram(screen, mono, app, f["monogram"])
+    if on:
+        pygame.draw.rect(screen, FG, art, width=max(2, S(3)), border_radius=radius)
+    if badge:
+        img = f["small"].render(badge, True, CHIP_FG)
+        chip = pygame.Rect(0, 0, img.get_width() + S(18), img.get_height() + S(8))
+        chip.topright = (art.right - S(10), art.y + S(10))
+        pygame.draw.rect(screen, CHIP_BG, chip, border_radius=chip.h // 2)
+        screen.blit(img, img.get_rect(center=chip.center))
+    if queued(app):
+        draw_chip(screen, t("queued"), f["small"], (art.x + S(10), art.y + S(10)), ON_ACCENT, ACCENT)
+    y = art.bottom + S(10)
+    name = fit_text(app, f["tile"], rect.w - (S(26) if installed_cached(app) else 0))
+    draw_text(screen, name, f["tile"], FG if on else TEXT_SOFT, (rect.x, y))
+    if installed_cached(app):
+        draw_check_badge(screen, (rect.x + f["tile"].size(name)[0] + S(14), y + f["tile"].get_height() // 2),
+                         S(9), SUCCESS)
+    if subtitle:
+        draw_text(screen, fit_text(subtitle, f["small"], rect.w), f["small"], MUTED,
+                  (rect.x, y + f["tile"].get_height() + S(2)))
+
+
+def poster_height(w: int) -> int:
+    f = UI_FONTS
+    return w + S(10) + f["tile"].get_height() + S(2) + f["small"].get_height()
+
+
+class LauncherScreen(MenuScreen):
+    """SBUA's home: a sidebar and four pages.
+
+    Home: a carousel of the newest add-ons, then What's New (add-ons whose
+    installer changed most recently). Catalog: every add-on, with search,
+    category chips and sort. Library: installed add-ons, with the ones that
+    have an update. Downloads: the install queue.
+
+    Left from a page's first column, or B, goes to the sidebar; Right or A
+    goes back. LB/RB change page anywhere, START opens Downloads and X on the
+    sidebar or the Search chip opens search."""
 
     def __init__(self):
         super().__init__(t("main_title"), TOP_LEVEL or get_top_level())
         self.stats = self.calculate_stats()
-        self.tab = 0
-        self.card = {}           # category -> focused card (len(apps) = View all)
-        self.first = {}          # category -> first card on screen
-        self.zone = "row"        # "row", "tabs" or "menu"
-        self.touch_swipe_x = True  # a sideways swipe scrolls the row of add-ons
-        self.menu_idx = 0
-        self.toast = ""
-        self.toast_time = 0.0
+        self.page = 0
+        self.zone = "content"     # "side" or "content"
+        self.side_idx = 0
+        self.collapsed = None     # None: collapsed only on narrow screens
+        now = pygame.time.get_ticks() / 1000.0
+        self.slide, self.slide_time = 0, now
+        self.home_zone = "hero"   # "hero" or "row"
+        self.row_idx, self.row_first = 0, 0
+        self.bar = {"catalog": False, "library": False, "downloads": True}  # focus on the toolbar
+        self.bar_idx = {"catalog": 1, "library": 0, "downloads": 0}
+        self.grid_idx = {"catalog": 0, "library": 0, "downloads": 0}
+        self.grid_scroll = {"catalog": 0, "library": 0, "downloads": 0}
+        self.grid_cols = {"catalog": 1, "library": 1, "downloads": 1}
+        self.cat_filter = 0       # 0 = All, else DASH_CATEGORIES[i] (What's New skipped)
+        self.sort = 0
+        self.lib_filter = 0
+        self.toast, self.toast_time = "", 0.0
         self.pending_install = None
 
-    # The data on screen
+    # ---- data
 
-    def tabs(self) -> List[Tuple[str, str]]:
-        """(English category, label) for every category, including ones with
-        no add-ons yet: submitted add-ons fill them in later."""
-        return [(cat, t(key)) for cat, key in DASH_CATEGORIES]
+    def page_id(self) -> str:
+        return LAUNCHER_PAGES[self.page][0]
 
-    def category(self) -> str:
-        tabs = self.tabs()
-        self.tab = max(0, min(self.tab, len(tabs) - 1))
-        return tabs[self.tab][0]
-
-    def apps(self) -> List[str]:
-        return category_apps(self.category())
-
-    def focus_index(self) -> int:
-        cat = self.category()
-        i = max(0, min(self.card.get(cat, 0), len(self.apps())))
-        self.card[cat] = i
-        return i
-
-    def focused(self) -> str | None:
-        """The focused add-on, or None on the View all card."""
-        apps = self.apps()
-        i = self.focus_index()
-        return apps[i] if i < len(apps) else None
-
-    def menu_items(self) -> List[Tuple[str, str, str]]:
-        """(id, label, icon) for the menu buttons; id is a TOP_LEVEL name."""
+    def tools(self) -> List[Tuple[str, str, str]]:
+        """(id, label, icon) for the sidebar's lower buttons; id is a TOP_LEVEL name."""
         cats = {t(key) for _cat, key in DASH_CATEGORIES}
         icons = {t("custom_wine"): "wine", t("updater"): "update", t("doctor"): "doctor",
                  t("settings"): "gear", t("exit"): "power"}
-        items = [("__search__", t("search"), "search")]
-        for name, _desc in (self.all_items or []):
-            if name not in cats:
-                items.append((name, name, icons.get(name, "gear")))
+        items = [(name, name, icons.get(name, "gear")) for name, _d in (self.all_items or []) if name not in cats]
+        items.append(("__collapse__", t("nav_expand") if self.is_collapsed() else t("nav_collapse"), "collapse"))
         return items
 
-    # Input
+    def side_items(self) -> List[Tuple[str, str, str]]:
+        return [(pid, t(key), icon) for pid, key, icon in LAUNCHER_PAGES] + self.tools()
+
+    def is_collapsed(self) -> bool:
+        return self.collapsed if self.collapsed is not None else W < S(1180)
+
+    def carousel(self) -> List[str]:
+        apps = [a for a in NEW_APPS if a in APPS][:CAROUSEL_COUNT]
+        return apps or sorted(APPS)[:CAROUSEL_COUNT]
+
+    def whats_new(self) -> List[str]:
+        return recently_updated()[:WHATS_NEW_ROW]
+
+    def catalog_cats(self) -> List[Tuple[str, str]]:
+        return [("", t("lib_all"))] + [(c, t(k)) for c, k in DASH_CATEGORIES if c != WHATS_NEW]
+
+    def catalog_apps(self) -> List[str]:
+        cat = self.catalog_cats()[self.cat_filter][0]
+        apps = list(CATEGORIES.get(cat, [])) if cat else list(APPS)
+        apps = [a for a in dict.fromkeys(apps) if a in APPS]
+        sort = CATALOG_SORTS[self.sort]
+        if sort == "sort_newest":
+            apps.sort(key=lambda a: (ADDED_DATES.get(a, ""), a.lower()), reverse=True)
+        elif sort == "sort_updated":
+            apps.sort(key=lambda a: (script_date(a), a.lower()), reverse=True)
+        else:
+            apps.sort(key=str.lower)
+        return apps
+
+    def library_apps(self, which: int | None = None) -> List[str]:
+        mode = LIBRARY_FILTERS[self.lib_filter if which is None else which]
+        if mode == "lib_update_ready":
+            return sorted((a for a in APPS if update_ready(a)), key=str.lower)
+        if mode == "dash_in_queue":
+            return [k for k, _c in INSTALL_QUEUE]
+        return sorted((a for a in APPS if installed_cached(a)), key=str.lower)
+
+    def page_apps(self) -> List[str]:
+        pid = self.page_id()
+        if pid == "catalog":
+            return self.catalog_apps()
+        if pid == "library":
+            return self.library_apps()
+        if pid == "downloads":
+            return [k for k, _c in INSTALL_QUEUE]
+        return []
+
+    def toolbar(self) -> List[str]:
+        """The focusable items above a grid page, as ids."""
+        pid = self.page_id()
+        if pid == "catalog":
+            return ["search"] + [f"cat:{i}" for i in range(len(self.catalog_cats()))] + ["sort"]
+        if pid == "library":
+            items = [f"lib:{i}" for i in range(len(LIBRARY_FILTERS))]
+            if self.library_apps(1):
+                items.append("update_all")
+            return items
+        if pid == "downloads":
+            return ["start", "clear"] if INSTALL_QUEUE else []
+        return []
+
+    def focused(self) -> str | None:
+        """The add-on under the cursor on the current page, if any."""
+        if self.zone != "content":
+            return None
+        pid = self.page_id()
+        if pid == "home":
+            if self.home_zone == "hero":
+                apps = self.carousel()
+                return apps[self.slide % len(apps)] if apps else None
+            apps = self.whats_new()
+            return apps[self.row_idx] if 0 <= self.row_idx < len(apps) else None
+        if self.bar.get(pid):
+            return None
+        apps = self.page_apps()
+        i = self.grid_idx[pid]
+        return apps[i] if 0 <= i < len(apps) else None
+
+    # ---- actions
 
     def show_toast(self, message: str):
         if message:
-            self.toast = message
-            self.toast_time = pygame.time.get_ticks() / 1000.0
+            self.toast, self.toast_time = message, pygame.time.get_ticks() / 1000.0
 
-    def nav(self, dx: int, dy: int):
-        if self.zone == "menu":
-            if dy > 0:
-                self.zone = "tabs"
-            elif dx:
-                self.menu_idx = max(0, min(self.menu_idx + dx, len(self.menu_items()) - 1))
+    def set_page(self, i: int, focus: bool = True):
+        self.page = i % len(LAUNCHER_PAGES)
+        self.side_idx = self.page
+        if focus:
+            self.zone = "content"
+        pid = self.page_id()
+        if pid in self.bar and pid != "home":
+            self.bar[pid] = pid == "downloads" or not self.page_apps()
+
+    def go_side(self):
+        self.zone = "side"
+        self.side_idx = self.page
+
+    def next_slide(self, step: int):
+        n = len(self.carousel())
+        if n:
+            self.slide = (self.slide + step) % n
+        self.slide_time = pygame.time.get_ticks() / 1000.0
+
+    def activate_side(self):
+        ident = self.side_items()[self.side_idx][0]
+        pages = [p for p, _k, _i in LAUNCHER_PAGES]
+        if ident in pages:
+            self.set_page(pages.index(ident))
             return
-        if self.zone == "tabs":
-            if dy < 0:
-                self.zone = "menu"
-            elif dy > 0:
-                self.zone = "row"
-            elif dx:
-                self.tab = (self.tab + dx) % len(self.tabs())
+        if ident == "__collapse__":
+            self.collapsed = not self.is_collapsed()
             return
-        if dy < 0:
-            self.zone = "tabs"
-            return
-        if dx:
-            cat = self.category()
-            self.card[cat] = max(0, min(self.focus_index() + dx, len(self.apps())))
-
-    def switch_tab(self, step: int):
-        self.tab = (self.tab + step) % len(self.tabs())
-        if self.zone == "menu":
-            self.zone = "row"
-
-    # Touch: a tap selects; installing stays a tap on the Install hint (A)
-
-    def touch_menu(self, i: int):
-        self.zone, self.menu_idx = "menu", i
-        self.open_menu_item()
-
-    def touch_tab(self, i: int):
-        self.tab, self.zone = i, "row"
-
-    def touch_card(self, i: int):
-        """First tap selects a card; a tap on the selected one opens its
-        details (or, on View all, the library)."""
-        cat = self.category()
-        if self.zone == "row" and self.focus_index() == i:
-            if i >= len(self.apps()):
-                self.open_library()
-            else:
-                addon_details(self.apps()[i])
-            return
-        self.zone = "row"
-        self.card[cat] = i
-
-    def open_library(self):
-        push_screen(LibraryScreen(self.category(), dashboard=self, app=self.focused()))
-
-    def press_a(self):
-        if self.zone == "menu":
-            self.open_menu_item()
-            return
-        if self.zone == "tabs":
-            self.open_library()
-            return
-        key = self.focused()
-        if key is None:
-            if self.apps():
-                self.open_library()
-        else:
-            addon_install(self, key)
-
-    def press_x(self):
-        key = self.focused()
-        if self.zone == "row" and key:
-            self.show_toast(addon_toggle_queue(key))
-
-    def press_y(self):
-        key = self.focused()
-        if self.zone == "row" and key:
-            addon_details(key)
-
-    def open_menu_item(self):
-        items = self.menu_items()
-        ident = items[max(0, min(self.menu_idx, len(items) - 1))][0]
-        if ident == "__search__":
-            self.search_mode = True
-            self.search_query = ""
-            return
-        # The same actions as the old home screen
-        names = [name for name, _desc in self.items]
+        names = [name for name, _d in self.items]
         if ident in names:
             self.idx = names.index(ident)
             MenuScreen.activate(self)
 
+    def open_search(self):
+        self.search_mode = True
+        self.search_query = ""
+
+    def start_queue(self):
+        if INSTALL_QUEUE:
+            jobs = list(INSTALL_QUEUE)
+            INSTALL_QUEUE.clear()
+            push_screen(RunListScreen(jobs, title=t("installing_from_queue")))
+
+    def press_bar(self):
+        pid = self.page_id()
+        items = self.toolbar()
+        if not items:
+            return
+        ident = items[max(0, min(self.bar_idx[pid], len(items) - 1))]
+        if ident == "search":
+            self.open_search()
+        elif ident.startswith("cat:"):
+            self.cat_filter = int(ident[4:])
+            self.grid_idx[pid] = self.grid_scroll[pid] = 0
+        elif ident == "sort":
+            self.sort = (self.sort + 1) % len(CATALOG_SORTS)
+            self.grid_idx[pid] = self.grid_scroll[pid] = 0
+        elif ident.startswith("lib:"):
+            self.lib_filter = int(ident[4:])
+            self.grid_idx[pid] = self.grid_scroll[pid] = 0
+        elif ident == "update_all":
+            added = 0
+            for a in self.library_apps(1):
+                if not queued(a):
+                    INSTALL_QUEUE.append((a, APPS[a]))
+                    added += 1
+            self.show_toast(t("lib_queued_updates").format(count=added))
+        elif ident == "start":
+            self.start_queue()
+        elif ident == "clear":
+            INSTALL_QUEUE.clear()
+            self.show_toast(t("dl_cleared"))
+
+    def press_a(self):
+        if self.zone == "side":
+            self.activate_side()
+            return
+        pid = self.page_id()
+        if pid != "home" and self.bar.get(pid):
+            self.press_bar()
+            return
+        key = self.focused()
+        if not key:
+            return
+        if pid == "home" and self.home_zone == "hero":
+            addon_install(self, key)  # the carousel's labelled Install button
+        else:
+            self.open_details()
+
+    def focused_list(self) -> List[str]:
+        """The list the focused add-on is in: the carousel, What's New or the grid."""
+        pid = self.page_id()
+        if pid == "home":
+            return self.carousel() if self.home_zone == "hero" else self.whats_new()
+        return self.page_apps()
+
+    def open_details(self):
+        key = self.focused()
+        if key:
+            addon_details(key, self.focused_list(), self)
+
+    def press_x(self):
+        if self.zone == "side":
+            self.open_search()
+            return
+        key = self.focused()
+        if key:
+            self.show_toast(addon_toggle_queue(key))
+
+    def press_y(self):
+        self.open_details()
+
     def back(self):
-        if self.zone == "menu":
-            self.zone = "tabs"
-        elif self.zone == "tabs":
-            self.zone = "row"
+        if self.zone == "content":
+            pid = self.page_id()
+            if pid == "home" and self.home_zone == "row":
+                self.home_zone = "hero"
+            else:
+                self.go_side()
+
+    # ---- movement
+
+    def nav(self, dx: int, dy: int):
+        if self.zone == "side":
+            items = self.side_items()
+            if dy:
+                self.side_idx = max(0, min(self.side_idx + dy, len(items) - 1))
+                if self.side_idx < len(LAUNCHER_PAGES):  # moving over a page shows it
+                    self.set_page(self.side_idx, focus=False)
+            elif dx > 0:
+                if self.side_idx < len(LAUNCHER_PAGES):
+                    self.set_page(self.side_idx)
+                else:
+                    self.zone = "content"
+            return
+        pid = self.page_id()
+        if pid == "home":
+            self.nav_home(dx, dy)
+        else:
+            self.nav_grid(pid, dx, dy)
+
+    def nav_home(self, dx: int, dy: int):
+        if self.home_zone == "hero":
+            if dy > 0 and self.whats_new():
+                self.home_zone = "row"
+            elif dx < 0 and self.slide == 0:
+                self.go_side()
+            elif dx:
+                self.next_slide(dx)
+            return
+        cols = max(1, getattr(self, "home_cols", 1))
+        rows = getattr(self, "home_rows", 1)
+        n = len(self.whats_new())
+        if dy < 0 and (rows == 1 or self.row_idx < cols):
+            self.home_zone = "hero"
+        elif dy and rows > 1:
+            new = self.row_idx + dy * cols
+            if 0 <= new < n:
+                self.row_idx = new
+            elif dy > 0 and (n - 1) // cols > self.row_idx // cols:
+                self.row_idx = n - 1
+        elif dx < 0 and (self.row_idx == 0 or (rows > 1 and self.row_idx % cols == 0)):
+            self.go_side()
+        elif dx:
+            self.row_idx = max(0, min(self.row_idx + dx, n - 1))
+
+    def nav_grid(self, pid: str, dx: int, dy: int):
+        apps = self.page_apps()
+        items = self.toolbar()
+        if self.bar[pid]:
+            i = self.bar_idx[pid]
+            if dy > 0 and apps:
+                self.bar[pid] = False
+            elif dx < 0 and i == 0:
+                self.go_side()
+            elif dx and items:
+                self.bar_idx[pid] = max(0, min(i + dx, len(items) - 1))
+            return
+        cols = max(1, self.grid_cols[pid])
+        i = self.grid_idx[pid]
+        if not apps:
+            if dy < 0 and items:
+                self.bar[pid] = True
+            elif dx < 0:
+                self.go_side()
+            return
+        if dx < 0 and i % cols == 0:
+            self.go_side()
+            return
+        if dx:
+            new = i + dx
+            if 0 <= new < len(apps) and new // cols == i // cols:
+                self.grid_idx[pid] = new
+        if dy:
+            new = i + dy * cols
+            if dy < 0 and new < 0:
+                if items:
+                    self.bar[pid] = True
+                return
+            if dy > 0 and new >= len(apps) and (len(apps) - 1) // cols > i // cols:
+                new = len(apps) - 1
+            if 0 <= new < len(apps):
+                self.grid_idx[pid] = new
+
+    # ---- touch
+
+    def touch_side(self, i: int):
+        self.zone, self.side_idx = "side", i
+        self.activate_side()
+
+    def touch_slide(self, step: int):
+        self.zone, self.home_zone = "content", "hero"
+        self.next_slide(step)
+
+    def touch_row(self, i: int):
+        self.zone, self.home_zone, self.row_idx = "content", "row", i
+        self.open_details()
+
+    def touch_bar(self, i: int):
+        pid = self.page_id()
+        self.zone, self.bar[pid], self.bar_idx[pid] = "content", True, i
+        self.press_bar()
+
+    def touch_grid(self, i: int):
+        pid = self.page_id()
+        self.zone, self.bar[pid], self.grid_idx[pid] = "content", False, i
+        self.open_details()
+
+    def touch_queue(self, app: str):
+        self.show_toast(addon_toggle_queue(app))
+
+    def queue_button(self, rect, app: str, on: bool):
+        """The + (or check, once queued) on a card's art: adds it to the queue
+        in one tap, without opening its details."""
+        art = pygame.Rect(rect.x, rect.y, rect.w, rect.w)
+        if on:
+            art = art.inflate(S(8), S(8))
+        r = max(S(15), art.w // 11)
+        c = (art.right - r - S(10), art.bottom - r - S(10))
+        if queued(app):
+            draw_check_badge(screen, c, r, ACCENT)
+        else:
+            pygame.draw.circle(screen, mix(BG, (0, 0, 0), 0.35), c, r)
+            pygame.draw.circle(screen, DIALOG_BORDER, c, r, width=max(1, S(2)))
+            arm, w = int(r * 0.5), max(2, S(3))
+            pygame.draw.line(screen, FG, (c[0] - arm, c[1]), (c[0] + arm, c[1]), w)
+            pygame.draw.line(screen, FG, (c[0], c[1] - arm), (c[0], c[1] + arm), w)
+        hit = S(10)
+        touch_action(self, pygame.Rect(c[0] - r - hit, c[1] - r - hit, 2 * (r + hit), 2 * (r + hit)),
+                     lambda a=app: self.touch_queue(a))
+
+    def touch_press(self, button: int):
+        self.zone = "content"
+        return [TOUCH.press(button)]
+
+    # ---- input
 
     def handle(self, events):
         if self.search_mode:
@@ -3835,23 +4528,22 @@ class DashboardScreen(MenuScreen):
                 if e.key == pygame.K_DOWN:
                     self.nav(0, 1)
                 if e.key in (pygame.K_q, pygame.K_PAGEUP):
-                    self.switch_tab(-1)
+                    self.set_page(self.page - 1)
                 if e.key in (pygame.K_e, pygame.K_PAGEDOWN, pygame.K_TAB):
-                    self.switch_tab(1)
+                    self.set_page(self.page + 1)
                 if e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
                     self.press_a()
                 if e.key == pygame.K_x:
                     self.press_x()
-                if e.key == pygame.K_y:
+                if e.key in (pygame.K_y, pygame.K_a):  # the keyboard hint for Y is A
                     self.press_y()
                 if e.key == pygame.K_SPACE:
-                    push_screen(QueueScreen())
+                    self.set_page(3)
                 if e.key == pygame.K_SLASH:
-                    self.search_mode = True
-                    self.search_query = ""
+                    self.open_search()
                     return
                 if e.key == pygame.K_ESCAPE:
-                    if self.zone == "row":
+                    if self.zone == "side":
                         clean_exit(0)
                     self.back()
             if e.type == pygame.JOYHATMOTION:
@@ -3866,381 +4558,554 @@ class DashboardScreen(MenuScreen):
                 if e.button == BTN_Y:
                     self.press_y()
                 if e.button == BTN_START:
-                    push_screen(QueueScreen())
+                    if self.page_id() == "downloads":
+                        self.start_queue()
+                    else:
+                        self.set_page(3)
                 if e.button == BTN_LB:
-                    self.switch_tab(-1)
+                    self.set_page(self.page - 1)
                 if e.button == BTN_RB:
-                    self.switch_tab(1)
+                    self.set_page(self.page + 1)
                 if e.button == BTN_B:
                     self.back()
 
     def update(self):
         addon_start_pending(self)
+        now = pygame.time.get_ticks() / 1000.0
+        if now - self.slide_time > CAROUSEL_SECONDS:
+            self.next_slide(1)
 
-    # Drawing
+    # ---- drawing
 
     def draw(self):
         draw_background(screen)
         f = UI_FONTS
-        m = S(48)
-        top = S(24)
-        header_h = S(46)
-        now = pygame.time.get_ticks() / 1000.0
-
-        # Header, left: the BUA logo (or name)
-        x = m
-        drew_logo = False
-        if WHEEL_SURF is not None:
-            try:
-                trimmed = WHEEL_SURF.subsurface(WHEEL_SURF.get_bounding_rect()).copy()
-                scale = header_h / trimmed.get_height()
-                logo = pygame.transform.smoothscale(trimmed, (int(trimmed.get_width() * scale), header_h))
-                screen.blit(logo, (x, top))
-                drew_logo = True
-            except Exception:
-                pass
-        if not drew_logo:
-            img = f["hero"].render("BUA", True, FG)
-            screen.blit(img, (x, top + (header_h - img.get_height()) // 2))
-
-        # Header, right: the menu buttons; the focused one shows its name
-        items = self.menu_items()
-        self.menu_idx = max(0, min(self.menu_idx, len(items) - 1))
-        btn = S(44)
-        widths = []
-        for i, (_ident, label, _icon) in enumerate(items):
-            on = self.zone == "menu" and i == self.menu_idx
-            widths.append(btn + S(10) + f["body"].size(label)[0] + S(18) if on else btn)
-        bx = W - m - sum(widths) - S(10) * (len(items) - 1)
-        for i, (ident, label, icon) in enumerate(items):
-            on = self.zone == "menu" and i == self.menu_idx
-            rect = pygame.Rect(bx, top + (header_h - btn) // 2, widths[i], btn)
-            touch_action(self, rect, lambda i=i: self.touch_menu(i))
-            if on:
-                pygame.draw.rect(screen, ACCENT, rect, border_radius=btn // 2)
-                color = ON_ACCENT
-            else:
-                pygame.draw.rect(screen, CARD, rect, border_radius=btn // 2)
-                pygame.draw.rect(screen, DIALOG_BORDER, rect, width=max(1, S(1)), border_radius=btn // 2)
-                color = (240, 96, 96) if ident == t("exit") else ICON_IDLE
-            draw_icon(screen, icon, (rect.x + btn // 2, rect.centery), S(22), color)
-            if on:
-                text = f["body"].render(label, True, ON_ACCENT)
-                screen.blit(text, (rect.x + btn + S(2), rect.centery - text.get_height() // 2))
-            bx += widths[i] + S(10)
-
-        # The category tabs, on their own row: LB, tabs, RB
-        tabs = self.tabs()
-        cat = self.category()
-        stats = (self.stats or {}).get("category_stats", {})
-        glyph_h = S(26)
-        lb_w = draw_button_glyph(pygame.Surface((1, 1), pygame.SRCALPHA), "LB", (0, 0), glyph_h)
-        rb_w = draw_button_glyph(pygame.Surface((1, 1), pygame.SRCALPHA), "RB", (0, 0), glyph_h)
-        tab_h = S(40)
-        avail = (W - 2 * m) - lb_w - rb_w - S(16)
-        # Each tab is as wide as its label in the selected tab's bold font,
-        # whichever tab is selected, so the row never changes width as the
-        # selection moves. If six such tabs don't fit, a smaller bold is used.
-        totals = [len(category_apps(c)) for c, _l in tabs]
-
-        def slot(label: str, total: int, bold: str) -> int:
-            name_w = max(f[bold].size(label)[0], f["body"].size(label)[0])
-            return name_w + S(6) + f["small"].size(str(total))[0] + S(26)
-
-        gaps = S(6) * (len(tabs) - 1)
-        bold = "button"
-        for candidate in ("tile", "button"):
-            if sum(slot(l, n, candidate) for (_c, l), n in zip(tabs, totals)) + gaps <= avail:
-                bold = candidate
-                break
-        labels = []
-        for i, (c, label) in enumerate(tabs):
-            on = i == self.tab
-            name_img = f[bold if on else "body"].render(label, True, ON_ACCENT if on else TEXT_SOFT)
-            count_img = f["small"].render(str(totals[i]), True, ON_ACCENT if on else MUTED)
-            labels.append((name_img, count_img, slot(label, totals[i], bold)))
-        start, end = 0, len(tabs)
-        while sum(w for _n, _c, w in labels[start:end]) + S(6) * (end - start - 1) > avail and end - start > 1:
-            if self.tab - start > end - 1 - self.tab:
-                start += 1
-            else:
-                end -= 1
-        tx = m
-        cy = top + header_h + S(18) + tab_h // 2
-        tx += draw_button_glyph(screen, "LB", (tx + lb_w // 2, cy), glyph_h) + S(8)
-        for i in range(start, end):
-            name_img, count_img, w = labels[i]
-            rect = pygame.Rect(tx, cy - tab_h // 2, w, tab_h)
-            touch_action(self, rect, lambda i=i: self.touch_tab(i))
-            if i == self.tab:
-                pygame.draw.rect(screen, ACCENT, rect, border_radius=tab_h // 2)
-                if self.zone == "tabs":
-                    pygame.draw.rect(screen, FG, rect.inflate(S(8), S(8)), width=max(2, S(2)), border_radius=tab_h // 2 + S(4))
-            content_x = rect.x + (w - name_img.get_width() - S(6) - count_img.get_width()) // 2
-            screen.blit(name_img, (content_x, rect.centery - name_img.get_height() // 2))
-            screen.blit(count_img, (content_x + name_img.get_width() + S(6), rect.centery - count_img.get_height() // 2 + S(1)))
-            tx += w + S(6)
-        draw_button_glyph(screen, "RB", (tx + S(2) + rb_w // 2, cy), glyph_h)
-
-        # The focused add-on, large (or, on View all, the category)
         footer_h = slim_footer_height()
-        hero = pygame.Rect(m, cy + tab_h // 2 + S(18), W - 2 * m, S(236))
-        draw_tile(screen, hero, radius=S(24))
-        apps = self.apps()
-        key = self.focused()
-        pad = S(26)
-        box = pygame.Rect(hero.x + pad, hero.y + pad, hero.h - 2 * pad, hero.h - 2 * pad)
-        tx0 = box.right + S(36)
-        text_w = hero.right - pad - tx0
-        cat_label = dict(tabs).get(cat, cat)
-        line_h = f["body"].get_height() + S(4)
-        if key is None:
-            pygame.draw.rect(screen, LOGO_PANEL, box, border_radius=S(20))
-            draw_icon(screen, HOME_ICONS.get(cat, "games"), box.center, box.w // 2, ACCENT)
-            kicker = f["small"].render(t("lib_categories").upper(), True, ACCENT)
-            lines = ([fit_text(t("dash_view_all_desc").format(category=cat_label), f["body"], text_w)] if apps
-                     else wrap(t("dash_empty_desc"), text_w, f["body"])[:2])
-            block = kicker.get_height() + S(6) + f["display"].get_height() + S(6) + line_h * len(lines)
-            y = box.centery - block // 2
-            screen.blit(kicker, (tx0, y))
-            y += kicker.get_height() + S(6)
-            draw_text(screen, fit_text(cat_label, f["display"], text_w), f["display"], FG, (tx0, y))
-            y += f["display"].get_height() + S(6)
-            for line in lines:
-                draw_text(screen, line, f["body"], TEXT_SOFT, (tx0, y))
-                y += line_h
+        side = self.draw_sidebar(H - footer_h)
+        area = pygame.Rect(side.right + S(32), S(28), W - side.right - S(32) - S(40), H - footer_h - S(28))
+        pid = self.page_id()
+        if pid == "home":
+            self.draw_home(area)
+        elif pid == "catalog":
+            self.draw_catalog(area)
+        elif pid == "library":
+            self.draw_library(area)
         else:
-            hero_img = app_hero(key, hero.size, S(24))
-            if hero_img is not None:
-                screen.blit(hero_img, hero.topleft)
-                screen.blit(hero_fade(hero.size, S(24)), hero.topleft)
-                logo = app_logo(key, (int(box.w * 0.9), int(box.h * 0.9)))
-                if logo is not None:
-                    screen.blit(logo, logo.get_rect(center=box.center))
-                else:
-                    draw_addon_logo(box, key, f["monogram_big"])
-            else:
-                draw_addon_logo(box, key, f["monogram_big"])
-            installed = installed_cached(key)
-            is_queued = queued(key)
-            lines = wrap(DESCRIPTIONS.get(key, ""), text_w, f["body"])[:2]
-            added = added_label(key) if cat == WHATS_NEW else ""
-            chips_h = f["small"].get_height() + S(6) if installed or is_queued or added else 0
-            block = chips_h + f["display"].get_height() + S(6) + line_h * len(lines)
-            y = box.centery - block // 2 + S(4)
-            cx = tx0
-            if installed:
-                chip = draw_chip(screen, t("installed"), f["small"], (cx, y - S(4)), BG, SUCCESS)
-                cx = chip.right + S(8)
-            if is_queued:
-                chip = draw_chip(screen, t("dash_in_queue"), f["small"], (cx, y - S(4)), ON_ACCENT, ACCENT)
-                cx = chip.right + S(8)
-            if added:
-                draw_text(screen, added, f["small"], ACCENT, (cx, y - S(1)))
-            y += chips_h
-            draw_text(screen, fit_text(key, f["display"], text_w), f["display"], FG, (tx0, y))
-            y += f["display"].get_height() + S(6)
-            for line in lines:
-                draw_text(screen, line, f["body"], TEXT_SOFT, (tx0, y))
-                y += line_h
+            self.draw_downloads(area)
 
-        # The category's add-ons in a row, then View all
-        # The row sits centered between the banner and the footer
-        name_h = f["body"].get_height() + S(10)
-        room = H - footer_h - hero.bottom
-        cw = max(S(90), min(S(160), room - 2 * S(20) - name_h))
-        cards_top = hero.bottom + max(S(20), (room - cw - name_h) // 2)
-        gap = S(18)
-        full = max(1, (W - 2 * m + gap) // (cw + gap))
-        count = len(apps) + 1 if apps else 0  # the add-ons and View all; nothing when empty
-        focus = self.focus_index()
-        first = self.first.get(cat, 0)
-        if focus < first:
-            first = focus
-        if focus >= first + full:
-            first = focus - full + 1
-        first = max(0, min(first, max(0, count - full)))
-        self.first[cat] = first
-        cx = m
-        for i in range(first, count):
-            if cx > W:
-                break
-            on = self.zone == "row" and i == focus
-            rect = pygame.Rect(cx, cards_top, cw, cw)
-            touch_action(self, rect, lambda i=i: self.touch_card(i))
-            draw_tile(screen, rect, on, radius=S(18))
-            if i == len(apps):
-                draw_icon(screen, HOME_ICONS.get(cat, "games"), (rect.centerx, rect.centery - S(10)), int(cw * 0.34),
-                          ACCENT if on else ICON_IDLE)
-                more = f["small"].render(f"{len(apps)} {t('addons')}", True, MUTED)
-                screen.blit(more, more.get_rect(center=(rect.centerx, rect.bottom - S(26))))
-                draw_text(screen, fit_text(t("dash_view_all"), f["body"], cw), f["body"], FG if on else TEXT_SOFT,
-                          (rect.x, rect.bottom + S(8)))
-            else:
-                app = apps[i]
-                logo = app_logo(app, (int(cw * 0.62), int(cw * 0.62)))
-                if logo is not None:
-                    screen.blit(logo, logo.get_rect(center=rect.center))
-                else:
-                    mono = pygame.Rect(0, 0, int(cw * 0.55), int(cw * 0.55))
-                    mono.center = rect.center
-                    draw_monogram(screen, mono, app, f["monogram"])
-                if installed_cached(app):
-                    draw_check_badge(screen, (rect.right - S(20), rect.y + S(20)), S(12), SUCCESS)
-                if queued(app):
-                    draw_chip(screen, t("queued"), f["small"], (rect.x + S(10), rect.y + S(10)), ON_ACCENT, ACCENT)
-                draw_text(screen, fit_text(app, f["body"], cw), f["body"], FG if on else TEXT_SOFT,
-                          (rect.x, rect.bottom + S(8)))
-            cx += cw + gap
-
+        now = pygame.time.get_ticks() / 1000.0
         if self.toast and now - self.toast_time < 2.0:
-            draw_toast_at(self.toast, (hero.right - S(22), hero.y + S(22)))
+            draw_toast_at(self.toast, (area.right, S(20)))
 
         status = f"{t('queue')}: {len(INSTALL_QUEUE)}" if INSTALL_QUEUE else ""
-        if self.zone == "menu":
-            hints = f"A={t('hint_open')} | B={t('hint_return')}"
-        elif self.zone == "tabs":
-            hints = f"A={t('dash_open')} | LB+RB={t('dash_category')} | B={t('hint_return')}"
-        elif key is None and not apps:
-            hints = f"LB+RB={t('dash_category')} | START={t('queue')}"
-        elif key is None:
-            hints = f"A={t('dash_open')} | LB+RB={t('dash_category')} | START={t('queue')}"
-        else:
-            a_label = t("dash_reinstall") if installed_cached(key) else t("dash_install")
+        key = self.focused()
+        if self.zone == "side":
+            hints = f"A={t('hint_open')} | X={t('hint_search')} | LB+RB={t('nav_page')}"
+        elif key:
+            a_label = t("lib_update") if update_ready(key) else (
+                t("dash_reinstall") if installed_cached(key) else t("dash_install"))
             x_label = t("dash_remove_queue") if queued(key) else t("dash_add_queue")
-            hints = (f"A={a_label} | X={x_label} | Y={t('dash_details')} | "
-                     f"LB+RB={t('dash_category')} | START={t('queue')}")
+            if self.page_id() == "home" and self.home_zone == "hero":
+                hints = f"A={a_label} | X={x_label} | Y={t('dash_details')} | LB+RB={t('nav_page')} | START={t('nav_downloads')}"
+            else:
+                hints = f"A={t('dash_details')} | X={x_label} | LB+RB={t('nav_page')} | START={t('nav_downloads')}"
+        elif self.page_id() != "home" and self.bar.get(self.page_id()) and self.toolbar():
+            hints = f"A={t('hint_select')} | B={t('hint_return')} | LB+RB={t('nav_page')}"
+        else:
+            hints = f"B={t('hint_return')} | LB+RB={t('nav_page')}"
         draw_footer(screen, hints, status, footer_h)
 
         if self.search_mode:
             self.keyboard.draw(screen, self.search_query)
 
+    def draw_sidebar(self, bottom: int) -> pygame.Rect:
+        f = UI_FONTS
+        collapsed = self.is_collapsed()
+        side = pygame.Rect(0, 0, S(84) if collapsed else S(264), bottom)
+        screen.blit(launcher_gradient(side.size, mix(PANEL_DARK, BG_TOP, 0.35), PANEL_DARK, vertical=True), side.topleft)
+        pygame.draw.line(screen, LINE, (side.right - 1, 0), (side.right - 1, side.bottom))
+        pad = S(14)
+        y = S(26)
+        # Logo, or a small mark when collapsed
+        if collapsed:
+            mark = pygame.Rect(0, 0, S(48), S(48))
+            mark.midtop = (side.centerx, y)
+            screen.blit(launcher_gradient(mark.size, mix(ACCENT, FG, 0.2), mix(ACCENT, BG, 0.45), S(12)), mark.topleft)
+            img = f["tile"].render("S", True, ON_ACCENT)
+            screen.blit(img, img.get_rect(center=mark.center))
+            y = mark.bottom + S(26)
+        else:
+            drew = False
+            if WHEEL_SURF is not None:
+                try:
+                    trimmed = WHEEL_SURF.subsurface(WHEEL_SURF.get_bounding_rect()).copy()
+                    lw = side.w - 2 * S(24)
+                    lh = int(trimmed.get_height() * lw / trimmed.get_width())
+                    if lh > S(64):
+                        lh, lw = S(64), int(trimmed.get_width() * S(64) / trimmed.get_height())
+                    logo = pygame.transform.smoothscale(trimmed, (lw, lh))
+                    screen.blit(logo, (S(24), y))
+                    y += lh
+                    drew = True
+                except Exception:
+                    pass
+            if not drew:
+                img = f["hero"].render("SBUA", True, FG)
+                screen.blit(img, (S(24), y))
+                y += img.get_height()
+            y += S(30)
 
-class LibraryScreen(BaseScreen):
-    """A category as a library: the categories down the left, the category's
-    add-ons as a grid of cards, and the selected one's details on the right.
-    Opened from the dashboard (its category tabs, or a row's View all card);
-    B goes back to the dashboard on the same category and add-on."""
+        items = self.side_items()
+        row_h, pitch = S(48), S(56)
+        n_pages = len(LAUNCHER_PAGES)
+        tools = items[n_pages:]
+        tools_top = bottom - S(18) - len(tools) * pitch + (pitch - row_h)
+        for i, (ident, label, icon) in enumerate(items):
+            if i < n_pages:
+                ry = y + i * pitch
+            else:
+                ry = tools_top + (i - n_pages) * pitch
+                if i == n_pages:
+                    pygame.draw.line(screen, LINE, (pad + S(6), ry - S(14)), (side.right - pad - S(6), ry - S(14)))
+            rect = pygame.Rect(pad, ry, side.w - 2 * pad, row_h)
+            touch_action(self, rect, lambda i=i: self.touch_side(i))
+            current = i < n_pages and i == self.page
+            cursor = self.zone == "side" and i == self.side_idx
+            if current:
+                screen.blit(launcher_gradient(rect.size, mix(CARD_HI, ACCENT, 0.42), mix(CARD_HI, ACCENT, 0.18),
+                                              S(12)), rect.topleft)
+            elif cursor:
+                pygame.draw.rect(screen, CARD_HI, rect, border_radius=S(12))
+            if cursor:
+                pygame.draw.rect(screen, FG, rect, width=max(2, S(2)), border_radius=S(12))
+            color = FG if (current or cursor) else ICON_IDLE
+            if ident == t("exit") and not current:
+                color = (240, 110, 110)
+            isz = S(24)
+            icx = rect.centerx if collapsed else rect.x + S(16) + isz // 2
+            draw_icon(screen, icon, (icx, rect.centery), isz, color)
+            if not collapsed:
+                lx = rect.x + S(16) + isz + S(16)
+                draw_text(screen, fit_text(label, f["tile"] if current else f["body"], rect.right - S(52) - lx),
+                          f["tile"] if current else f["body"], color, (lx, rect.centery - (f["tile"] if current else f["body"]).get_height() // 2))
+            if ident == "downloads" and INSTALL_QUEUE:
+                r = S(12)
+                c = (rect.right - S(22), rect.centery) if not collapsed else (rect.right - S(8), rect.y + S(8))
+                pygame.draw.circle(screen, ACCENT, c, r)
+                img = f["small"].render(str(len(INSTALL_QUEUE)), True, ON_ACCENT)
+                screen.blit(img, img.get_rect(center=c))
+        return side
 
-    FILTERS = ("all", "installed", "not_installed")
+    def draw_section_title(self, area, y: int, title: str, sub: str = "") -> int:
+        f = UI_FONTS
+        draw_text(screen, title, f["hero"], FG, (area.x, y))
+        y += f["hero"].get_height()
+        if sub:
+            draw_text(screen, fit_text(sub, f["body"], area.w), f["body"], MUTED, (area.x, y + S(2)))
+            y += f["body"].get_height() + S(2)
+        return y
 
-    def __init__(self, category: str, dashboard=None, app: str | None = None):
-        self.cats = [c for c, _k in DASH_CATEGORIES]  # every category, empty ones too
-        self.cat_idx = self.cats.index(category) if category in self.cats else 0
-        self.dashboard = dashboard
-        self.zone = "grid"       # "grid" or "side"
-        self.filter = 0
-        self.idx = 0
-        self.scroll_row = 0
-        self.cols = 1
-        self.toast = ""
-        self.toast_time = 0.0
-        self.pending_install = None
-        apps = self.apps()
-        if app in apps:
-            self.idx = apps.index(app)
+    # Home
 
-    def category(self) -> str:
-        return self.cats[self.cat_idx]
+    def draw_home(self, area):
+        f = UI_FONTS
+        slides = self.carousel()
+        hero_h = max(S(250), min(S(400) if W >= H else S(560), int(area.h * (0.5 if W >= H else 0.34))))
+        hero = pygame.Rect(area.x, area.y, area.w, hero_h)
+        radius = S(22)
+        if slides:
+            app = slides[self.slide % len(slides)]
+            tint = monogram_color(app)
+            hero_img = app_hero(app, hero.size, radius)
+            if hero_img is not None:
+                screen.blit(hero_img, hero.topleft)
+                screen.blit(hero_fade(hero.size, radius), hero.topleft)
+            else:
+                # The theme's colors, with just a hint of the add-on's own
+                left = mix(mix(BG, BG_TOP, 0.6), tint, 0.06)
+                right = mix(mix(CARD_HI, ACCENT, 0.32), tint, 0.12)
+                screen.blit(launcher_gradient(hero.size, left, right, radius), hero.topleft)
+            if self.zone == "content" and self.home_zone == "hero":
+                pygame.draw.rect(screen, FG, hero, width=max(2, S(3)), border_radius=radius)
 
-    def apps(self) -> List[str]:
-        apps = category_apps(self.category())
-        mode = self.FILTERS[self.filter]
-        if mode == "installed":
-            apps = [a for a in apps if installed_cached(a)]
-        elif mode == "not_installed":
-            apps = [a for a in apps if not installed_cached(a)]
-        return apps
+            # Poster on the right (room permitting)
+            pad = S(32)
+            # A banner is the slide's picture: the logo card would cover its art
+            poster_w = int(hero.h * 0.62) if hero.w > S(760) and hero_img is None else 0
+            if poster_w:
+                # Below the arrows (centered S(36) down, S(21) radius), with a gap
+                top = hero.y + S(36) + S(21) + S(16)
+                poster = pygame.Rect(0, 0, poster_w, hero.bottom - S(32) - top)
+                poster.topright = (hero.right - S(40), top)
+                shadow = pygame.Surface(poster.size, pygame.SRCALPHA)
+                pygame.draw.rect(shadow, (0, 0, 0, 120), shadow.get_rect(), border_radius=S(16))
+                screen.blit(shadow, poster.move(S(4), S(8)))
+                screen.blit(launcher_gradient(poster.size, mix(mix(CARD_HI, ACCENT, 0.22), tint, 0.12),
+                                              mix(CARD, BG, 0.4), S(16), vertical=True), poster.topleft)
+                side = min(poster.w, poster.h)
+                logo = app_logo(app, (int(side * 0.8), int(side * 0.8)))
+                if logo is not None:
+                    screen.blit(logo, logo.get_rect(center=poster.center))
+                else:
+                    mono = pygame.Rect(0, 0, int(side * 0.62), int(side * 0.62))
+                    mono.center = poster.center
+                    draw_monogram(screen, mono, app, f["monogram_big"])
 
-    def focused(self) -> str | None:
-        apps = self.apps()
+            # Slide dots, top left; arrows top right
+            dx = hero.x + pad
+            dy = hero.y + S(26)
+            for i in range(len(slides)):
+                w = S(44) if i == self.slide % len(slides) else S(24)
+                seg = pygame.Rect(dx, dy, w, S(5))
+                pygame.draw.rect(screen, FG if i == self.slide % len(slides) else mix(FG, BG, 0.6), seg,
+                                 border_radius=seg.h // 2)
+                dx += w + S(8)
+            for n, (icon, step) in enumerate((("chevron_left", -1), ("chevron_right", 1))):
+                c = (hero.right - S(40) - (1 - n) * S(52), hero.y + S(36))
+                if poster_w:
+                    c = (c[0], c[1])
+                r = S(21)
+                circ = pygame.Surface((2 * r, 2 * r), pygame.SRCALPHA)
+                pygame.draw.circle(circ, (*BG, 170), (r, r), r)
+                screen.blit(circ, (c[0] - r, c[1] - r))
+                draw_icon(screen, icon, c, S(20), FG)
+                touch_action(self, pygame.Rect(c[0] - r, c[1] - r, 2 * r, 2 * r), lambda s=step: self.touch_slide(s))
+
+            # Text block, bottom left
+            text_right = (hero.right - S(40) - poster_w - S(32)) if poster_w else hero.right - pad
+            if hero_img is not None:  # leave the banner's art on the right uncovered
+                text_right = min(text_right, hero.x + int(hero.w * 0.58))
+            tw = text_right - (hero.x + pad)
+            lines = wrap(DESCRIPTIONS.get(app, ""), tw, f["body"])[:2]
+            btn_h = S(46)
+            block = (f["small"].get_height() + S(8) + f["display"].get_height() + S(4) +
+                     f["body"].get_height() + S(10) + len(lines) * (f["body"].get_height() + S(3)) + S(16) + btn_h)
+            y = hero.bottom - pad - block
+            # Kicker: NEW · Added <date>
+            kx = hero.x + pad
+            pygame.draw.circle(screen, (255, 92, 120), (kx + S(5), y + f["small"].get_height() // 2), S(5))
+            kick = f["button"].render(t("home_new").upper(), True, (255, 120, 140))
+            screen.blit(kick, (kx + S(16), y))
+            added = added_label(app)
+            if added:
+                img = f["small"].render(f"·  {added}", True, FG)
+                screen.blit(img, (kx + S(16) + kick.get_width() + S(10), y + (kick.get_height() - img.get_height()) // 2))
+            y += f["small"].get_height() + S(8)
+            draw_text(screen, fit_text(app, f["display"], tw), f["display"], FG, (kx, y))
+            y += f["display"].get_height() + S(4)
+            cat = app_category_label(app)
+            if cat:
+                draw_text(screen, cat, f["body"], ACCENT, (kx, y))
+            y += f["body"].get_height() + S(10)
+            for line in lines:
+                draw_text(screen, line, f["body"], TEXT_SOFT, (kx, y))
+                y += f["body"].get_height() + S(3)
+            y += S(16)
+            label = t("lib_update") if update_ready(app) else (
+                t("dash_reinstall") if installed_cached(app) else t("dash_install"))
+            b1 = pygame.Rect(kx, y, action_button_width(label, h=btn_h) + S(8), btn_h)
+            draw_action_button(b1, "A", label, True, centered=True)
+            touch_action(self, b1, lambda: self.touch_press(BTN_A))
+            label2 = t("dash_details")
+            b2 = pygame.Rect(b1.right + S(14), y, action_button_width(label2, h=btn_h) + S(8), btn_h)
+            draw_action_button(b2, "Y", label2, False, centered=True)
+            touch_action(self, b2, lambda: self.touch_press(BTN_Y))
+            if installed_cached(app):
+                draw_chip(screen, t("installed"), f["small"], (b2.right + S(14), b2.centery - S(12)), BG, SUCCESS)
+
+        # What's New: recently updated add-ons
+        y = hero.bottom + S(26)
+        row = self.whats_new()
+        y = self.draw_section_title(area, y, t("home_whats_new"))
+        sub = t("home_whats_new_desc") if row else t("home_loading")
+        draw_text(screen, sub, f["body"], MUTED, (area.x, y + S(2)))
+        y += f["body"].get_height() + S(16)
+        if not row:
+            return
+        room = area.bottom - y - S(8)
+        gap = S(22)
+        cw = max(S(100), min(S(190), room - poster_height(0)))
+        cols = max(1, (area.w + gap) // (cw + gap))
+        ch = poster_height(cw)
+        rows = max(1, min(math.ceil(len(row) / cols), (room + gap) // (ch + gap)))
+        self.home_cols, self.home_rows = cols, rows
+        per_page = cols * rows
+        self.row_idx = max(0, min(self.row_idx, len(row) - 1))
+        if self.row_idx < self.row_first:
+            self.row_first = self.row_idx - self.row_idx % cols
+        if self.row_idx >= self.row_first + per_page:
+            self.row_first = (self.row_idx // cols - rows + 1) * cols
+        self.row_first = max(0, self.row_first)
+        for n, i in enumerate(range(self.row_first, min(len(row), self.row_first + per_page))):
+            r, c = divmod(n, cols)
+            app = row[i]
+            rect = pygame.Rect(area.x + c * (cw + gap), y + r * (ch + gap), cw, ch)
+            touch_action(self, rect, lambda i=i: self.touch_row(i))
+            on = self.zone == "content" and self.home_zone == "row" and i == self.row_idx
+            sub = t("updated_on").format(date=nice_date(script_date(app)))
+            draw_poster(rect, app, on, sub, t("lib_update") if update_ready(app) else "")
+            self.queue_button(rect, app, on)
+        # "1 of N" pager on the right of the title
+        pages = math.ceil(len(row) / per_page)
+        if pages > 1:
+            img = f["small"].render(f"{self.row_first // per_page + 1} {t('of')} {pages}", True, MUTED)
+            screen.blit(img, (area.right - img.get_width(), y - f["body"].get_height() - S(16) - f["hero"].get_height() // 2))
+
+    # Catalog, Library, Downloads
+
+    def draw_chip_row(self, pid: str, x: int, y: int, right: int, chips: List[Tuple[str, str, bool]]) -> int:
+        """Chips (id, label, active) in a row from x; the toolbar cursor is
+        outlined. Returns the row's height."""
+        f = UI_FONTS
+        h = f["body"].get_height() + S(16)
+        items = self.toolbar()
+        sel = items[self.bar_idx[pid]] if self.bar.get(pid) and self.zone == "content" and items else None
+        # Scroll the row so the cursor stays in view
+        widths = [f["body"].size(label)[0] + S(30) + (S(26) if ident == "search" else 0) for ident, label, _a in chips]
+        start = 0
+        if sel in [c[0] for c in chips]:
+            k = [c[0] for c in chips].index(sel)
+            while start < k and x + sum(widths[start:k + 1]) + S(10) * (k - start) > right:
+                start += 1
+        cx = x
+        for n in range(start, len(chips)):
+            ident, label, active = chips[n]
+            w = widths[n]
+            if cx + w > right:
+                break
+            rect = pygame.Rect(cx, y, w, h)
+            touch_action(self, rect, lambda i=items.index(ident): self.touch_bar(i))
+            if active:
+                pygame.draw.rect(screen, ACCENT, rect, border_radius=h // 2)
+            else:
+                pygame.draw.rect(screen, CARD, rect, border_radius=h // 2)
+                pygame.draw.rect(screen, DIALOG_BORDER, rect, width=max(1, S(1)), border_radius=h // 2)
+            if ident == sel:
+                pygame.draw.rect(screen, FG, rect.inflate(S(8), S(8)), width=max(2, S(2)), border_radius=h // 2 + S(4))
+            color = ON_ACCENT if active else FG
+            tx = rect.x + S(15)
+            if ident == "search":
+                draw_icon(screen, "search", (tx + S(9), rect.centery), S(18), color)
+                tx += S(26)
+            draw_text(screen, label, f["body"], color, (tx, rect.centery - f["body"].get_height() // 2))
+            cx += w + S(10)
+        return h
+
+    def draw_grid(self, pid: str, area, top: int, apps: List[str], subtitle, badge=None, empty: str = ""):
+        f = UI_FONTS
         if not apps:
-            return None
-        self.idx = max(0, min(self.idx, len(apps) - 1))
-        return apps[self.idx]
+            for i, line in enumerate(wrap(empty, area.w, f["body"])[:3]):
+                draw_text(screen, line, f["body"], MUTED, (area.x, top + i * (f["body"].get_height() + S(4))))
+            return
+        gap_x, gap_y = S(20), S(20)
+        target = S(132)
+        cols = max(2, (area.w + gap_x) // (target + gap_x))
+        cw = (area.w - (cols - 1) * gap_x) // cols
+        ch = poster_height(cw)
+        self.grid_cols[pid] = cols
+        rows_vis = max(1, (area.bottom - top + gap_y) // (ch + gap_y))
+        total_rows = math.ceil(len(apps) / cols)
+        i = max(0, min(self.grid_idx[pid], len(apps) - 1))
+        self.grid_idx[pid] = i
+        sel_row = i // cols
+        scroll = self.grid_scroll[pid]
+        if sel_row < scroll:
+            scroll = sel_row
+        if sel_row >= scroll + rows_vis:
+            scroll = sel_row - rows_vis + 1
+        scroll = max(0, min(scroll, max(0, total_rows - rows_vis)))
+        self.grid_scroll[pid] = scroll
+        first = scroll * cols
+        for n in range(first, min(len(apps), first + rows_vis * cols)):
+            r, c = divmod(n - first, cols)
+            rect = pygame.Rect(area.x + c * (cw + gap_x), top + r * (ch + gap_y), cw, ch)
+            touch_action(self, rect, lambda n=n: self.touch_grid(n))
+            app = apps[n]
+            on = self.zone == "content" and not self.bar[pid] and n == i
+            draw_poster(rect, app, on, subtitle(app), badge(app) if badge else "")
+            self.queue_button(rect, app, on)
+        if total_rows > rows_vis:
+            track = pygame.Rect(area.right + S(14), top, S(4), rows_vis * (ch + gap_y) - gap_y)
+            pygame.draw.rect(screen, CARD, track, border_radius=track.w // 2)
+            thumb = track.copy()
+            thumb.h = max(S(24), track.h * rows_vis // total_rows)
+            thumb.y = track.y + (track.h - thumb.h) * scroll // max(1, total_rows - rows_vis)
+            pygame.draw.rect(screen, MUTED, thumb, border_radius=track.w // 2)
 
-    def set_category(self, i: int):
-        self.cat_idx = i % len(self.cats)
-        self.idx = 0
-        self.scroll_row = 0
+    def draw_catalog(self, area):
+        f = UI_FONTS
+        apps = self.catalog_apps()
+        y = self.draw_section_title(area, area.y, t("nav_catalog"), t("catalog_desc"))
+        y += S(18)
+        chips = [("search", t("search"), False)]
+        chips += [(f"cat:{i}", label, i == self.cat_filter) for i, (_c, label) in enumerate(self.catalog_cats())]
+        sort_label = f"{t('sort_label')}: {t(CATALOG_SORTS[self.sort])}"
+        sort_w = f["body"].size(sort_label)[0] + S(30)
+        h = self.draw_chip_row("catalog", area.x, y, area.right - sort_w - S(16), chips)
+        self.draw_chip_row("catalog", area.right - sort_w, y, area.right + S(1), [("sort", sort_label, False)])
+        y += h + S(16)
+        count = f["small"].render(t("catalog_count").format(count=len(apps)), True, MUTED)
+        screen.blit(count, (area.x, y))
+        y += count.get_height() + S(12)
+
+        def sub(a):
+            return app_category_label(a) or (t("updated_on").format(date=nice_date(script_date(a))) if script_date(a) else "")
+        self.draw_grid("catalog", area, y, apps, sub,
+                       lambda a: t("lib_update") if update_ready(a) else "")
+
+    def draw_library(self, area):
+        installed = self.library_apps(0)
+        y = self.draw_section_title(area, area.y, t("nav_library"),
+                                    t("library_desc").format(count=len(installed)))
+        y += S(18)
+        chips = []
+        for i, key in enumerate(LIBRARY_FILTERS):
+            chips.append((f"lib:{i}", f"{t(key)}  {len(self.library_apps(i))}", i == self.lib_filter))
+        ready = self.library_apps(1)
+        if ready:
+            chips.append(("update_all", t("lib_update_all").format(count=len(ready)), True))
+        h = self.draw_chip_row("library", area.x, y, area.right, chips)
+        y += h + S(24)
+        mode = LIBRARY_FILTERS[self.lib_filter]
+        empty = {"lib_installed": t("lib_empty"), "lib_update_ready": t("lib_no_updates"),
+                 "dash_in_queue": t("dl_empty")}[mode]
+
+        def sub(a):
+            d = last_install_cached(a)
+            return t("lib_installed_on").format(date=nice_date(d)) if d else app_category_label(a)
+        self.draw_grid("library", area, y, self.library_apps(), sub,
+                       lambda a: t("lib_update") if update_ready(a) else "", empty)
+
+    def draw_downloads(self, area):
+        jobs = [k for k, _c in INSTALL_QUEUE]
+        y = self.draw_section_title(area, area.y, t("nav_downloads"),
+                                    t("dl_desc").format(count=len(jobs)) if jobs else t("dl_empty"))
+        y += S(18)
+        if jobs:
+            chips = [("start", t("dl_start"), True), ("clear", t("dl_clear"), False)]
+            h = self.draw_chip_row("downloads", area.x, y, area.right, chips)
+            y += h + S(24)
+        self.draw_grid("downloads", area, y, jobs,
+                       lambda a: app_category_label(a), None, t("dl_empty_hint"))
+
+
+# ------------------------------
+# Add-on details: a page that floats over the launcher. Its banner on top,
+# the logo, name and tags, the description and dates, and the buttons:
+# A Install (Update, Reinstall), X Add to queue, Y Uninstall, B Close.
+# Left/Right and LB/RB flip through the list it was opened from; Up/Down
+# scroll the description.
+# ------------------------------
+
+_DETAIL_FADE: Dict[tuple, pygame.Surface] = {}
+
+
+def detail_fade(size: Tuple[int, int]) -> pygame.Surface:
+    """The banner fading into the panel over its lower half, and a little
+    darker on the left behind nothing, so the logo and title stand out."""
+    key = (tuple(size), tuple(DIALOG_FILL))
+    img = _DETAIL_FADE.get(key)
+    if img is None:
+        w, h = size
+        img = pygame.Surface((w, h), pygame.SRCALPHA)
+        for y in range(h):
+            f = max(0.0, (y / max(1, h - 1) - 0.45) / 0.55)
+            pygame.draw.line(img, (*DIALOG_FILL, int(255 * min(1.0, f ** 1.3))), (0, y), (w, y))
+        _DETAIL_FADE.clear()
+        _DETAIL_FADE[key] = img
+    return img
+
+
+def draw_logo_card(rect, app: str):
+    """The add-on's logo (or monogram) on a raised gradient card."""
+    radius = max(S(12), rect.w // 8)
+    shadow = pygame.Surface(rect.size, pygame.SRCALPHA)
+    pygame.draw.rect(shadow, (0, 0, 0, 140), shadow.get_rect(), border_radius=radius)
+    screen.blit(shadow, rect.move(0, S(8)))
+    tint = monogram_color(app)
+    screen.blit(launcher_gradient(rect.size, mix(CARD_HI, tint, 0.22), mix(CARD, BG, 0.3), radius, vertical=True),
+                rect.topleft)
+    pygame.draw.rect(screen, DIALOG_BORDER, rect, width=max(1, S(2)), border_radius=radius)
+    logo = app_logo(app, (int(rect.w * 0.74), int(rect.h * 0.74)))
+    if logo is not None:
+        screen.blit(logo, logo.get_rect(center=rect.center))
+    else:
+        mono = pygame.Rect(0, 0, int(rect.w * 0.6), int(rect.w * 0.6))
+        mono.center = rect.center
+        draw_monogram(screen, mono, app, UI_FONTS["monogram"])
+
+
+class DetailsPopup(BaseScreen):
+    def __init__(self, owner, apps: List[str], index: int = 0):
+        self.owner = owner                  # the screen it was opened from
+        self.apps = [a for a in apps if a in APPS] or list(apps)
+        self.index = max(0, min(index, len(self.apps) - 1))
+        self.scroll = 0                     # description lines scrolled
+        self.max_scroll = 0
+        self.toast, self.toast_time = "", 0.0
+        self.pending = None                 # ("uninstall", app) once confirmed
+        self.panel = pygame.Rect(0, 0, 0, 0)
+
+    @property
+    def app(self) -> str:
+        return self.apps[self.index] if self.apps else ""
+
+    def buttons(self) -> List[Tuple[str, str, str]]:
+        """(id, shortcut button, label) for the current add-on."""
+        app = self.app
+        install = (t("lib_update") if update_ready(app) else
+                   t("dash_reinstall") if installed_cached(app) else t("dash_install"))
+        out = [("install", "A", install),
+               ("queue", "X", t("dash_remove_queue") if queued(app) else t("dash_add_queue"))]
+        if installed_cached(app) and UNINSTALL.get(app):
+            out.append(("uninstall", "Y", t("uninstall")))
+        out.append(("close", "B", t("det_close")))
+        return out
+
+    # ---- actions
+
+    def flip(self, step: int):
+        if len(self.apps) > 1:
+            self.index = (self.index + step) % len(self.apps)
+            self.scroll = 0
+
+    def run(self, ident: str):
+        app = self.app
+        if ident == "install":
+            pop_screen()
+            if not installed_cached(app) or update_ready(app):
+                push_screen(RunListScreen([(app, APPS[app])], title=app))
+            else:
+                addon_install(self.owner, app)  # asks before installing again
+        elif ident == "queue":
+            self.toast, self.toast_time = addon_toggle_queue(app), pygame.time.get_ticks() / 1000.0
+        elif ident == "uninstall":
+            def yes():
+                self.pending = ("uninstall", app)
+            push_screen(ConfirmDialog(t("uninstall"), [t("det_uninstall_q").format(app=app)], yes, lambda: None))
+        elif ident == "close":
+            pop_screen()
+
+    def press(self, shortcut: str):
+        for ident, key, _label in self.buttons():
+            if key == shortcut:
+                self.run(ident)
+                return
+
+    def update(self):
+        if self.pending:
+            (_what, app), self.pending = self.pending, None
+            pop_screen()
+            if hasattr(self.owner, "needs_rescan"):
+                self.owner.needs_rescan = True
+            push_screen(RunListScreen([(f"{app}{UNINSTALL_SUFFIX}", UNINSTALL[app])],
+                                      title=f"{t('uninstall')}: {app}"))
 
     def move(self, dx: int, dy: int):
-        if self.zone == "side":
-            if dy:
-                self.set_category(self.cat_idx + dy)
-            if dx > 0:
-                self.zone = "grid"
-            return
-        apps = self.apps()
-        if not apps:
-            if dx < 0:
-                self.zone = "side"
-            return
-        cols = max(1, self.cols)
-        if dx < 0 and self.idx % cols == 0:
-            self.zone = "side"
-            return
         if dx:
-            new = self.idx + dx
-            if 0 <= new < len(apps) and new // cols == self.idx // cols:
-                self.idx = new
+            self.flip(dx)
         if dy:
-            new = self.idx + dy * cols
-            if dy > 0 and new >= len(apps) and (len(apps) - 1) // cols > self.idx // cols:
-                new = len(apps) - 1
-            if 0 <= new < len(apps):
-                self.idx = new
-
-    def close(self):
-        """Back to the dashboard, on this category and add-on."""
-        dash = self.dashboard
-        if dash is not None:
-            cats = [c for c, _l in dash.tabs()]
-            if self.category() in cats:
-                dash.tab = cats.index(self.category())
-                key = self.focused()
-                full = dash.apps()
-                if key in full:
-                    dash.card[self.category()] = full.index(key)
-                dash.zone = "row"
-        pop_screen()
-
-    def press_a(self):
-        if self.zone == "side":
-            self.zone = "grid"
-            return
-        key = self.focused()
-        if key:
-            addon_install(self, key)
-
-    def press_x(self):
-        key = self.focused()
-        if self.zone == "grid" and key:
-            msg = addon_toggle_queue(key)
-            if msg:
-                self.toast, self.toast_time = msg, pygame.time.get_ticks() / 1000.0
-
-    def press_y(self):
-        self.filter = (self.filter + 1) % len(self.FILTERS)
-        self.idx = 0
-        self.scroll_row = 0
-
-    # Touch: a tap selects; installing is a tap on the Install button
-
-    def touch_category(self, i: int):
-        if i != self.cat_idx:
-            self.set_category(i)
-        self.zone = "grid"
-
-    def touch_card(self, i: int):
-        self.zone, self.idx = "grid", i
-
-    def touch_filter(self, i: int):
-        self.filter, self.idx, self.scroll_row = i, 0, 0
-
-    def touch_grid_then(self, button: int) -> list:
-        self.zone = "grid"
-        return [TOUCH.press(button)]
+            self.scroll = max(0, min(self.scroll + dy, self.max_scroll))
 
     def handle(self, events):
         analog_v, analog_h = process_analog_navigation(events)
@@ -4252,252 +5117,207 @@ class LibraryScreen(BaseScreen):
             if e.type == pygame.KEYDOWN:
                 if e.key == pygame.K_LEFT:
                     self.move(-1, 0)
-                if e.key == pygame.K_RIGHT:
+                elif e.key == pygame.K_RIGHT:
                     self.move(1, 0)
-                if e.key == pygame.K_UP:
+                elif e.key == pygame.K_UP:
                     self.move(0, -1)
-                if e.key == pygame.K_DOWN:
+                elif e.key == pygame.K_DOWN:
                     self.move(0, 1)
-                if e.key in (pygame.K_q, pygame.K_PAGEUP):
-                    self.set_category(self.cat_idx - 1)
-                if e.key in (pygame.K_e, pygame.K_PAGEDOWN, pygame.K_TAB):
-                    self.set_category(self.cat_idx + 1)
-                if e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
-                    self.press_a()
-                if e.key == pygame.K_x:
-                    self.press_x()
-                if e.key == pygame.K_y:
-                    self.press_y()
-                if e.key == pygame.K_SPACE:
-                    push_screen(QueueScreen())
-                if e.key == pygame.K_ESCAPE:
-                    self.close()
-                    return
+                elif e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                    self.press("A")
+                elif e.key == pygame.K_x:
+                    self.press("X")
+                elif e.key in (pygame.K_y, pygame.K_a):  # the keyboard hint for Y is A
+                    self.press("Y")
+                elif e.key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
+                    pop_screen()
+                elif e.key in (pygame.K_q, pygame.K_PAGEUP):
+                    self.flip(-1)
+                elif e.key in (pygame.K_e, pygame.K_PAGEDOWN, pygame.K_TAB):
+                    self.flip(1)
+                return
             if e.type == pygame.JOYHATMOTION:
                 x, y = e.value
                 if x or y:
                     self.move(x, -y)
             if e.type == pygame.JOYBUTTONDOWN:
                 if e.button == BTN_A:
-                    self.press_a()
-                if e.button == BTN_X:
-                    self.press_x()
-                if e.button == BTN_Y:
-                    self.press_y()
-                if e.button == BTN_START:
-                    push_screen(QueueScreen())
-                if e.button == BTN_LB:
-                    self.set_category(self.cat_idx - 1)
-                if e.button == BTN_RB:
-                    self.set_category(self.cat_idx + 1)
-                if e.button == BTN_B:
-                    self.close()
-                    return
+                    self.press("A")
+                elif e.button == BTN_X:
+                    self.press("X")
+                elif e.button == BTN_Y:
+                    self.press("Y")
+                elif e.button in (BTN_B, BTN_BACK):
+                    pop_screen()
+                elif e.button == BTN_LB:
+                    self.flip(-1)
+                elif e.button == BTN_RB:
+                    self.flip(1)
+                return
 
-    def update(self):
-        addon_start_pending(self)
+    # ---- touch
+
+    def touch_button(self, i: int):
+        self.run(self.buttons()[i][0])
+
+    # ---- drawing
+
+    def body_lines(self, app: str, width: int):
+        """The description, then the dates: (text, font, color) lines."""
+        f = UI_FONTS
+        lines = []
+        for para in (DESCRIPTIONS.get(app, "") or "").split("\n"):
+            lines += [(l, f["body"], TEXT_SOFT) for l in (wrap(para, width, f["body"]) or [""])]
+        dates = []
+        if ADDED_DATES.get(app):
+            dates.append(t("det_added").format(date=nice_date(ADDED_DATES[app])))
+        if script_date(app):
+            dates.append(t("updated_on").format(date=nice_date(script_date(app))))
+        if last_install_cached(app):
+            dates.append(t("det_installed_on").format(date=nice_date(last_install_cached(app))))
+        if dates:
+            lines.append(("", f["small"], MUTED))
+            lines += [(l, f["small"], MUTED) for l in wrap("  ·  ".join(dates), width, f["small"])]
+        return lines
+
+    def tags(self, app: str):
+        out = []
+        if app in NEW_APPS:
+            out.append((t("home_new"), ON_ACCENT, ACCENT))
+        if update_ready(app):
+            out.append((t("lib_update_ready"), CHIP_FG, CHIP_BG))
+        elif installed_cached(app):
+            out.append((t("installed"), (12, 40, 26), SUCCESS))
+        if queued(app):
+            out.append((t("dash_in_queue"), FG, CARD_HI))
+        return out
 
     def draw(self):
-        draw_background(screen)
+        draw_dialog_backdrop(self)
         f = UI_FONTS
-        footer_h = S(54)
-        body_bottom = H - footer_h
+        app = self.app
+        portrait = H > W
+        footer_h = slim_footer_height()
+        # A tap outside the panel closes it (registered first, so the panel's own areas win)
+        touch_action(self, pygame.Rect(0, 0, W, H), lambda: [TOUCH.press(BTN_B)])
+
+        # Size: as wide as fits, and as tall as its content (up to the screen)
+        pad, btn_h, radius = S(36), S(40), S(20)
+        ls = S(120) if portrait else S(150)
+        pw = W - S(48) if portrait else min(W - S(120), S(1240))
+        max_h = H - footer_h - (S(60) if portrait else S(50))
+        # About 3:1 at most, like the carousel, so a 16:9 banner keeps its middle
+        bh = int(min(pw * 0.42, max_h * 0.42) if portrait else min(pw / 3.0, max_h * 0.55))
+        tags = self.tags(app)
+        cat = app_category_label(app)
+        title_end = (S(8) + (f["body"].get_height() + S(8) if cat else 0)
+                     + (f["small"].get_height() + S(10) if tags else 0))
+        head = max(int(ls * 0.38), title_end) + S(22)
+        lines = self.body_lines(app, pw - 2 * pad)
+        line_h = [fnt.get_height() + S(6) for _l, fnt, _c in lines]
+        want = bh + head + sum(line_h) + S(30) + btn_h + pad - S(8)
+        ph = max(min(max_h, S(520)), min(max_h, want))
+        panel = pygame.Rect(0, 0, pw, ph)
+        panel.center = (W // 2, (H - footer_h) // 2)
+        self.panel = panel
+        touch_action(self, panel, lambda: None)
+        draw_dialog_panel(panel)
+
+        # Banner
+        banner = pygame.Rect(panel.x, panel.y, pw, bh)
+        art = app_hero(app, banner.size, radius)
+        if art is not None:
+            screen.blit(art, banner.topleft)
+        else:
+            tint = monogram_color(app)
+            left = mix(mix(BG, BG_TOP, 0.6), tint, 0.06)
+            right = mix(mix(CARD_HI, ACCENT, 0.32), tint, 0.12)
+            screen.blit(launcher_gradient(banner.size, left, right, radius), banner.topleft)
+        screen.blit(detail_fade(banner.size), banner.topleft)
+        pygame.draw.rect(screen, DIALOG_BORDER, panel, width=max(1, S(2)), border_radius=radius)
+
+        # Previous / next, on the banner's top right, as on the Home carousel
+        if len(self.apps) > 1:
+            r = S(21)
+            for n, (kind, step) in enumerate((("chevron_left", -1), ("chevron_right", 1))):
+                c = (banner.right - S(36) - r - (1 - n) * (2 * r + S(14)), banner.y + S(36))
+                pygame.draw.circle(screen, mix(BG, (0, 0, 0), 0.3), c, r)
+                draw_icon(screen, kind, c, S(20), FG)
+                touch_action(self, pygame.Rect(c[0] - r, c[1] - r, 2 * r, 2 * r),
+                             lambda s=step: self.flip(s))
+            pos = f["small"].render(f"{self.index + 1} / {len(self.apps)}", True, TEXT_SOFT)
+            screen.blit(pos, pos.get_rect(midright=(banner.right - S(36) - 4 * r - S(30), banner.y + S(36))))
+
+        # Logo card over the banner's lower edge, then the name, category and tags
+        logo = pygame.Rect(panel.x + pad, banner.bottom - int(ls * 0.62), ls, ls)
+        draw_logo_card(logo, app)
+        tx = logo.right + S(26)
+        tw = panel.right - pad - tx
+        y = banner.bottom - f["hero"].get_height() + S(6)
+        draw_text(screen, fit_text(app, f["hero"], tw), f["hero"], FG, (tx, y))
+        y += f["hero"].get_height() + S(2)
+        if cat:
+            draw_text(screen, fit_text(cat, f["body"], tw), f["body"], ACCENT, (tx, y))
+            y += f["body"].get_height() + S(8)
+        x = tx
+        for label, fg, bg in tags:
+            img = f["small"].render(label, True, fg)
+            chip = pygame.Rect(x, y, img.get_width() + S(22), img.get_height() + S(10))
+            if chip.right > panel.right - pad:
+                break
+            pygame.draw.rect(screen, bg, chip, border_radius=chip.h // 2)
+            screen.blit(img, img.get_rect(center=chip.center))
+            x = chip.right + S(10)
+
+        # Buttons along the bottom
+        by = panel.bottom - pad + S(8) - btn_h
+        bx = panel.x + pad
+        buttons = self.buttons()
+        for i, (ident, key, label) in enumerate(buttons):
+            rect = pygame.Rect(bx, by, action_button_width(label, "body", btn_h), btn_h)
+            if ident == "close":
+                rect.right = panel.right - pad
+            draw_action_button(rect, key, label, ident == "install", font_key="body")
+            touch_action(self, rect, lambda i=i: self.touch_button(i))
+            bx = rect.right + S(12)
+
+        # Description and dates, scrolling between the title and the buttons
+        top = banner.bottom + head
+        box = pygame.Rect(panel.x + pad, top, pw - 2 * pad, by - S(22) - top)
+        fits, total = 0, 0
+        for hgt in reversed(line_h):
+            if total + hgt > box.h:
+                break
+            total += hgt
+            fits += 1
+        self.max_scroll = max(0, len(lines) - fits)
+        self.scroll = min(self.scroll, self.max_scroll)
+        prev_clip = screen.get_clip()
+        screen.set_clip(box)
+        yy = box.y
+        for (text, fnt, color), hgt in zip(lines[self.scroll:], line_h[self.scroll:]):
+            if yy + hgt > box.bottom + S(6):
+                break
+            draw_text(screen, text, fnt, color, (box.x, yy))
+            yy += hgt
+        screen.set_clip(prev_clip)
+        if self.max_scroll:
+            track = pygame.Rect(box.right + S(14), box.y, S(4), box.h)
+            pygame.draw.rect(screen, CARD_HI, track, border_radius=S(2))
+            th = max(S(30), int(box.h * fits / max(1, len(lines))))
+            ty = box.y + int((box.h - th) * self.scroll / self.max_scroll)
+            pygame.draw.rect(screen, FG, pygame.Rect(track.x, ty, track.w, th), border_radius=S(2))
+
         now = pygame.time.get_ticks() / 1000.0
-        labels = dict((c, t(k)) for c, k in DASH_CATEGORIES)
-
-        # Left: BUA, then the categories
-        side = pygame.Rect(0, 0, S(250), body_bottom)
-        pygame.draw.rect(screen, PANEL_DARK, side)
-        pygame.draw.line(screen, LINE, (side.right - 1, 0), (side.right - 1, side.bottom))
-        x, y = S(28), S(28)
-        drew_logo = False
-        if WHEEL_SURF is not None:
-            try:
-                trimmed = WHEEL_SURF.subsurface(WHEEL_SURF.get_bounding_rect()).copy()
-                lh = S(36)
-                logo = pygame.transform.smoothscale(trimmed, (int(trimmed.get_width() * lh / trimmed.get_height()), lh))
-                if logo.get_width() > side.w - 2 * x:
-                    lw = side.w - 2 * x
-                    logo = pygame.transform.smoothscale(trimmed, (lw, int(trimmed.get_height() * lw / trimmed.get_width())))
-                screen.blit(logo, (x, y))
-                y += logo.get_height()
-                drew_logo = True
-            except Exception:
-                pass
-        if not drew_logo:
-            img = f["hero"].render("BUA", True, FG)
-            screen.blit(img, (x, y))
-            y += img.get_height()
-        total_inst = sum(1 for a in APPS if installed_cached(a))
-        info = f["small"].render(f"{total_inst} {t('of')} {len(APPS)} {t('installed').lower()}", True, MUTED)
-        screen.blit(info, (x, y + S(6)))
-        y += info.get_height() + S(30)
-        row_h, pitch = S(44), S(50)
-        for i, c in enumerate(self.cats):
-            rect = pygame.Rect(S(14), y, side.w - S(28), row_h)
-            touch_action(self, rect, lambda i=i: self.touch_category(i))
-            current = i == self.cat_idx
-            if current:
-                pygame.draw.rect(screen, CARD_HI, rect, border_radius=S(10))
-                pygame.draw.rect(screen, ACCENT, (rect.x, rect.y + S(8), S(4), rect.h - S(16)), border_radius=S(2))
-                if self.zone == "side":
-                    pygame.draw.rect(screen, ACCENT, rect, width=max(2, S(2)), border_radius=S(10))
-            count = f["small"].render(str(len(category_apps(c))), True, ACCENT if current else MUTED)
-            screen.blit(count, (rect.right - S(14) - count.get_width(), rect.centery - count.get_height() // 2))
-            name = fit_text(labels.get(c, c), f["body"], rect.w - S(40) - count.get_width())
-            draw_text(screen, name, f["body"], FG if current else TEXT_SOFT, (rect.x + S(16), rect.centery - f["body"].get_height() // 2))
-            y += pitch
-
-        # Right: the selected add-on's details
-        panel = pygame.Rect(W - S(360), 0, S(360), body_bottom)
-        pygame.draw.rect(screen, PANEL_DARK, panel)
-        pygame.draw.line(screen, LINE, (panel.x, 0), (panel.x, panel.bottom))
-        key = self.focused()
-        px, pw = panel.x + S(28), panel.w - S(56)
-        py = S(28)
-        if key:
-            box = pygame.Rect(px, py, pw, S(180))
-            hero_img = app_hero(key, box.size, max(6, box.h // 6))
-            if hero_img is not None:
-                screen.blit(hero_img, box.topleft)
-            else:
-                draw_addon_logo(box, key, f["monogram_big"])
-            py = box.bottom + S(20)
-            kicker = f["small"].render(labels.get(self.category(), self.category()).upper(), True, ACCENT)
-            screen.blit(kicker, (px, py))
-            py += kicker.get_height() + S(6)
-            for line in wrap(key, pw, f["hero"])[:2]:
-                draw_text(screen, line, f["hero"], FG, (px, py))
-                py += f["hero"].get_height()
-            py += S(8)
-            for line in wrap(DESCRIPTIONS.get(key, ""), pw, f["body"])[:4]:
-                draw_text(screen, line, f["body"], TEXT_SOFT, (px, py))
-                py += f["body"].get_height() + S(3)
-            py += S(14)
-            installed = installed_cached(key)
-            status = t("installed") if installed else t("lib_not_installed")
-            if queued(key):
-                status += f"  ·  {t('dash_in_queue')}"
-            rows = [(t("lib_status"), status)]
-            if installed:
-                rows.append((t("last_installed").rstrip(":"), get_last_install_date(key)))
-            updated = script_date(key)
-            if updated:
-                rows.append((t("dash_script_updated"), updated))
-            label_w = max(f["small"].size(r[0])[0] for r in rows) + S(14)
-            for label, value in rows:
-                draw_text(screen, label, f["small"], MUTED, (px, py + S(2)))
-                draw_text(screen, fit_text(value, f["body"], pw - label_w), f["body"], FG, (px + label_w, py))
-                py += f["body"].get_height() + S(8)
-            bh = S(48)
-            second = pygame.Rect(px, body_bottom - S(24) - bh, pw, bh)
-            first = pygame.Rect(px, second.y - S(12) - bh, pw, bh)
-            draw_action_button(first, "A", t("dash_reinstall") if installed else t("dash_install"), True, centered=True)
-            draw_action_button(second, "X", t("dash_remove_queue") if queued(key) else t("dash_add_queue"), False, centered=True)
-            touch_action(self, first, lambda: [TOUCH.press(BTN_A)] if self.zone == "grid" else self.touch_grid_then(BTN_A))
-            touch_action(self, second, lambda: self.touch_grid_then(BTN_X))
-
-        # Middle: the category name, the filter, and the grid
-        gx0, gx1 = side.right + S(28), panel.x - S(24)
-        gy = S(28)
-        cat_label = labels.get(self.category(), self.category())
-        title = f["hero"].render(cat_label, True, FG)
-        all_apps = category_apps(self.category())
-        inst = sum(1 for a in all_apps if installed_cached(a))
-        sub = f["small"].render(t("dash_installed_of").format(installed=inst, total=len(all_apps)), True, MUTED)
-        # The filter chips on the right; Y cycles them
-        chips = [t("lib_all"), t("installed"), t("lib_not_installed")]
-        chip_imgs = [f["small"].render(c, True, BG if i == self.filter else TEXT_SOFT) for i, c in enumerate(chips)]
-        chip_h = f["small"].get_height() + S(14)
-        cx = gx1
-        chip_rects = []
-        for img in reversed(chip_imgs):
-            w = img.get_width() + S(28)
-            cx -= w
-            chip_rects.insert(0, pygame.Rect(cx, gy + (title.get_height() - chip_h) // 2, w, chip_h))
-            cx -= S(8)
-        y_w = draw_button_glyph(pygame.Surface((1, 1), pygame.SRCALPHA), "Y", (0, 0), S(24))
-        draw_button_glyph(screen, "Y", (cx - y_w // 2 - S(2), gy + title.get_height() // 2), S(24))
-        for i, (rect, img) in enumerate(zip(chip_rects, chip_imgs)):
-            touch_action(self, rect, lambda i=i: self.touch_filter(i))
-            if i == self.filter:
-                pygame.draw.rect(screen, FG, rect, border_radius=rect.h // 2)
-            else:
-                pygame.draw.rect(screen, DIALOG_BORDER, rect, width=max(1, S(1)), border_radius=rect.h // 2)
-            screen.blit(img, img.get_rect(center=rect.center))
-        title_room = cx - y_w - S(24) - gx0
-        draw_text(screen, fit_text(cat_label, f["hero"], title_room), f["hero"], FG, (gx0, gy))
-        draw_text(screen, sub.get_width() <= title_room and t("dash_installed_of").format(installed=inst, total=len(all_apps)) or "",
-                  f["small"], MUTED, (gx0, gy + title.get_height() + S(2)))
-
-        apps = self.apps()
-        grid_top = gy + title.get_height() + sub.get_height() + S(22)
-        gap = S(14)
-        grid_w = gx1 - gx0
-        cols = max(1, (grid_w + gap) // (S(250) + gap))
-        self.cols = cols
-        card_w = (grid_w - (cols - 1) * gap) // cols
-        card_h = S(76)
-        rows_visible = max(1, (body_bottom - S(20) - grid_top + gap) // (card_h + gap))
-        if not apps:
-            draw_text(screen, t("no_addons_category"), f["body"], MUTED, (gx0, grid_top))
-        else:
-            total_rows = math.ceil(len(apps) / cols)
-            sel_row = self.idx // cols
-            if sel_row < self.scroll_row:
-                self.scroll_row = sel_row
-            if sel_row >= self.scroll_row + rows_visible:
-                self.scroll_row = sel_row - rows_visible + 1
-            self.scroll_row = max(0, min(self.scroll_row, max(0, total_rows - rows_visible)))
-            first_i = self.scroll_row * cols
-            for i in range(first_i, min(len(apps), first_i + rows_visible * cols)):
-                r, c = divmod(i - first_i, cols)
-                rect = pygame.Rect(gx0 + c * (card_w + gap), grid_top + r * (card_h + gap), card_w, card_h)
-                touch_action(self, rect, lambda i=i: self.touch_card(i))
-                app = apps[i]
-                on = self.zone == "grid" and i == self.idx
-                draw_tile(screen, rect, on, radius=S(16))
-                icon = pygame.Rect(rect.x + S(12), rect.centery - S(26), S(52), S(52))
-                draw_addon_logo(icon, app, f["monogram_small"])
-                tx = icon.right + S(14)
-                tw = rect.right - S(14) - tx
-                name_w = tw
-                badges = []
-                if installed_cached(app):
-                    badges.append("installed")
-                if queued(app):
-                    badges.append("queued")
-                name_w -= S(26) * len(badges)
-                ny = rect.centery - f["tile"].get_height() // 2
-                name = fit_text(app, f["tile"], name_w)
-                draw_text(screen, name, f["tile"], FG, (tx, ny))
-                bxx = tx + f["tile"].size(name)[0] + S(16)
-                for b in badges:
-                    color = SUCCESS if b == "installed" else ACCENT
-                    if b == "installed":
-                        draw_check_badge(screen, (bxx, ny + f["tile"].get_height() // 2), S(10), color)
-                    else:
-                        pygame.draw.circle(screen, color, (bxx, ny + f["tile"].get_height() // 2), S(7))
-                    bxx += S(26)
-            if total_rows > rows_visible:
-                track = pygame.Rect(gx1 + S(10), grid_top, S(4), rows_visible * (card_h + gap) - gap)
-                pygame.draw.rect(screen, CARD, track, border_radius=track.w // 2)
-                thumb = track.copy()
-                thumb.h = max(S(24), track.h * rows_visible // total_rows)
-                thumb.y = track.y + (track.h - thumb.h) * self.scroll_row // max(1, total_rows - rows_visible)
-                pygame.draw.rect(screen, MUTED, thumb, border_radius=track.w // 2)
-
         if self.toast and now - self.toast_time < 2.0:
-            draw_toast_at(self.toast, (gx1, S(24)))
+            draw_toast_at(self.toast, (panel.right - S(20), panel.y + S(70)))
 
-        status = f"{t('queue')}: {len(INSTALL_QUEUE)}" if INSTALL_QUEUE else ""
-        if self.zone == "side":
-            hints = f"A={t('hint_open')} | LB+RB={t('dash_category')} | B={t('hint_return')}"
-        else:
-            hints = (f"A={t('dash_install')} | X={t('dash_add_queue')} | Y={t('lib_filter')} | "
-                     f"LB+RB={t('dash_category')} | START={t('queue')} | B={t('hint_return')}")
-        draw_footer(screen, hints, status)
-
+        hints = " | ".join(f"{key}={label}" for _i, key, label in buttons)
+        if len(self.apps) > 1:
+            hints += f" | LB+RB={t('det_prev_next')}"
+        # A solid bar, so the page's own hints don't show through
+        pygame.draw.rect(screen, FOOTER_BG, pygame.Rect(0, H - footer_h, W, footer_h))
+        draw_footer(screen, hints, "", footer_h)
 
 class ConfirmDialog(BaseScreen):
     def __init__(self, title: str, message: List[str], on_confirm, on_cancel):
@@ -4890,18 +5710,17 @@ class InteractiveDialog(BaseScreen):
                 checkbox_y = opt_rect.y + (opt_rect.h - checkbox_size) // 2
                 checkbox_rect = pygame.Rect(checkbox_x, checkbox_y, checkbox_size, checkbox_size)
 
-                # Box outline
-                pygame.draw.rect(screen, FG, checkbox_rect, width=2, border_radius=3)
-
-                # Checkmark if checked
+                # A tick badge when checked, an empty circle when not. On the
+                # selected row (filled with the accent) the badge gets a light
+                # edge so it still shows.
+                centre = checkbox_rect.center
+                radius = checkbox_size // 2 + S(2)
                 if self.checked[i]:
-                    # Draw X mark
-                    pygame.draw.line(screen, ACCENT,
-                                   (checkbox_x + S(4), checkbox_y + S(4)),
-                                   (checkbox_x + checkbox_size - S(4), checkbox_y + checkbox_size - S(4)), 3)
-                    pygame.draw.line(screen, ACCENT,
-                                   (checkbox_x + checkbox_size - S(4), checkbox_y + S(4)),
-                                   (checkbox_x + S(4), checkbox_y + checkbox_size - S(4)), 3)
+                    if i == self.idx:
+                        pygame.draw.circle(screen, FG, centre, radius + S(2))
+                    draw_check_badge(screen, centre, radius, SUCCESS)
+                else:
+                    pygame.draw.circle(screen, FG if i == self.idx else MUTED, centre, radius, max(2, S(2)))
 
                 text_x = checkbox_x + checkbox_size + S(15)
 
@@ -5206,6 +6025,10 @@ class WineSelectionScreen(BaseScreen):
             filter_clause = f'| select(.name | contains("{filter_str}"))'
         else:
             filter_clause = ''
+        # GE-Proton 11+ ships an x86_64 and an aarch64 tarball (older releases
+        # one, without an architecture in its name): never the ARM one here.
+        # contains, not test: Batocera's jq has no regex support.
+        filter_clause += ' | select((.name | contains("aarch64") or contains("arm64")) | not)'
 
         # Create inline installation script
         # Build the jq filter with proper escaping
@@ -5941,6 +6764,1005 @@ def job_verb(name: str) -> str:
     return t("uninstalling") if name.endswith(UNINSTALL_SUFFIX) else t("installing")
 
 
+# ---------------------------------------------------------------- Supa Doc
+# Supa Doc checks the add-ons, services, desktops and drives for problems and
+# fixes the ones you tick. The checks live in supa_doc.py (in this repo, under
+# supa-doc/extra), which is downloaded and run with --json; each line it
+# prints that starts with "SUPADOC " is one JSON message for these screens.
+
+SUPADOC_URL = "https://raw.githubusercontent.com/KevoBato/sbua/main/supa-doc/extra/supa_doc.py"
+SUPADOC_DIR = "/userdata/system/add-ons/supa-doc"
+SUPADOC_PY = SUPADOC_DIR + "/supa_doc.py"
+SUPADOC_WARN = (240, 176, 64)
+SUPADOC_FETCHED = False     # downloaded once per SBUA run
+SUPADOC_SYSTEM: Dict[str, str] = {}   # Batocera version, display, free space, from the last checkup
+SUPADOC_AREA_ICONS = {
+    "Desktop & F1": "monitor", "Services & startup": "power", "Emulators & ES": "games",
+    "Ports & scripts": "code", "Add-ons": "toolbox", "Storage": "trash", "Network & clock": "globe",
+}
+SUPADOC_SECRET = re.compile(r"pass(word|wd)?|token|secret|api[_-]?key|wifi|retroachievements|psk", re.I)
+
+BUILTIN_STRINGS.update({
+    "supadoc_home_sub": "Finds and fixes problems with add-ons, services and desktops",
+    "supadoc_checkup": "Run a checkup",
+    "supadoc_checkup_desc": "Checks {n} areas. Nothing changes until you choose a fix.",
+    "supadoc_logs": "Grab logs",
+    "supadoc_logs_desc": "The logs the developers ask for, and one file with all of them",
+    "supadoc_undo": "Undo a fix",
+    "supadoc_undo_desc": "Puts back what an earlier fix changed",
+    "supadoc_checking": "Checking {name}",
+    "supadoc_checking_sub": "{i} of {n} checks done  ·  {p} problems so far  ·  nothing is changed until you choose",
+    "supadoc_checked": "Checked {n} areas at {time}",
+    "supadoc_checking_machine": "Checking this machine…",
+    "supadoc_nothing_changed": "Nothing has been changed",
+    "supadoc_starting": "Getting Supa Doc ready…",
+    "supadoc_found": "{n} problems found",
+    "supadoc_found_one": "1 problem found",
+    "supadoc_found_sub": "{ok} of {n} checks passed  ·  everything changed is backed up and can be undone",
+    "supadoc_safe": "Safe fix",
+    "supadoc_review": "Review",
+    "supadoc_info": "Info",
+    "supadoc_what_fix_does": "WHAT THE FIX DOES",
+    "supadoc_nothing_to_fix": "Nothing to fix automatically",
+    "supadoc_fix_ticked": "Fix {n} ticked",
+    "supadoc_tick_some": "Tick a problem to fix",
+    "supadoc_ticked_status": "{n} of {m} fixes ticked",
+    "supadoc_fix_confirm": "Fix {n} problems?",
+    "supadoc_fix_confirm_backup": "Supa Doc backs up everything it changes, so you can undo it.",
+    "supadoc_fix_confirm_es": "EmulationStation restarts when you close SBUA.",
+    "supadoc_fixing": "Fixing {title}",
+    "supadoc_fixing_sub": "{i} of {n} fixes done  ·  please wait",
+    "supadoc_preparing": "Checking again before fixing…",
+    "supadoc_fixed": "{n} fixed",
+    "supadoc_fixed_some": "{n} fixed, {f} failed",
+    "supadoc_fixed_sub": "Backed up to {dir}",
+    "supadoc_fixed_es": "EmulationStation restarts when you close SBUA.",
+    "supadoc_check_again": "Check again",
+    "supadoc_done": "Done",
+    "supadoc_healthy": "All healthy",
+    "supadoc_healthy_sub": "{ok} of {n} checks passed. Your add-ons, services and desktops look good.",
+    "supadoc_errors": "{n} checks could not run; see Supa Doc's log in Grab logs.",
+    "supadoc_failed": "Supa Doc could not start",
+    "supadoc_failed_body": "It could not be downloaded, and there is no copy on this machine yet. Check the network and try again.",
+    "supadoc_logs_sub": "Logs the developers may ask for. X saves them all in one file.",
+    "supadoc_save_all": "Save all for the developers",
+    "supadoc_saving": "Saving the logs…",
+    "supadoc_saved": "Logs saved",
+    "supadoc_saved_body": "Saved {size} to {path}",
+    "supadoc_saved_share": "On a PC, open {share}",
+    "supadoc_saved_note": "Send this file to the developers. Lines that may hold passwords, keys or Wi-Fi details were removed.",
+    "supadoc_no_logs": "No logs found",
+    "supadoc_view": "View",
+    "supadoc_ago_min": "{n} min ago",
+    "supadoc_ago_hour": "{n} h ago",
+    "supadoc_ago_day": "{n} d ago",
+    "supadoc_undo_sub": "Each run of fixes can be put back as it was",
+    "supadoc_no_undo": "Nothing to undo yet",
+    "supadoc_undo_confirm": "Undo this run of fixes?",
+    "supadoc_undone": "Undone",
+    "supadoc_fixes": "{n} fixes",
+    "hint_tick": "Tick",
+    "hint_fix": "Fix ticked",
+    "hint_page_up": "Page up",
+    "hint_page_down": "Page down",
+})
+
+
+def supadoc_fetch() -> str:
+    """Download the newest supa_doc.py (once per SBUA run). Returns an error,
+    or "" when there is a copy to run, even an older one when offline."""
+    global SUPADOC_FETCHED
+    if SUPADOC_FETCHED and os.path.isfile(SUPADOC_PY):
+        return ""   # tried already this run: use the copy there is
+    SUPADOC_FETCHED = True
+    try:
+        data = fetch_url_with_retry(SUPADOC_URL, {"User-Agent": "SBUA"}, timeout=10, retries=1)
+        compile(data, "supa_doc.py", "exec")   # never replace a good copy with a broken one
+        os.makedirs(SUPADOC_DIR, exist_ok=True)
+        with open(SUPADOC_PY + ".new", "wb") as f:
+            f.write(data)
+        os.replace(SUPADOC_PY + ".new", SUPADOC_PY)
+    except Exception as e:
+        if not os.path.isfile(SUPADOC_PY):
+            return str(e) or "download failed"
+    return ""
+
+
+def supadoc_run(args: List[str], sink: list):
+    """Run supa_doc.py --json <args> in the background. Its messages are
+    appended to sink as dicts; {"t": "exit"} comes last. Add-on reinstalls it
+    runs get a dialog that answers yes, so nothing waits for a reply."""
+    def worker():
+        err = supadoc_fetch()
+        if err:
+            sink.append({"t": "error", "error": err})
+            sink.append({"t": "exit"})
+            return
+        script = 'dialog(){ return 0; }; export -f dialog; exec python3 "$0" "$@"'
+        try:
+            p = subprocess.Popen(["bash", "-c", script, SUPADOC_PY, "--json", *args], stdout=subprocess.PIPE,
+                                 stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, text=True, errors="replace")
+            for line in p.stdout:
+                if line.startswith("SUPADOC "):
+                    try:
+                        sink.append(json.loads(line[8:]))
+                    except ValueError:
+                        pass
+            p.wait()
+        except Exception as e:
+            sink.append({"t": "error", "error": str(e)})
+        sink.append({"t": "exit"})
+    threading.Thread(target=worker, daemon=True).start()
+
+
+def supadoc_ring(center, r: int, frac: float, color, width: int):
+    """A smooth progress ring, drawn at 4x and scaled down."""
+    k = 4
+    big = r * k
+    surf = pygame.Surface((2 * big + 4, 2 * big + 4), pygame.SRCALPHA)
+    c = (big + 2, big + 2)
+    pygame.draw.circle(surf, TRACK, c, big)
+    pygame.draw.circle(surf, (0, 0, 0, 0), c, big - width * k)
+    frac = max(0.0, min(frac, 0.9999))
+    if frac > 0:
+        n = max(2, int(180 * frac))
+        ri = big - width * k
+        outer = [(c[0] + big * math.cos(-math.pi / 2 + 2 * math.pi * frac * i / n),
+                  c[1] + big * math.sin(-math.pi / 2 + 2 * math.pi * frac * i / n)) for i in range(n + 1)]
+        inner = [(c[0] + ri * math.cos(-math.pi / 2 + 2 * math.pi * frac * i / n),
+                  c[1] + ri * math.sin(-math.pi / 2 + 2 * math.pi * frac * i / n)) for i in range(n, -1, -1)]
+        pygame.draw.polygon(surf, color, outer + inner)
+    small = pygame.transform.smoothscale(surf, (2 * r + 1, 2 * r + 1))
+    screen.blit(small, small.get_rect(center=center))
+
+
+def supadoc_header(subtitle: str) -> int:
+    """Supa Doc's icon, name and subtitle, and the system's details on the
+    right. Returns where the content starts."""
+    f = UI_FONTS
+    x, y = S(48), S(30)
+    box = pygame.Rect(x, y, S(56), S(56))
+    pygame.draw.rect(screen, CARD, box, border_radius=S(14))
+    draw_icon(screen, "doctor", box.center, S(34), ACCENT)
+    draw_text(screen, "Supa Doc", f["hero"], FG, (box.right + S(16), y + S(2)))
+    draw_text(screen, fit_text(subtitle, f["small"], W // 2), f["small"], MUTED, (box.right + S(16), y + S(36)))
+    chips = [SUPADOC_SYSTEM.get(k, "") for k in ("version", "display", "board", "free")]
+    cx = W - S(48)
+    for c in reversed([c for c in chips if c]):
+        cx -= f["small"].size(c)[0] + S(20)
+        draw_chip(screen, c, f["small"], (cx, y + S(16)), TEXT_SOFT, CARD)
+        cx -= S(8)
+    return box.bottom + S(22)
+
+
+def supadoc_sev(sev: str):
+    """A finding's severity: its label and colour."""
+    return {"safe": (t("supadoc_safe"), SUCCESS), "review": (t("supadoc_review"), SUPADOC_WARN)}.get(
+        sev, (t("supadoc_info"), MUTED))
+
+
+def supadoc_texts(x: dict) -> Tuple[str, str]:
+    """A finding's description without its fix, and the fix without "Fix:"."""
+    fix = (x.get("fix_summary") or "").strip()
+    detail = (x.get("detail") or "").replace(fix, "").strip() if fix else (x.get("detail") or "").strip()
+    if fix.lower().startswith("fix:"):
+        fix = fix[4:].strip()
+    return detail, fix[:1].upper() + fix[1:]
+
+
+def supadoc_ago(mtime: float) -> str:
+    mins = max(0, int((time.time() - mtime) // 60))
+    if mins < 60:
+        return t("supadoc_ago_min").replace("{n}", str(mins))
+    if mins < 48 * 60:
+        return t("supadoc_ago_hour").replace("{n}", str(mins // 60))
+    return t("supadoc_ago_day").replace("{n}", str(mins // 1440))
+
+
+def supadoc_size(n: float) -> str:
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1024 or unit == "GB":
+            return f"{n:.0f} {unit}" if unit in ("B", "KB") else f"{n:.1f} {unit}"
+        n /= 1024
+    return ""
+
+
+def supadoc_nav(events):
+    """(dx, dy) from the d-pad, arrow keys and analog stick this frame."""
+    dx = dy = 0
+    av, ah = process_analog_navigation(events)
+    dx, dy = ah, av
+    for e in events:
+        if e.type == pygame.KEYDOWN:
+            dx += {pygame.K_LEFT: -1, pygame.K_RIGHT: 1}.get(e.key, 0)
+            dy += {pygame.K_UP: -1, pygame.K_DOWN: 1}.get(e.key, 0)
+        elif e.type == pygame.JOYHATMOTION:
+            dx += e.value[0]
+            dy -= e.value[1]
+    return max(-1, min(1, dx)), max(-1, min(1, dy))
+
+
+def supadoc_buttons(events) -> set:
+    """The buttons pressed this frame, by name; keys count as buttons too."""
+    out = set()
+    keys = {pygame.K_RETURN: "A", pygame.K_KP_ENTER: "A", pygame.K_ESCAPE: "B", pygame.K_BACKSPACE: "B",
+            pygame.K_x: "X", pygame.K_y: "Y", pygame.K_SPACE: "START", pygame.K_PAGEUP: "LB",
+            pygame.K_PAGEDOWN: "RB"}
+    pads = {BTN_A: "A", BTN_B: "B", BTN_X: "X", BTN_Y: "Y", BTN_START: "START", BTN_LB: "LB", BTN_RB: "RB"}
+    for e in events:
+        if e.type == pygame.QUIT:
+            clean_exit(0)
+        if e.type == pygame.KEYDOWN and e.key in keys:
+            out.add(keys[e.key])
+        if e.type == pygame.JOYBUTTONDOWN and e.button in pads:
+            out.add(pads[e.button])
+    return out
+
+
+class SupaDocScreen(BaseScreen):
+    """Home: a checkup, logs, undo. Then the checkup's progress, the problems
+    it found (or All healthy), and the fixes as they run."""
+
+    def __init__(self):
+        self.mode = "home"   # home, checking, results, healthy, fixing, fixed, failed
+        self.home_idx = 0
+        self.msgs: list = []
+        self.reset_scan()
+
+    def reset_scan(self):
+        self.total = 32
+        self.checks: List[dict] = []     # {"name", "status"}: waiting, running, ok, problem, error
+        self.findings: List[dict] = []
+        self.ticked: Dict[str, bool] = {}
+        self.idx = 0
+        self.fixes: List[dict] = []      # {"key", "title", "state": waiting/running/ok/failed, "result"}
+        self.backup = ""
+        self.restart_es = False
+        self.when = ""
+
+    # ---------------------------------------------------------------- running
+    def start_scan(self):
+        self.reset_scan()
+        self.mode = "checking"
+        self.msgs = []
+        supadoc_run([], self.msgs)
+
+    def start_fix(self):
+        keys = [f["key"] for f in self.findings if f["has_fix"] and self.ticked.get(f["key"])]
+        if not keys:
+            return
+        self.fixes = [{"key": f["key"], "title": f["title"], "state": "waiting", "result": ""}
+                      for f in self.findings if f["key"] in keys]
+        self.preparing = True
+        self.mode = "fixing"
+        self.msgs = []
+        supadoc_run(["--fix", *keys], self.msgs)
+
+    def update(self):
+        while self.msgs:
+            self.on_msg(self.msgs.pop(0))
+
+    def on_msg(self, m: dict):
+        kind = m.get("t")
+        if kind == "error":
+            self.error = m.get("error", "")
+            self.mode = "failed"
+        elif kind == "start":
+            self.total = m.get("total", self.total)
+            SUPADOC_SYSTEM.update({k: v for k, v in (m.get("system") or {}).items() if v})
+            self.checks = [{"name": "", "status": "waiting"} for _ in range(self.total)]
+        elif kind == "checking" and m.get("i", -1) < len(self.checks):
+            self.checks[m["i"]] = {"name": m.get("name", ""), "status": "running"}
+        elif kind == "check" and m.get("i", -1) < len(self.checks):
+            self.checks[m["i"]] = {"name": m.get("name", ""), "status": m.get("status", "ok")}
+            for f in m.get("findings", []):
+                self.findings.append(f)
+                self.ticked[f["key"]] = bool(f.get("has_fix") and f.get("on"))
+        elif kind == "done":
+            order = list(SUPADOC_AREA_ICONS)
+            self.findings.sort(key=lambda f: order.index(f["area"]) if f.get("area") in order else len(order))
+            self.when = time.strftime("%H:%M")
+            self.idx = 0
+            self.mode = "results" if self.findings else "healthy"
+        elif kind == "preparing":
+            self.preparing = True
+        elif kind in ("fixing", "fixed"):
+            self.preparing = False
+            for fx in self.fixes:
+                if fx["key"] == m.get("key"):
+                    if kind == "fixing":
+                        fx["state"] = "running"
+                    else:
+                        fx["state"] = "ok" if m.get("ok") else "failed"
+                        fx["result"] = m.get("result", "")
+        elif kind == "finish":
+            self.backup = m.get("backup", "")
+            self.restart_es = bool(m.get("restart_es"))
+            if self.restart_es:
+                try:
+                    open("/tmp/bua_killall_es_deferred", "a").close()
+                except OSError:
+                    pass
+            for fx in self.fixes:
+                if fx["state"] in ("waiting", "running"):
+                    fx["state"], fx["result"] = "ok", "already fixed"
+            self.mode = "fixed"
+        elif kind == "exit" and self.mode in ("checking", "fixing"):
+            self.error = ""
+            self.mode = "failed"
+
+    # ---------------------------------------------------------------- input
+    def handle(self, events):
+        dx, dy = supadoc_nav(events)
+        b = supadoc_buttons(events)
+        mode = self.mode
+        if mode == "home":
+            if dx or dy:
+                self.home_idx = (self.home_idx + (dx or dy)) % 3
+            if "A" in b:
+                [self.start_scan, lambda: push_screen(SupaDocLogsScreen()),
+                 lambda: push_screen(SupaDocUndoScreen())][self.home_idx]()
+            elif "B" in b:
+                pop_screen()
+        elif mode == "checking":
+            if "B" in b:   # checking only reads, so it can stop at any time
+                self.msgs = []
+                self.mode = "home"
+        elif mode == "results":
+            if dy and self.findings:
+                self.idx = max(0, min(len(self.findings) - 1, self.idx + dy))
+            f = self.findings[self.idx] if self.findings else None
+            if "A" in b and f and f.get("has_fix"):
+                self.ticked[f["key"]] = not self.ticked.get(f["key"])
+            if "START" in b or "X" in b:
+                self.confirm_fix()
+            if "Y" in b:
+                push_screen(SupaDocUndoScreen())
+            if "B" in b:
+                self.mode = "home"
+        elif mode == "healthy":
+            if "Y" in b:
+                push_screen(SupaDocUndoScreen())
+            elif "A" in b or "B" in b:
+                self.mode = "home"
+        elif mode == "fixed":
+            if "A" in b:
+                self.start_scan()
+            elif "B" in b:
+                self.mode = "home"
+        elif mode == "failed":
+            if "A" in b or "B" in b:
+                self.mode = "home"
+        # fixing: no way out until it finishes, so a fix is never cut off
+
+    def confirm_fix(self):
+        chosen = [f for f in self.findings if f.get("has_fix") and self.ticked.get(f["key"])]
+        if not chosen:
+            return
+        lines = ["- " + f["title"] for f in chosen[:8]]
+        if len(chosen) > 8:
+            lines.append(f"… +{len(chosen) - 8}")
+        lines += ["", t("supadoc_fix_confirm_backup")]
+        if any(f.get("restart_es") for f in chosen):
+            lines.append(t("supadoc_fix_confirm_es"))
+        push_screen(ConfirmDialog(t("supadoc_fix_confirm").replace("{n}", str(len(chosen))), lines,
+                                  self.start_fix, lambda: None))
+
+    # ---------------------------------------------------------------- drawing
+    def draw(self):
+        draw_background(screen)
+        getattr(self, "draw_" + self.mode)()
+
+    def hero(self, top: int) -> pygame.Rect:
+        rect = pygame.Rect(S(48), top, W - S(96), S(132))
+        draw_tile(screen, rect, radius=S(18))
+        return rect
+
+    def draw_home(self):
+        f = UI_FONTS
+        top = supadoc_header(t("supadoc_home_sub"))
+        items = [("doctor", t("supadoc_checkup"), t("supadoc_checkup_desc").replace("{n}", str(self.total))),
+                 ("search", t("supadoc_logs"), t("supadoc_logs_desc")),
+                 ("update", t("supadoc_undo"), t("supadoc_undo_desc"))]
+        gap = S(24)
+        tw = (W - S(96) - 2 * gap) // 3
+        th = min(S(340), H - top - S(54) - S(60))
+        y = top + max(0, (H - S(54) - top - th) // 2 - S(20))
+        for i, (icon, title, desc) in enumerate(items):
+            r = pygame.Rect(S(48) + i * (tw + gap), y, tw, th)
+            sel = i == self.home_idx
+            touch_item(self, i, r, "home_idx")
+            draw_tile(screen, r, sel, radius=S(22))
+            c = (r.centerx, r.y + S(96))
+            pygame.draw.circle(screen, PANEL_DARK, c, S(60))
+            draw_icon(screen, icon, c, S(64), ACCENT if sel else ICON_IDLE)
+            img = f["hero"].render(fit_text(title, f["hero"], r.w - S(40)), True, FG)
+            screen.blit(img, img.get_rect(midtop=(r.centerx, c[1] + S(80))))
+            yy = c[1] + S(80) + f["hero"].get_height() + S(10)
+            for ln in wrap(desc, r.w - S(56), f["body"])[:3]:
+                img = f["body"].render(ln, True, MUTED)
+                screen.blit(img, img.get_rect(midtop=(r.centerx, yy)))
+                yy += f["body"].get_height() + S(2)
+        draw_footer(screen, f"A={t('hint_select')}|B={t('hint_return')}")
+
+    def draw_checking(self):
+        f = UI_FONTS
+        top = supadoc_header(t("supadoc_checking_machine"))
+        hero = self.hero(top)
+        done = sum(1 for c in self.checks if c["status"] in ("ok", "problem", "error"))
+        n = max(1, len(self.checks) or self.total)
+        c = (hero.x + S(70), hero.centery)
+        supadoc_ring(c, S(44), done / n, ACCENT, S(8))
+        pct = f["tile"].render(f"{int(100 * done / n)}%", True, FG)
+        screen.blit(pct, pct.get_rect(center=c))
+        running = next((x["name"] for x in self.checks if x["status"] == "running"), "")
+        title = t("supadoc_checking").replace("{name}", running) if running else t("supadoc_starting")
+        tx = hero.x + S(140)
+        draw_text(screen, fit_text(title, f["hero"], hero.right - tx - S(24)), f["hero"], FG, (tx, hero.y + S(28)))
+        sub = (t("supadoc_checking_sub").replace("{i}", str(done)).replace("{n}", str(n))
+               .replace("{p}", str(len(self.findings))))
+        draw_text(screen, fit_text(sub, f["body"], hero.right - tx - S(24)), f["body"], MUTED, (tx, hero.y + S(76)))
+        # one tile per check
+        gy = hero.bottom + S(24)
+        avail = H - S(54) - S(16) - gy
+        cols = 3
+        pitch = S(52)
+        while cols < 6 and ((len(self.checks) + cols - 1) // cols) * pitch > avail:
+            cols += 1
+        rows = max(1, (len(self.checks) + cols - 1) // cols)
+        pitch = min(pitch, avail // rows)
+        gap = S(14)
+        cw = (W - S(96) - gap * (cols - 1)) // cols
+        th = pitch - S(8)
+        font = f["body"] if cols <= 3 else f["small"]
+        for i, ck in enumerate(self.checks):
+            r = pygame.Rect(S(48) + (i % cols) * (cw + gap), gy + (i // cols) * pitch, cw, th)
+            st = ck["status"]
+            draw_tile(screen, r, st == "running", radius=S(10))
+            br = max(S(8), min(S(12), th // 3))
+            cc = (r.x + S(14) + br, r.centery)
+            if st == "ok":
+                draw_check_badge(screen, cc, br, SUCCESS)
+            elif st in ("problem", "error"):
+                pygame.draw.circle(screen, SUPADOC_WARN if st == "problem" else MUTED, cc, br)
+                e = f["small"].render("!", True, (30, 20, 10))
+                screen.blit(e, e.get_rect(center=cc))
+            elif st == "running":
+                draw_spinner(screen, cc, br, ACCENT)
+            else:
+                pygame.draw.circle(screen, TRACK, cc, br, max(2, S(2)))
+            name = ck["name"] or "…"
+            draw_text(screen, fit_text(name, font, r.right - cc[0] - br - S(24)), font,
+                      MUTED if st == "waiting" else FG, (cc[0] + br + S(12), r.centery - font.get_height() // 2))
+        draw_footer(screen, f"B={t('hint_cancel')}", status=t("supadoc_nothing_changed"))
+
+    def counts(self):
+        out = {"safe": 0, "review": 0, "info": 0}
+        for x in self.findings:
+            out[x.get("severity", "info")] = out.get(x.get("severity", "info"), 0) + 1
+        return out
+
+    def draw_results(self):
+        f = UI_FONTS
+        n_checks = len(self.checks) or self.total
+        bad_checks = sum(1 for c in self.checks if c["status"] == "problem")
+        errors = sum(1 for c in self.checks if c["status"] == "error")
+        top = supadoc_header(t("supadoc_checked").replace("{n}", str(n_checks)).replace("{time}", self.when))
+        hero = self.hero(top)
+        nf = len(self.findings)
+        c = (hero.x + S(70), hero.centery)
+        supadoc_ring(c, S(44), (n_checks - bad_checks) / max(1, n_checks), ACCENT, S(8))
+        num = f["display"].render(str(nf), True, FG)
+        screen.blit(num, num.get_rect(center=c))
+        tx = hero.x + S(140)
+        counts = self.counts()
+        pills_w = 3 * S(96) + 2 * S(10) + S(24)
+        text_w = hero.right - pills_w - tx - S(16)
+        title = t("supadoc_found_one") if nf == 1 else t("supadoc_found").replace("{n}", str(nf))
+        draw_text(screen, fit_text(title, f["hero"], text_w), f["hero"], FG, (tx, hero.y + S(28)))
+        sub = t("supadoc_found_sub").replace("{ok}", str(n_checks - bad_checks - errors)).replace("{n}", str(n_checks))
+        draw_text(screen, fit_text(sub, f["body"], text_w), f["body"], MUTED, (tx, hero.y + S(76)))
+        px = hero.right - S(24)
+        for sev in ("info", "review", "safe"):
+            label, color = supadoc_sev(sev)
+            label = label.split()[0]
+            px -= S(96)
+            r = pygame.Rect(px, hero.y + S(30), S(96), S(72))
+            pygame.draw.rect(screen, PANEL_DARK, r, border_radius=S(12))
+            v = f["hero"].render(str(counts.get(sev, 0)), True, color)
+            screen.blit(v, v.get_rect(midtop=(r.centerx, r.y + S(6))))
+            lab = f["small"].render(label, True, MUTED)
+            screen.blit(lab, lab.get_rect(midbottom=(r.centerx, r.bottom - S(6))))
+            px -= S(10)
+
+        # the problems, grouped by area, on the left
+        ly = hero.bottom + S(22)
+        bottom = H - S(54) - S(16)
+        lw = int((W - S(96)) * 0.58)
+        row_h, gap, head_h = S(60), S(8), S(28)
+        layout, y, area = [], 0, None   # (kind, index or area, y)
+        for i, x in enumerate(self.findings):
+            if x.get("area") != area:
+                area = x.get("area")
+                layout.append(("head", area, y))
+                y += head_h
+            layout.append(("row", i, y))
+            y += row_h + gap
+        sel_y = next(yy for kind, i, yy in layout if kind == "row" and i == self.idx)
+        view = bottom - ly
+        scroll = max(0, min(sel_y - view // 2, y - view)) if y > view else 0
+        clip = screen.get_clip()
+        screen.set_clip(pygame.Rect(S(40), ly - S(4), lw + S(16), view + S(8)))
+        for kind, i, yy in layout:
+            yy = ly + yy - scroll
+            if yy + row_h < ly - S(4) or yy > bottom:
+                continue
+            if kind == "head":
+                draw_text(screen, (i or "").upper(), f["small"], ACCENT, (S(54), yy + S(2)))
+                continue
+            x = self.findings[i]
+            sel = i == self.idx
+            r = pygame.Rect(S(48), yy, lw, row_h)
+            touch_item(self, i, r)
+            draw_tile(screen, r, sel, radius=S(12))
+            icon = SUPADOC_AREA_ICONS.get(x.get("area"), "toolbox")
+            draw_icon(screen, icon, (r.x + S(32), r.centery), S(28), ACCENT if sel else ICON_IDLE)
+            label, color = supadoc_sev(x.get("severity", "info"))
+            chip_w = f["small"].size(label)[0] + S(20)
+            right = r.right - S(16) - S(26) - S(14)
+            draw_chip(screen, label, f["small"], (right - chip_w, r.centery - f["small"].get_height() // 2 - S(4)),
+                      color, PANEL_DARK)
+            bc = (r.right - S(16) - S(13), r.centery)
+            if x.get("has_fix"):
+                if self.ticked.get(x["key"]):
+                    draw_check_badge(screen, bc, S(13), SUCCESS if sel else ACCENT)
+                else:
+                    pygame.draw.circle(screen, FG if sel else MUTED, bc, S(13), max(2, S(2)))
+            tx = r.x + S(62)
+            tw = right - chip_w - S(12) - tx
+            detail = supadoc_texts(x)[0].splitlines()
+            sub = detail[0] if detail else ""
+            draw_text(screen, fit_text(x["title"], f["tile"], tw), f["tile"], FG, (tx, r.y + S(7)))
+            draw_text(screen, fit_text(sub, f["small"], tw), f["small"], MUTED, (tx, r.y + S(34)))
+        screen.set_clip(clip)
+
+        # the selected problem in full, on the right
+        x = self.findings[self.idx]
+        panel = pygame.Rect(S(48) + lw + S(24), ly, W - S(48) - (S(48) + lw + S(24)), bottom - ly)
+        pygame.draw.rect(screen, FIELD, panel, border_radius=S(18))
+        x0, y = panel.x + S(26), panel.y + S(22)
+        pw = panel.w - S(52)
+        draw_text(screen, (x.get("area") or "").upper(), f["small"], ACCENT, (x0, y))
+        y += S(24)
+        for ln in wrap(x["title"], pw, f["hero"])[:2]:
+            draw_text(screen, ln, f["hero"], FG, (x0, y))
+            y += f["hero"].get_height() + S(2)
+        label, color = supadoc_sev(x.get("severity", "info"))
+        draw_chip(screen, label, f["small"], (x0, y + S(4)), color, CARD)
+        y += f["small"].get_height() + S(22)
+        bh = S(48)
+        btn_top = panel.bottom - S(20) - bh
+        detail_text, fix_text = supadoc_texts(x)
+        fix_lines = wrap(fix_text or t("supadoc_nothing_to_fix"), pw - S(36), f["body"])[:4]
+        box_h = S(40) + len(fix_lines) * (f["body"].get_height() + S(2)) + S(12)
+        box_top = btn_top - S(14) - box_h
+        lh = f["body"].get_height() + S(2)
+        # the description, in the smaller font if the body font would not fit
+        for font in (f["body"], f["small"]):
+            dl = [ln for raw in detail_text.splitlines() for ln in (wrap(raw, pw, font) or [""])]
+            dlh = font.get_height() + S(2)
+            if y + dlh * len(dl) <= box_top - S(8):
+                break
+        for ln in dl:
+            if y + dlh > box_top - S(8):
+                break
+            draw_text(screen, ln, font, TEXT_SOFT, (x0, y))
+            y += dlh
+        box = pygame.Rect(x0, box_top, pw, box_h)
+        pygame.draw.rect(screen, CARD, box, border_radius=S(12))
+        draw_text(screen, t("supadoc_what_fix_does"), f["small"], SUCCESS if x.get("has_fix") else MUTED,
+                  (box.x + S(18), box.y + S(12)))
+        yy = box.y + S(38)
+        for ln in fix_lines:
+            draw_text(screen, ln, f["body"], FG, (box.x + S(18), yy))
+            yy += lh
+        n_ticked = sum(1 for q in self.findings if q.get("has_fix") and self.ticked.get(q["key"]))
+        n_fixable = sum(1 for q in self.findings if q.get("has_fix"))
+        btn = pygame.Rect(x0, btn_top, pw, bh)
+        if n_ticked:
+            touch_action(self, btn, lambda: [pygame.event.Event(pygame.JOYBUTTONDOWN, button=BTN_START, joy=0)])
+            draw_action_button(btn, "START", t("supadoc_fix_ticked").replace("{n}", str(n_ticked)), True, centered=True)
+        elif n_fixable:
+            draw_action_button(btn, "A", t("supadoc_tick_some"), False, centered=True)
+        status = t("supadoc_ticked_status").replace("{n}", str(n_ticked)).replace("{m}", str(n_fixable)) \
+            if n_fixable else ""
+        if errors:
+            status = t("supadoc_errors").replace("{n}", str(errors))
+        hints = f"A={t('hint_tick')}|START={t('hint_fix')}|Y={t('supadoc_undo')}|B={t('hint_return')}" \
+            if n_fixable else f"Y={t('supadoc_undo')}|B={t('hint_return')}"
+        draw_footer(screen, hints, status=status)
+
+    def draw_healthy(self):
+        f = UI_FONTS
+        n = len(self.checks) or self.total
+        errors = sum(1 for c in self.checks if c["status"] == "error")
+        top = supadoc_header(t("supadoc_checked").replace("{n}", str(n)).replace("{time}", self.when))
+        card = pygame.Rect(0, 0, min(W - S(96), S(780)), S(440))
+        card.center = (W // 2, (top + H - S(54)) // 2)
+        draw_tile(screen, card, radius=S(22))
+        c = (card.centerx, card.y + S(118))
+        pygame.draw.circle(screen, PANEL_DARK, c, S(70))
+        supadoc_ring(c, S(70), 1.0, SUCCESS, S(10))
+        draw_icon(screen, "doctor", c, S(64), SUCCESS)
+        t1 = f["display"].render(t("supadoc_healthy"), True, FG)
+        screen.blit(t1, t1.get_rect(midtop=(card.centerx, c[1] + S(88))))
+        sub = t("supadoc_healthy_sub").replace("{ok}", str(n - errors)).replace("{n}", str(n))
+        yy = c[1] + S(88) + t1.get_height() + S(8)
+        for ln in wrap(sub, card.w - S(80), f["body"])[:2] + (
+                wrap(t("supadoc_errors").replace("{n}", str(errors)), card.w - S(80), f["small"])[:2] if errors else []):
+            img = f["body"].render(ln, True, MUTED)
+            screen.blit(img, img.get_rect(midtop=(card.centerx, yy)))
+            yy += f["body"].get_height() + S(2)
+        bw = S(240)
+        b1 = pygame.Rect(card.centerx - bw - S(8), card.bottom - S(76), bw, S(48))
+        b2 = pygame.Rect(card.centerx + S(8), card.bottom - S(76), bw, S(48))
+        touch_action(self, b1, lambda: [pygame.event.Event(pygame.JOYBUTTONDOWN, button=BTN_A, joy=0)])
+        touch_action(self, b2, lambda: [pygame.event.Event(pygame.JOYBUTTONDOWN, button=BTN_Y, joy=0)])
+        draw_action_button(b1, "A", t("supadoc_done"), True, centered=True)
+        draw_action_button(b2, "Y", t("supadoc_undo"), False, centered=True)
+        draw_footer(screen, f"A={t('supadoc_done')}|Y={t('supadoc_undo')}|B={t('hint_return')}")
+
+    def draw_fix_list(self, top: int):
+        f = UI_FONTS
+        y = top
+        for fx in self.fixes:
+            if y + S(56) > H - S(70):
+                break
+            r = pygame.Rect(S(48), y, W - S(96), S(56))
+            draw_tile(screen, r, fx["state"] == "running", radius=S(12))
+            cc = (r.x + S(32), r.centery)
+            if fx["state"] == "ok":
+                draw_check_badge(screen, cc, S(13), SUCCESS)
+            elif fx["state"] == "failed":
+                draw_cross_badge(screen, cc, S(13), (220, 90, 90))
+            elif fx["state"] == "running":
+                draw_spinner(screen, cc, S(13), ACCENT)
+            else:
+                pygame.draw.circle(screen, TRACK, cc, S(13), max(2, S(2)))
+            tx = r.x + S(62)
+            res = fx["result"].splitlines()[0] if fx["result"] else ""
+            rw = f["small"].size(res)[0] if res else 0
+            rw = min(rw, r.w // 2)
+            draw_text(screen, fit_text(fx["title"], f["tile"], r.right - tx - rw - S(40)), f["tile"], FG,
+                      (tx, r.centery - f["tile"].get_height() // 2))
+            if res:
+                color = (220, 90, 90) if fx["state"] == "failed" else MUTED
+                img = f["small"].render(fit_text(res, f["small"], rw), True, color)
+                screen.blit(img, (r.right - S(20) - img.get_width(), r.centery - img.get_height() // 2))
+            y += S(64)
+
+    def draw_fixing(self):
+        f = UI_FONTS
+        top = supadoc_header(t("supadoc_preparing"))
+        hero = self.hero(top)
+        done = sum(1 for x in self.fixes if x["state"] in ("ok", "failed"))
+        n = max(1, len(self.fixes))
+        c = (hero.x + S(70), hero.centery)
+        supadoc_ring(c, S(44), done / n, ACCENT, S(8))
+        draw_spinner(screen, c, S(20), ACCENT)
+        running = next((x["title"] for x in self.fixes if x["state"] == "running"), "")
+        title = t("supadoc_fixing").replace("{title}", running) if running else t("supadoc_preparing")
+        tx = hero.x + S(140)
+        draw_text(screen, fit_text(title, f["hero"], hero.right - tx - S(24)), f["hero"], FG, (tx, hero.y + S(28)))
+        sub = t("supadoc_fixing_sub").replace("{i}", str(done)).replace("{n}", str(n))
+        draw_text(screen, sub, f["body"], MUTED, (tx, hero.y + S(76)))
+        self.draw_fix_list(hero.bottom + S(22))
+        draw_footer(screen, "", status=t("supadoc_fix_confirm_backup"))
+
+    def draw_fixed(self):
+        f = UI_FONTS
+        top = supadoc_header(t("supadoc_done"))
+        hero = self.hero(top)
+        ok = sum(1 for x in self.fixes if x["state"] == "ok")
+        bad = len(self.fixes) - ok
+        c = (hero.x + S(70), hero.centery)
+        supadoc_ring(c, S(44), 1.0, SUCCESS if not bad else SUPADOC_WARN, S(8))
+        if bad:
+            draw_cross_badge(screen, c, S(22), (220, 90, 90))
+        else:
+            draw_check_badge(screen, c, S(22), SUCCESS)
+        tx = hero.x + S(140)
+        title = (t("supadoc_fixed_some").replace("{n}", str(ok)).replace("{f}", str(bad)) if bad
+                 else t("supadoc_fixed").replace("{n}", str(ok)))
+        draw_text(screen, title, f["hero"], FG, (tx, hero.y + S(28)))
+        if self.backup:
+            sub = t("supadoc_fixed_sub").replace("{dir}", self.backup)
+            draw_text(screen, fit_text(sub, f["body"], hero.right - tx - S(24)), f["body"], MUTED, (tx, hero.y + S(76)))
+        self.draw_fix_list(hero.bottom + S(22))
+        draw_footer(screen, f"A={t('supadoc_check_again')}|B={t('hint_return')}",
+                    status=t("supadoc_fixed_es") if self.restart_es else "")
+
+    def draw_failed(self):
+        f = UI_FONTS
+        top = supadoc_header("")
+        card = pygame.Rect(0, 0, min(W - S(96), S(780)), S(320))
+        card.center = (W // 2, (top + H - S(54)) // 2)
+        draw_tile(screen, card, radius=S(22))
+        c = (card.centerx, card.y + S(80))
+        draw_cross_badge(screen, c, S(36), (220, 90, 90))
+        img = f["hero"].render(t("supadoc_failed"), True, FG)
+        screen.blit(img, img.get_rect(midtop=(card.centerx, c[1] + S(52))))
+        yy = c[1] + S(52) + img.get_height() + S(10)
+        body = t("supadoc_failed_body") + (f" ({self.error[:120]})" if getattr(self, "error", "") else "")
+        for ln in wrap(body, card.w - S(80), f["body"])[:4]:
+            img = f["body"].render(ln, True, MUTED)
+            screen.blit(img, img.get_rect(midtop=(card.centerx, yy)))
+            yy += f["body"].get_height() + S(2)
+        draw_footer(screen, f"A={t('ok')}|B={t('hint_return')}")
+
+
+def supadoc_read_tail(path: str, max_bytes: int = 96 * 1024) -> List[str]:
+    """The end of a log, with lines that may hold passwords or keys hidden."""
+    try:
+        with open(path, "rb") as fh:
+            fh.seek(0, os.SEEK_END)
+            size = fh.tell()
+            fh.seek(max(0, size - max_bytes))
+            text = fh.read().decode("utf-8", "replace")
+    except OSError as e:
+        return [str(e)]
+    lines = text.replace("\r", "").replace("\t", "    ").split("\n")
+    if size > max_bytes:
+        lines = lines[1:]   # the first line is cut part-way
+    return ["••••" if SUPADOC_SECRET.search(ln) else ln for ln in lines]
+
+
+class SupaDocLogsScreen(BaseScreen):
+    """Grab logs: the logs developers ask for, grouped, with the end of the
+    selected one; X saves all of them in one file for the developers."""
+
+    def __init__(self):
+        self.logs: List[dict] = []
+        self.idx = 0
+        self.loading = True
+        self.saving = False
+        self.msgs: list = []
+        self.preview: Tuple[str, List[str]] = ("", [])
+        supadoc_run(["--logs"], self.msgs)
+
+    def update(self):
+        while self.msgs:
+            m = self.msgs.pop(0)
+            if m.get("t") == "logs":
+                self.logs = m.get("logs", [])
+                self.loading = False
+            elif m.get("t") == "bundle":
+                self.saving = False
+                if m.get("ok"):
+                    push_screen(InfoDialog(t("supadoc_saved"), [
+                        t("supadoc_saved_body").replace("{size}", m.get("size", "")).replace("{path}", m.get("path", "")),
+                        "", t("supadoc_saved_share").replace("{share}", m.get("share", "")),
+                        "", t("supadoc_saved_note")]))
+                else:
+                    push_screen(InfoDialog(t("supadoc_logs"), [m.get("error", "")]))
+            elif m.get("t") == "error":
+                self.loading = self.saving = False
+                push_screen(InfoDialog(t("supadoc_failed"), [t("supadoc_failed_body"), m.get("error", "")]))
+            elif m.get("t") == "exit":
+                self.loading = self.saving = False
+
+    def handle(self, events):
+        dx, dy = supadoc_nav(events)
+        b = supadoc_buttons(events)
+        if self.logs and dy:
+            self.idx = max(0, min(len(self.logs) - 1, self.idx + dy))
+        if "A" in b and self.logs:
+            push_screen(SupaDocLogView(self.logs[self.idx]))
+        if "X" in b or "START" in b:
+            if not self.saving and not self.loading:
+                self.saving = True
+                supadoc_run(["--bundle"], self.msgs)
+        if "B" in b and not self.saving:
+            pop_screen()
+
+    def draw(self):
+        f = UI_FONTS
+        draw_background(screen)
+        top = supadoc_header(t("supadoc_logs_sub"))
+        bottom = H - S(54) - S(16)
+        lw = int((W - S(96)) * 0.46)
+        if self.loading:
+            draw_spinner(screen, (W // 2, H // 2), S(28), ACCENT)
+            draw_footer(screen, f"B={t('hint_return')}")
+            return
+        if not self.logs:
+            img = f["hero"].render(t("supadoc_no_logs"), True, MUTED)
+            screen.blit(img, img.get_rect(center=(W // 2, H // 2)))
+            draw_footer(screen, f"B={t('hint_return')}")
+            return
+        # big button first, then the list
+        bh = S(52)
+        btn = pygame.Rect(S(48), top, lw, bh)
+        touch_action(self, btn, lambda: [pygame.event.Event(pygame.JOYBUTTONDOWN, button=BTN_X, joy=0)])
+        draw_action_button(btn, "X", t("supadoc_saving") if self.saving else t("supadoc_save_all"), True, centered=True)
+        ly = btn.bottom + S(18)
+        row_h, gap, head_h = S(56), S(6), S(28)
+        layout, y, group = [], 0, None
+        for i, lg in enumerate(self.logs):
+            if lg["group"] != group:
+                group = lg["group"]
+                layout.append(("head", group, y))
+                y += head_h
+            layout.append(("row", i, y))
+            y += row_h + gap
+        sel_y = next(yy for kind, i, yy in layout if kind == "row" and i == self.idx)
+        view = bottom - ly
+        scroll = max(0, min(sel_y - view // 2, y - view)) if y > view else 0
+        clip = screen.get_clip()
+        screen.set_clip(pygame.Rect(S(40), ly - S(4), lw + S(16), view + S(8)))
+        for kind, i, yy in layout:
+            yy = ly + yy - scroll
+            if yy + row_h < ly - S(4) or yy > bottom:
+                continue
+            if kind == "head":
+                draw_text(screen, i.upper(), f["small"], ACCENT, (S(54), yy + S(2)))
+                continue
+            lg = self.logs[i]
+            r = pygame.Rect(S(48), yy, lw, row_h)
+            touch_item(self, i, r)
+            right = f"{supadoc_size(lg['size'])} · {supadoc_ago(lg['mtime'])}"
+            draw_list_row(r, i == self.idx, lg["desc"], lg["path"], right_text=right)
+        screen.set_clip(clip)
+        # the end of the selected log
+        lg = self.logs[self.idx]
+        if self.preview[0] != lg["path"]:
+            self.preview = (lg["path"], supadoc_read_tail(lg["path"], 24 * 1024))
+        panel = pygame.Rect(S(48) + lw + S(24), top, W - S(96) - lw - S(24), bottom - top)
+        pygame.draw.rect(screen, FIELD, panel, border_radius=S(18))
+        x0 = panel.x + S(22)
+        draw_text(screen, fit_text(lg["name"], f["tile"], panel.w - S(44)), f["tile"], FG, (x0, panel.y + S(16)))
+        draw_text(screen, fit_text(lg["path"], f["small"], panel.w - S(44)), f["small"], MUTED,
+                  (x0, panel.y + S(16) + f["tile"].get_height()))
+        font = f["small"]
+        lh = font.get_height() + S(1)
+        ytop = panel.y + S(24) + f["tile"].get_height() + font.get_height() + S(8)
+        rows = max(1, (panel.bottom - S(16) - ytop) // lh)
+        lines = [ln for ln in self.preview[1] if ln.strip()][-rows:]
+        y = ytop
+        for ln in lines:
+            draw_text(screen, fit_text(ln, font, panel.w - S(44)), font, TEXT_SOFT, (x0, y))
+            y += lh
+        draw_footer(screen, f"A={t('supadoc_view')}|X={t('supadoc_save_all')}|B={t('hint_return')}",
+                    status=f"{len(self.logs)} logs")
+
+
+class SupaDocLogView(BaseScreen):
+    """One log, full screen, from its end; up/down scroll, LB/RB a page."""
+
+    def __init__(self, entry: dict):
+        self.entry = entry
+        self.lines = supadoc_read_tail(entry["path"])
+        self.wrapped: List[str] = []
+        self.width = 0
+        self.top = None   # first shown line; None: the end
+
+    def handle(self, events):
+        dx, dy = supadoc_nav(events)
+        b = supadoc_buttons(events)
+        page = getattr(self, "rows", 20)
+        step = dy * 3 + ("RB" in b) * page - ("LB" in b) * page + dx * page
+        if step and self.wrapped:
+            last = max(0, len(self.wrapped) - page)
+            cur = last if self.top is None else self.top
+            self.top = max(0, min(last, cur + step))
+        if "B" in b or "A" in b:
+            pop_screen()
+
+    def draw(self):
+        f = UI_FONTS
+        draw_background(screen)
+        top = supadoc_header(self.entry["path"])
+        panel = pygame.Rect(S(48), top, W - S(96), H - S(54) - S(16) - top)
+        pygame.draw.rect(screen, FIELD, panel, border_radius=S(18))
+        font = f["small"]
+        width = panel.w - S(44)
+        if width != self.width:
+            self.width = width
+            self.wrapped = []
+            for ln in self.lines:
+                self.wrapped.extend(wrap(ln, width, font) or [""])
+        lh = font.get_height() + S(1)
+        self.rows = max(1, (panel.h - S(32)) // lh)
+        last = max(0, len(self.wrapped) - self.rows)
+        first = last if self.top is None else min(self.top, last)
+        y = panel.y + S(16)
+        for ln in self.wrapped[first:first + self.rows]:
+            draw_text(screen, ln, font, TEXT_SOFT, (panel.x + S(22), y))
+            y += lh
+        pos = f"{min(len(self.wrapped), first + self.rows)} / {len(self.wrapped)}"
+        draw_footer(screen, f"LB={t('hint_page_up')}|RB={t('hint_page_down')}|B={t('hint_return')}", status=pos)
+
+
+class SupaDocUndoScreen(BaseScreen):
+    """Earlier runs of fixes; A puts one back as it was."""
+
+    def __init__(self):
+        self.runs: List[dict] = []
+        self.idx = 0
+        self.loading = True
+        self.msgs: list = []
+        supadoc_run(["--list-undo"], self.msgs)
+
+    def update(self):
+        while self.msgs:
+            m = self.msgs.pop(0)
+            if m.get("t") == "runs":
+                self.runs = m.get("runs", [])
+                self.idx = min(self.idx, max(0, len(self.runs) - 1))
+            elif m.get("t") == "undone":
+                lines = list(m.get("lines", []))
+                if m.get("note"):
+                    lines += ["", m["note"]]
+                push_screen(InfoDialog(t("supadoc_undone") if m.get("ok") else t("supadoc_undo"), lines))
+                self.loading = True
+                supadoc_run(["--list-undo"], self.msgs)
+            elif m.get("t") == "error":
+                push_screen(InfoDialog(t("supadoc_failed"), [t("supadoc_failed_body"), m.get("error", "")]))
+            elif m.get("t") == "exit":
+                self.loading = False
+
+    def handle(self, events):
+        dx, dy = supadoc_nav(events)
+        b = supadoc_buttons(events)
+        if self.runs and dy:
+            self.idx = max(0, min(len(self.runs) - 1, self.idx + dy))
+        if "A" in b and self.runs and not self.loading:
+            run = self.runs[self.idx]
+            lines = [run.get("label", run.get("stamp", ""))] + ["- " + str(x) for x in run.get("fixes", [])[:8]]
+
+            def go(stamp=run.get("stamp", "")):
+                self.loading = True
+                supadoc_run(["--undo", stamp], self.msgs)
+            push_screen(ConfirmDialog(t("supadoc_undo_confirm"), lines, go, lambda: None))
+        if "B" in b and not self.loading:
+            pop_screen()
+
+    def draw(self):
+        f = UI_FONTS
+        draw_background(screen)
+        top = supadoc_header(t("supadoc_undo_sub"))
+        if self.loading and not self.runs:
+            draw_spinner(screen, (W // 2, H // 2), S(28), ACCENT)
+        elif not self.runs:
+            img = f["hero"].render(t("supadoc_no_undo"), True, MUTED)
+            screen.blit(img, img.get_rect(center=(W // 2, H // 2)))
+        else:
+            pitch = S(76)
+            first, rows = list_window(len(self.runs), self.idx, top, pitch)
+            for n, i in enumerate(range(first, first + rows)):
+                run = self.runs[i]
+                r = pygame.Rect(S(48), top + n * pitch, W - S(96), pitch - S(10))
+                touch_item(self, i, r)
+                fixes = [str(x) for x in run.get("fixes", [])]
+                right = t("supadoc_fixes").replace("{n}", str(len(fixes)))
+                draw_list_row(r, i == self.idx, run.get("label", run.get("stamp", "")), ", ".join(fixes),
+                              right_text=right, icon="update")
+            if self.loading:
+                draw_spinner(screen, (W // 2, H - S(54) - S(48)), S(20), ACCENT)
+        hints = f"A={t('supadoc_undo')}|B={t('hint_return')}" if self.runs else f"B={t('hint_return')}"
+        draw_footer(screen, hints)
+
+
+def download_with_retries(download: str) -> str:
+    """Shell that runs a "curl ... <script>" into $TMPSCRIPT, trying up to 3
+    times. On some home networks GitHub drops many IPv6 connections, so the
+    last try uses IPv4. $TMPSCRIPT is empty when every try failed."""
+    if re.match(r"curl\s", download):
+        download = "curl $net " + download[len("curl"):].strip()
+    return (f"for net in '' '' -4; do {download} > \"$TMPSCRIPT\" && [ -s \"$TMPSCRIPT\" ] && break; "
+            f": > \"$TMPSCRIPT\"; sleep 2; done; ")
+
+
 class RunListScreen(BaseScreen):
     def __init__(self, jobs: List[Tuple[str, str]], title: str = None):
         self.jobs = jobs
@@ -5972,7 +7794,6 @@ class RunListScreen(BaseScreen):
                 # Save original stderr to fd9 before any script redirections can change fd2.
                 # This ensures __BUA_DIALOG__ markers always reach BUA's pipe even when
                 # scripts use fd-swapping patterns like '3>&1 1>&2 2>&3' or '2>&1 >/dev/tty'
-                # (as used by foclabroc's newswitch.sh for language/mode selection).
                 "exec 9>&2; "
                 "function dialog(){ "
                 "echo '[BUA] Dialog called with:' \"$@\" >&9; "
@@ -6021,7 +7842,7 @@ class RunListScreen(BaseScreen):
                 "    if [ \"$result\" = \"0\" ]; then return 0; else return 1; fi; "
                 "  elif [ \"$dtype\" = \"menu\" ] || [ \"$dtype\" = \"checklist\" ]; then "
                 # Echo result to both fd1 and fd2: fd1 handles normal $() capture,
-                # fd2 handles the swapped 3>&1 1>&2 2>&3 pattern used by foclabroc.
+                # fd2 handles the swapped 3>&1 1>&2 2>&3 pattern some scripts use.
                 "    if [ -n \"$result\" ]; then echo \"$result\"; echo \"$result\" >&2; return 0; else return 1; fi; "
                 "  else "
                 "    return 0; "
@@ -6110,32 +7931,46 @@ export PATH="$BUA_TMPBIN:$PATH"
 # Also provide a harmless desktop function for sourced scripts
 desktop() { echo "[BUA] Blocked desktop mode switch during installation"; return 0; }
 export -f desktop
+
+# There is no screen to clear in the app's log, and without TERM set "clear"
+# fails: installers that end with it would show as failed
+clear() { return 0; }
+export -f clear
 """
 
         # Add debug markers to track execution
         debug_start = f"echo '[BUA] Starting installation: {name}'; "
         debug_end = "; echo '[BUA] Installation finished'"
-        # Uninstall jobs end with the uninstaller's exit code, so a cancelled
-        # or failed uninstall is shown as failed and stays in the history
-        exit_rc = "; exit $bua_rc" if "(Uninstall)" in name else ""
+        # Jobs end with the script's exit code, so a refused, cancelled or
+        # failed install is shown as failed and not recorded as installed,
+        # and a failed uninstall stays in the history
+        exit_rc = "; exit $bua_rc"
         # Optional updater package: may add shell setup (never a different command)
         cmd, hook_wrap = run_wrap_install_hooks(name, cmd)
 
+        # "curl ... | sh" installers: downloaded the same way, then run by sh.
+        # Piped, a failed download would leave sh nothing to run, a success.
+        piped_sh = re.match(r"\s*curl\s[^|]*\|\s*sh(?:\s+-s)?(?:\s+--)?(?P<args>(?:\s[^|;&]*)?)$", cmd)
+
         # Special handling for curl | bash commands - inject wrappers into the piped script
-        if "curl" in cmd and "|" in cmd and "bash" in cmd:
+        if piped_sh or ("curl" in cmd and "|" in cmd and "bash" in cmd):
             # Download script to temp file, prepend wrappers, then execute
             # This ensures the dialog wrapper is available to the downloaded script
             parts = cmd.split("|", 1)
             if len(parts) == 2:
                 curl_part = parts[0].strip()
                 # Arguments for the script: curl ... | bash -s -- <args>
-                script_args = re.sub(r"^\s*bash(\s+-s)?(\s+--)?", "", parts[1]).strip()
+                script_args = (piped_sh.group("args") if piped_sh else
+                               re.sub(r"^\s*bash(\s+-s)?(\s+--)?", "", parts[1])).strip()
+                run_script = "sh" if piped_sh else "source"
                 wrapper_code = f"{dialog_wrap}{es_wrap}{overlay_wrap}{interactive_wrap}{system_wrap}{hook_wrap}"
                 cmd = (
                     f"{debug_start}"
                     f"TMPSCRIPT=$(mktemp); "
-                    f"{curl_part} > \"$TMPSCRIPT\"; "
-                    f"( {wrapper_code} source \"$TMPSCRIPT\" {script_args}); bua_rc=$?; "
+                    # A failed download fails the job (an empty script would "succeed")
+                    f"{download_with_retries(curl_part)}if [ -s \"$TMPSCRIPT\" ]; then "
+                    f"( {wrapper_code} {run_script} \"$TMPSCRIPT\" {script_args}); bua_rc=$?; "
+                    f"else echo '[BUA] Could not download the installer.'; bua_rc=1; fi; "
                     f"rm -f \"$TMPSCRIPT\""
                     f"{debug_end}{exit_rc}"
                 )
@@ -6147,18 +7982,35 @@ export -f desktop
         self.runner.run(cmd)
         self.started = True
 
+    def cancel(self):
+        """B: stop the running job and leave. The hooks still hear that it
+        ended, so the Updater puts back what the job dropped from the Ports
+        list (favorites, play counts)."""
+        running = self.started and not self.all_finished
+        self.runner.kill()
+        if running:
+            try:   # let it stop writing first
+                self.runner.proc.wait(timeout=2)
+            except Exception:
+                pass
+            run_hooks("job_finished", self.jobs[self.current][0], False)
+        pop_screen()
+
     def handle(self, events):
         for e in events:
             if e.type == pygame.QUIT:
                 clean_exit(0)
             if e.type == pygame.KEYDOWN:
                 if e.key == pygame.K_ESCAPE:
-                    self.runner.kill(); pop_screen(); return
+                    self.cancel(); return
+                if e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):  # Enter to continue
+                    if self.all_finished:
+                        pop_screen(); return
                 if e.key == pygame.K_x:  # X to toggle log view
                     self.show_log = not self.show_log
             if e.type == pygame.JOYBUTTONDOWN:
                 if e.button in (BTN_B, BTN_BACK):  # B/Back
-                    self.runner.kill(); pop_screen(); return
+                    self.cancel(); return
                 if e.button in (BTN_A, BTN_START):  # A/Start to continue
                     if self.all_finished:
                         pop_screen(); return
@@ -6256,7 +8108,7 @@ export -f desktop
                         app_name = job_name.replace(" (Uninstall)", "")
                         mark_uninstalled(app_name)
                 elif job_name != t("doctor"):
-                    # Regular install - mark as installed (BUA Doctor is a
+                    # Regular install - mark as installed (Supa Doc is a
                     # check-up run from the main screen, not an add-on)
                     mark_installed(job_name, success)
                 run_hooks("job_finished", job_name, success)
@@ -6271,6 +8123,12 @@ export -f desktop
                     # Look for URLs in the last 20 lines of output
                     url_lines = []
                     for line in self.runner.lines[-20:]:
+                        # BUA's own log lines don't count: its dialog shim
+                        # logs each dialog it shows ("[BUA] Dialog called
+                        # with: ..."), and a link in a dialog was already
+                        # shown in that dialog.
+                        if line.lstrip().startswith("[BUA]"):
+                            continue
                         # Detect http/https URLs
                         if "http://" in line or "https://" in line:
                             url_lines.append(line.strip())
@@ -7852,7 +9710,7 @@ def pop_screen():
 
 
 def main():
-    push_screen(DashboardScreen())
+    push_screen(LauncherScreen())
 
     # Check for controller mapping before showing changelog
     if not _apply_saved_button_map_if_any():
@@ -8177,15 +10035,22 @@ def setup_window_rules():
     threading.Thread(target=worker, daemon=True).start()
 
 def setup_custom_service_handler():
-    """Check if custom_service_handler exists, download if missing, and enable it."""
+    """Download custom_service_handler when it is missing or older than v2,
+    switch it on and let it link custom.sh to custom_service (see the
+    handler's own comments)."""
     SERVICE_FILE = "/userdata/system/services/custom_service_handler"
     SERVICE_URL = "https://raw.githubusercontent.com/KevoBato/sbua/main/app/custom_service_handler"
+    VERSION_TAG = "# BUA custom_service_handler v2"
 
     try:
-        # Check if service file already exists
+        # Already the current handler
         if os.path.exists(SERVICE_FILE):
-            print("[BUA] custom_service_handler already exists")
-            return
+            try:
+                with open(SERVICE_FILE, "r", encoding="utf-8", errors="replace") as f:
+                    if VERSION_TAG in f.read():
+                        return
+            except OSError:
+                pass
 
         print("[BUA] Downloading custom_service_handler...")
 
@@ -8206,13 +10071,14 @@ def setup_custom_service_handler():
 
         print("[BUA] custom_service_handler downloaded successfully")
 
-        # Enable and start the service
+        # Enable it, then link custom.sh to custom_service now. "migrate"
+        # runs no boot lines: they already ran at this boot.
         subprocess.run(["batocera-services", "enable", "custom_service_handler"],
                       check=False, timeout=10, capture_output=True)
-        subprocess.run(["batocera-services", "start", "custom_service_handler"],
-                      check=False, timeout=10, capture_output=True)
+        subprocess.run(["bash", SERVICE_FILE, "migrate"],
+                      check=False, timeout=30, capture_output=True)
 
-        print("[BUA] custom_service_handler enabled and started")
+        print("[BUA] custom_service_handler enabled; custom.sh linked to custom_service")
 
     except Exception as e:
         print(f"[BUA] Could not setup custom_service_handler: {e}")
@@ -8336,99 +10202,116 @@ def check_symlink_manager_and_warn():
         clock.tick(60)
 
 # ------------------------------
-# Optional updater package
+# Updater (runs from SBUA's main branch)
 # ------------------------------
-# The BUA updater package (installed by install_x86_new.sh from a release
-# asset) adds the version-aware Updater screen. It is loaded into this
-# module and registers functions here; BUA runs unchanged without it.
-UPDATER_PACKAGE = "/userdata/system/add-ons/bua/updater/bua_updater_overlay.py"
-# Keep these in step with BUA_UPDATER_URL / BUA_UPDATER_SHA256 in
-# install_x86_new.sh. BUA keeps the installed package on this release.
-# The package is BUA's release (SBUA has none) and is shared with BUA in
-# add-ons/bua/updater: while BUA is installed, BUA keeps it current and SBUA
-# leaves it alone.
-UPDATER_PACKAGE_URL = (
-    "https://github.com/batocera-unofficial-addons/batocera-unofficial-addons"
-    "/releases/download/updater-v3/bua-updater-x86_64.tar.gz"
-)
-UPDATER_PACKAGE_SHA256 = "a1d3100300328dfdaa46f9bdf91c90a3540cf8bb69a0f1eb5f786c68d28b565f"
-UPDATER_PACKAGE_MARKER = ".package-sha256"
+# The version-aware Updater lives in app/updater/ in this repo and runs
+# straight from main, the way this file does. At start BUA downloads the
+# files app/updater/files.json lists into a temporary folder, deleted when
+# BUA exits, and runs bua_updater_overlay.py from it. Nothing is installed
+# or kept on the box: boxes run exactly what was reviewed on main.
+UPDATER_BASE_URL = f"{BUA_BASE_URL}/app/updater"
+UPDATER_DIR = ""          # this run's temporary folder, once loaded
+UPDATER_LOADED = False
+UPDATER_LOAD_ERROR = ""   # why the Updater couldn't be loaded, if it couldn't
+_UPDATER_PATH = re.compile(r"[A-Za-z0-9_+.-]+(?:/[A-Za-z0-9_+.-]+)*")
+_UPDATER_MAX_BYTES = 4 * 1024 * 1024
 
 
-def update_updater_package(
-    url: str = UPDATER_PACKAGE_URL,
-    sha256: str = UPDATER_PACKAGE_SHA256,
-    package_dir: str = os.path.dirname(UPDATER_PACKAGE),
-) -> bool:
-    """Install the pinned updater package when the installed one differs.
+def _check_updater_path(relative: str):
+    if not _UPDATER_PATH.fullmatch(relative) or ".." in relative.split("/"):
+        raise ValueError(f"unsafe updater path: {relative}")
 
-    Downloads it only when the recorded hash differs, checks it against
-    the pinned SHA256, extracts regular files under updater/ only, and
-    swaps it in, keeping the old copy until the new one is in place. If
-    anything fails, BUA keeps the package it has (or runs without one).
-    Returns True when a new package was installed.
-    """
-    if os.path.exists("/userdata/roms/ports/bua.sh"):
-        return False  # BUA's to keep current
-    marker = os.path.join(package_dir, UPDATER_PACKAGE_MARKER)
-    try:
-        with open(marker, encoding="utf-8") as fh:
-            if fh.read().strip() == sha256:
-                return False
-    except OSError:
-        pass
-    import shutil
-    import tarfile
-    import tempfile
 
-    parent = os.path.dirname(package_dir)
-    previous = package_dir + ".previous"
-    try:
-        os.makedirs(parent, exist_ok=True)
-        tmp = tempfile.mkdtemp(prefix=".bua-updater-", dir=parent)
-    except OSError as exc:
-        print(f"[BUA] Updater package not updated: {exc}")
-        return False
-    try:
-        archive = os.path.join(tmp, "updater.tar.gz")
-        with urllib.request.urlopen(url, timeout=15) as resp, open(archive, "wb") as out:
-            shutil.copyfileobj(resp, out)
-        digest = hashlib.sha256()
-        with open(archive, "rb") as fh:
-            for block in iter(lambda: fh.read(1 << 20), b""):
-                digest.update(block)
-        if digest.hexdigest() != sha256:
-            raise ValueError("checksum mismatch")
-        extract = os.path.join(tmp, "x")
-        with tarfile.open(archive) as tar:
-            for member in tar.getmembers():
-                parts = member.name.split("/")
-                if (parts[0] != "updater" or member.name.startswith("/") or ".." in parts
-                        or not (member.isfile() or member.isdir())):
-                    raise ValueError(f"unsafe entry: {member.name}")
-            tar.extractall(extract)
-        with open(os.path.join(extract, "updater", UPDATER_PACKAGE_MARKER), "w", encoding="utf-8") as fh:
-            fh.write(sha256 + "\n")
-        shutil.rmtree(previous, ignore_errors=True)
-        if os.path.isdir(package_dir):
-            os.rename(package_dir, previous)
+# Waits before the second and third try of an Updater download. GitHub often
+# resets one connection out of many on Wi-Fi, and the Updater makes about 15
+# at each start: without retrying, one reset meant no Updater.
+UPDATER_RETRY_WAITS = (1, 2)
+
+
+def updater_read_url(url: str, max_bytes: int, timeout: float = 10) -> bytes:
+    """GET url, at most max_bytes, tried up to 3 times. On some home networks
+    GitHub drops many IPv6 connections, so the last try uses IPv4 (as
+    download_with_retries does). A 4xx answer or a file that is too large is
+    not tried again: those don't fix themselves."""
+    name = url.rsplit("/", 1)[-1]
+    waits = (0,) + UPDATER_RETRY_WAITS
+    for attempt, wait in enumerate(waits, 1):
+        if wait:
+            time.sleep(wait)
         try:
-            os.rename(os.path.join(extract, "updater"), package_dir)
-        except OSError:
-            if os.path.isdir(previous) and not os.path.exists(package_dir):
-                os.rename(previous, package_dir)
-            raise
-        shutil.rmtree(previous, ignore_errors=True)
-        setup = os.path.join(package_dir, "install.py")
-        if os.path.isfile(setup):
-            subprocess.run([sys.executable, setup], timeout=120, check=False)
-        print("[BUA] Updater package updated.")
-        return True
-    except Exception as exc:
-        print(f"[BUA] Updater package not updated: {exc}")
-        return False
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+            request = urllib.request.Request(
+                url, headers={"User-Agent": "BUA-Updater", "Cache-Control": "no-cache"})
+            open_url = _open_ipv4 if attempt == len(waits) else urllib.request.urlopen
+            with open_url(request, timeout=timeout) as response:
+                data = response.read(max_bytes + 1)
+        except Exception as exc:
+            permanent = isinstance(exc, urllib.error.HTTPError) and exc.code < 500
+            if permanent or attempt == len(waits):
+                raise
+            print(f"[BUA] {name}: {exc}; trying again")
+            continue
+        if len(data) > max_bytes:
+            raise ValueError(f"{name} is too large")
+        return data
+    raise AssertionError("unreachable")
+
+
+def _updater_fetch(relative: str, timeout: float = 10) -> bytes:
+    """One file of app/updater/ from main."""
+    _check_updater_path(relative)
+    return updater_read_url(f"{UPDATER_BASE_URL}/{relative}", _UPDATER_MAX_BYTES, timeout)
+
+
+def _updater_write(base: str, relative: str, data: bytes) -> str:
+    path = os.path.join(base, *relative.split("/"))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".part", "wb") as fh:
+        fh.write(data)
+    os.replace(path + ".part", path)
+    return path
+
+
+def updater_fetch_file(relative: str) -> str:
+    """Download one file of app/updater/ into this run's folder, unless it's
+    already there, and return its path."""
+    _check_updater_path(relative)
+    if not UPDATER_DIR:
+        raise RuntimeError("the Updater isn't loaded")
+    path = os.path.join(UPDATER_DIR, *relative.split("/"))
+    if os.path.isfile(path):
+        return path
+    return _updater_write(UPDATER_DIR, relative, _updater_fetch(relative))
+
+
+def _remove_updater_dir():
+    if UPDATER_DIR:
+        shutil.rmtree(UPDATER_DIR, ignore_errors=True)
+
+
+atexit.register(_remove_updater_dir)
+
+# Standard library functions the updater package must not replace. It runs
+# inside BUA, so a replacement would change every download and command BUA
+# makes, not just the updater's (a GitHub answer cache once hid a newly
+# added logo for hours). Their originals are saved here, before the package
+# loads, and put back after it loads and after each of its hooks runs.
+PROTECTED_STDLIB = (
+    (urllib.request, ("urlopen", "urlretrieve", "build_opener", "install_opener", "OpenerDirector")),
+    (subprocess, ("run", "Popen", "call", "check_call", "check_output")),
+    (os, ("system", "popen")),
+)
+_STDLIB_ORIGINALS = {(module, attr): getattr(module, attr)
+                     for module, attrs in PROTECTED_STDLIB for attr in attrs
+                     if hasattr(module, attr)}
+
+
+def restore_stdlib(context: str):
+    """Put back any protected function the updater package replaced."""
+    for (module, attr), original in _STDLIB_ORIGINALS.items():
+        if getattr(module, attr, None) is not original:
+            setattr(module, attr, original)
+            print(f"[BUA] Updater package replaced {module.__name__}.{attr} ({context}); put back")
+
 
 BUA_HOOKS = {"wrap_install": [], "job_finished": [], "startup": []}
 
@@ -8439,6 +10322,8 @@ def run_hooks(event: str, *args):
             hook(*args)
         except Exception as exc:
             print(f"[BUA] {event} hook failed: {exc}")
+        finally:
+            restore_stdlib(f"{event} hook")
 
 
 def run_wrap_install_hooks(name: str, cmd: str):
@@ -8460,27 +10345,87 @@ def run_wrap_install_hooks(name: str, cmd: str):
                 print(f"[BUA] Kept {name}'s own installer; a hook wanted: {wrapped[:120]}")
         except Exception as exc:
             print(f"[BUA] wrap_install hook failed: {exc}")
+        finally:
+            restore_stdlib("wrap_install hook")
     return cmd, extra
 
 
-def load_updater_package(path: str = UPDATER_PACKAGE) -> bool:
-    """Load the updater package if it is installed. If it fails to load,
-    everything it changed is put back."""
-    if not os.path.isfile(path):
-        return False
+# What the installed updater package (updater-v1 to v4) left on boxes.
+# Nothing uses it once the Updater runs from main.
+OLD_UPDATER_LEFTOVERS = (
+    "/userdata/system/add-ons/bua/updater",
+    "/userdata/system/add-ons/bua/updater.previous",
+    "/userdata/system/add-ons/bua/.updater-cache/github-api",
+    "/userdata/system/add-ons/bua/.updater-cache/update-catalog.json",
+    # The hashes of the previous Switch pack, which the Updater checked
+    "/userdata/system/add-ons/bua/.updater-cache/switch-component-assets.json",
+    "/userdata/system/add-ons/bua/.bua-updater-failed",
+)
+
+
+def _remove_old_updater_package():
+    # add-ons/bua is BUA's: while BUA is installed, its own cleanup removes
+    # these, and SBUA leaves BUA's files alone
+    if os.path.exists("/userdata/roms/ports/bua.sh"):
+        return
+    for path in OLD_UPDATER_LEFTOVERS:
+        try:
+            if os.path.isdir(path) and not os.path.islink(path):
+                shutil.rmtree(path)
+            elif os.path.lexists(path):
+                os.remove(path)
+            else:
+                continue
+            print(f"[BUA] Removed the old updater package's {path}")
+        except OSError as exc:
+            print(f"[BUA] Could not remove {path}: {exc}")
+
+
+def load_updater_package() -> bool:
+    """Download the Updater from main (app/updater/files.json) and load it.
+    If that fails, everything it changed is put back and UPDATER_LOAD_ERROR
+    says why; the Updater menu then tries again. Standard library functions
+    it replaces (PROTECTED_STDLIB) are put back either way."""
+    global UPDATER_DIR, UPDATER_LOADED, UPDATER_LOAD_ERROR
+    if UPDATER_LOADED:
+        return True
+    import tempfile
     saved = dict(globals())
     saved_hooks = {k: list(v) for k, v in BUA_HOOKS.items()}
+    work = tempfile.mkdtemp(prefix="bua-updater-")
     try:
-        with open(path, encoding="utf-8") as fh:
-            code = compile(fh.read(), path, "exec")
+        listing = json.loads(_updater_fetch("files.json").decode("utf-8"))
+        files = listing.get("files") if isinstance(listing, dict) else None
+        if not isinstance(files, list) or "bua_updater_overlay.py" not in files:
+            raise ValueError("app/updater/files.json lists no updater")
+        # Downloaded side by side: one after another they took 7-10 s,
+        # and BUA's start waited for them. The Updater itself is still
+        # loaded here, before BUA starts, so its hooks are in place for
+        # every install.
+        from concurrent.futures import ThreadPoolExecutor
+        names = [str(relative) for relative in files]
+        with ThreadPoolExecutor(max_workers=min(8, len(names))) as pool:
+            for relative, data in zip(names, pool.map(_updater_fetch, names)):
+                _updater_write(work, relative, data)
+        with open(os.path.join(work, "bua_updater_overlay.py"), encoding="utf-8") as fh:
+            code = compile(fh.read(), f"{UPDATER_BASE_URL}/bua_updater_overlay.py", "exec")
+        UPDATER_DIR = work
         exec(code, globals())
     except Exception as exc:
-        print(f"[BUA] Updater package not loaded: {exc}")
+        print(f"[BUA] Updater not loaded: {exc}")
         globals().clear()
         globals().update(saved)
         BUA_HOOKS.clear()
         BUA_HOOKS.update(saved_hooks)
+        restore_stdlib("failed load")
+        shutil.rmtree(work, ignore_errors=True)
+        UPDATER_DIR = ""
+        UPDATER_LOAD_ERROR = str(exc) or exc.__class__.__name__
         return False
+    UPDATER_LOADED = True
+    UPDATER_LOAD_ERROR = ""
+    _remove_old_updater_package()
+    restore_stdlib("load")
     run_hooks("startup")
     return True
 
@@ -8489,7 +10434,6 @@ if __name__ == "__main__":
     try:
         # Run live update block before anything else
         live_update_block()
-        update_updater_package()
         load_updater_package()
 
         play_splash_and_load()

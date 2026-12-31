@@ -18,6 +18,12 @@ if [ -f "$DIR/kodi-enabled-before" ]; then
 fi
 
 rm -rf "$DIR"
+# The shared menu text helper goes too once no add-on uses it.
+LABELS=/userdata/system/add-ons/esmenulabels
+if [ -d "$LABELS" ] && [ -z "$(ls -A "$LABELS/labels.d" 2>/dev/null)" ]; then
+    python3 -B "$LABELS/esmenulabels.py" remove >/dev/null 2>&1
+    rm -rf "$LABELS"
+fi
 rm -f /userdata/system/logs/stremiomenu.log
 
 echo "Stremio menu entry removed. Restart EmulationStation or reboot to see KODI MEDIA CENTER again."

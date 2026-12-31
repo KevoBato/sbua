@@ -21,7 +21,8 @@ arch=$(uname -m)
 
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
-    appimage_url="${REPO_BASE_URL}/${AMD_SUFFIX}"
+    # The full address, so BUA's Updater can check this file for updates
+    appimage_url="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/vlc.AppImage"
 else
     dialog --title "$APP_NAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1
@@ -92,10 +93,13 @@ curl http://127.0.0.1:1234/reloadgames
 echo "Downloading $APP_NAME logo..."
 curl -L -o "$LOGO_PATH" "$LOGO_URL"
 echo "Adding logo to $APP_NAME entry in gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
-  -s "/gameList/game[last()]" -t elem -n "path" -v "./${APP_NAME}.sh" \
-  -s "/gameList/game[last()]" -t elem -n "name" -v "$APP_NAME" \
-  -s "/gameList/game[last()]" -t elem -n "image" -v "./images/${APP_NAME,,}-logo.jpg" \
+# One entry only: a reinstall or update keeps the one that is there (with its
+# favorite and play time) and removes extra copies older installers added
+xmlstarlet ed -d "/gameList/game[path='./${APP_NAME}.sh'][position()>1]" \
+  -s "/gameList[not(game[path='./${APP_NAME}.sh'])]" -t elem -n "game" -v "" \
+  -s "/gameList/game[last()][not(path)]" -t elem -n "path" -v "./${APP_NAME}.sh" \
+  -s "/gameList/game[path='./${APP_NAME}.sh'][not(name)]" -t elem -n "name" -v "$APP_NAME" \
+  -s "/gameList/game[path='./${APP_NAME}.sh'][not(image)]" -t elem -n "image" -v "./images/${APP_NAME,,}-logo.jpg" \
   "$GAME_LIST" > "$GAME_LIST.tmp" && mv "$GAME_LIST.tmp" "$GAME_LIST"
 curl http://127.0.0.1:1234/reloadgames
 #!/bin/bash

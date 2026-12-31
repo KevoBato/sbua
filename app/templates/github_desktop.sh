@@ -48,6 +48,13 @@ fi
 chmod a+x "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage"
 echo "$APP_NAME AppImage downloaded and marked as executable."
 
+# Tell BUA's Updater which release was installed (only when BUA runs this
+# installer with its updater package; otherwise bua_register isn't defined).
+release_tag=$(echo "$appimage_url" | sed -n 's#.*/releases/download/\([^/]*\)/.*#\1#p')
+if [ -n "$release_tag" ] && declare -F bua_register >/dev/null 2>&1; then
+    bua_register "$release_tag" "github_release" "${REPO%%/*}" "${REPO#*/}" "custom" "" "" "" "$release_tag"
+fi
+
 # Step 2.5: Download the application icon
 echo "Downloading $APP_NAME icon..."
 wget -q --show-progress -O "$ADDONS_DIR/${APP_NAME,,}/extra/${APP_NAME,,}-icon.png" "$ICON_URL"
@@ -91,13 +98,12 @@ fi
 EOF
 chmod +x "${APP_CONFIG_DIR}/restore_desktop_entry.sh"
 
-# Add to startup
+# Add to startup. Add the line, never overwrite custom.sh: it holds every
+# add-on's boot lines (on Batocera 43+ it links to services/custom_service).
 echo "Adding desktop entry restore script to startup..."
-cat <<EOF > "$CUSTOM_SCRIPT"
-#!/bin/bash
-# Restore $APP_NAME desktop entry at startup
-bash "${APP_CONFIG_DIR}/restore_desktop_entry.sh" &
-EOF
+RESTORE_LINE="bash \"${APP_CONFIG_DIR}/restore_desktop_entry.sh\" &"
+[ -f "$CUSTOM_SCRIPT" ] || echo "#!/bin/bash" > "$CUSTOM_SCRIPT"
+grep -qxF "$RESTORE_LINE" "$CUSTOM_SCRIPT" || echo "$RESTORE_LINE" >> "$CUSTOM_SCRIPT"
 chmod +x "$CUSTOM_SCRIPT"
 
 echo "$APP_NAME desktop entry creation complete."

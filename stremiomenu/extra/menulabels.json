@@ -1,0 +1,10 @@
+{
+ "labels": {
+  "KODI MEDIA CENTER": "STREMIO",
+  "KODI SETTINGS": "STREMIO SETTINGS",
+  "ENABLE KODI": "ENABLE STREMIO",
+  "LAUNCH KODI AT BOOT": "LAUNCH STREMIO AT BOOT"
+ },
+ "replace": {"KODI": "STREMIO", "Kodi": "Stremio"},
+ "always": ["KODI MEDIA CENTER"]
+}

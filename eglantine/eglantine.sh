@@ -1,16 +1,42 @@
 #!/bin/bash
-# Installer for Eglantine, an experimental Switch 2 emulator (the PokeDinner
-# fork of Eden). Installs the latest Linux AppImage to
-# /userdata/system/add-ons/eglantine and adds a Nintendo Switch 2 system to
-# EmulationStation (Hotkey+Start exits), with the emulator's main settings in
-# ES's per-game and system settings. The emulator's own window opens from the
-# "Eglantine (emulator)" entry in that list and from F1 > Applications.
-# Games go in /userdata/roms/switch2, one folder per game named "<Game>.sw2"
-# holding the dump (base/exefs/main, base/romfs, ...).
+# Installer for SBUA's Switch 2 emulators: Eglantine (the main Switch 2
+# emulator) and Lichii (a fork of it with its own game fixes). No questions:
+# it installs both, and running it again updates them.
+#
+# Installs each one's latest Linux AppImage to /userdata/system/add-ons/eglantine
+# and adds a Nintendo Switch 2 system to EmulationStation, set up like
+# Batocera's own emulators:
+# - Eglantine runs games by default; pick Lichii for a game (or the whole
+#   system) under Emulator in ES's game or system settings. Each one's
+#   main settings are in those menus too.
+# - Hotkey+Start closes the game.
+# - Each emulator's own window opens from F1 > Applications ("Eglantine
+#   (Switch 2)", ...): what you change there (settings, controllers) is what
+#   your games use. Controllers come from ES until you change them there
+#   (CONTROLS > CONTROLLER MAPPING in ES's Switch 2 settings).
+# - Keys and firmware, shared by both, in /userdata/bios/switch2 (keys/,
+#   nand-system/); saves, shared too, in /userdata/saves/switch2; each
+#   emulator's data (updates, DLC, ...) in /userdata/saves/switch2/<emulator>
+#   and its settings in /userdata/system/configs/<emulator>.
+# - Games go in /userdata/roms/switch2: a folder per game named "<Game>.sw2"
+#   holding the dump (base/exefs/main, base/romfs, ...), or a .nup (NX Package)
+#   or .nx (NX archive) file. Eglantine can't open .nx, so those start in
+#   Lichii when Eglantine is picked.
+# The Switch 2 list in ES holds only your games: the emulators open from F1.
+#
+# Earlier versions kept each emulator's settings and data in ~/.config and
+# ~/.local/share, and had "(emulator)" entries in the Switch 2 list: the
+# installer moves the folders (extra/eglantine_config.py --setup) and removes
+# the entries.
+#
 # Batocera 44 replaced configgen/emulatorlauncher with batocera-launch, which
 # finds emulators through Python entry points, so the installer reads the
 # Batocera version and installs the matching launcher.
-# Optional: EGLANTINE_URL=<direct .AppImage link> to install a specific build.
+# Orchid, a third emulator earlier versions installed, is gone from GitHub: the
+# installer removes it (its saves and settings are kept) and moves games set to
+# it to Lichii.
+# Optional: EGLANTINE_URL, LICHII_URL=<direct .AppImage link> to install a
+# specific build of one of them.
 
 # Variables
 install_dir="/userdata/system/add-ons/eglantine"
@@ -19,13 +45,26 @@ rom_dir="/userdata/roms/switch2"
 batocera_conf="/userdata/system/batocera.conf"
 # Python's per-user site-packages, as seen by EmulationStation (HOME=/userdata/system)
 user_site=$(HOME=/userdata/system python3 -c 'import site; print(site.getusersitepackages())')
-base_url="https://github.com/KevoBato/sbua/raw/main/eglantine"
-bua_url="https://github.com/KevoBato/sbua/raw/main/app"
-releases_api="https://git.eden-emu.dev/api/v1/repos/Franseven/PokeDinner-a-Eglantine-Fork/releases?limit=15"
+base_url="${SWITCH2_BASE_URL:-https://github.com/KevoBato/sbua/raw/main/eglantine}"
+app_url="${SBUA_APP_URL:-https://github.com/KevoBato/sbua/raw/main/app}"
+# Switch 2 logo from Batocera's own theme (Carbon), which has it since after
+# Batocera 44: linked at a fixed commit, not copied here
+logo_url="https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/65bbd5a0fc8bb7c65de029a7f676635c2caaebd3/art/logos/switch2.svg"
+
+# The emulators: id, name, GitHub repo, and the name of its Linux x86_64
+# AppImage in a release (a regular expression)
+EMULATORS=(eglantine lichii)
+declare -A NAME=([eglantine]="Eglantine" [lichii]="Lichii")
+declare -A REPO=([eglantine]="Eglantine-Community/Eglantine" [lichii]="zortos293/Lichii")
+declare -A ASSET=(
+    [eglantine]='eglantine[^/"]*linux-x86_64\.AppImage'   # the version is in the name since 1.2.0
+    [lichii]='lichii-linux-x86_64\.AppImage'
+)
+declare -A URL_OVERRIDE=([eglantine]="${EGLANTINE_URL:-}" [lichii]="${LICHII_URL:-}")
 
 fail() {
     echo "$1"
-    rm -f "$install_dir/eglantine.AppImage.tmp"
+    rm -f "$install_dir"/*.AppImage.tmp
     exit 1
 }
 
@@ -39,8 +78,93 @@ set_conf() {
     fi
 }
 
+# latest_appimage <id>: the download link of the emulator's Linux AppImage in
+# its latest release. Read from GitHub's web pages, not its API (60 requests
+# an hour without a token, shared by everyone behind the same address).
+latest_appimage() {
+    local id="$1" repo latest tag path
+    latest=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/${REPO[$1]}/releases/latest")
+    tag=$(echo "$latest" | sed -n 's|.*/releases/tag/||p')
+    # The repo the redirect ends at (GitHub follows a repo that has moved)
+    repo=$(echo "$latest" | sed -n 's|^https://github.com/\([^/]*/[^/]*\)/releases/tag/.*|\1|p')
+    [ -n "$tag" ] && [ -n "$repo" ] || return 1
+    path=$(curl -fsSL "https://github.com/$repo/releases/expanded_assets/$tag" \
+        | grep -oE "/$repo/releases/download/[^\"]*/${ASSET[$id]}\"" | head -n1 | tr -d '"')
+    [ -n "$path" ] || return 1
+    echo "https://github.com$path"
+}
+
+# install_appimage <id>: download the latest AppImage unless it is the one
+# installed, keeping the one installed until the new one is complete
+install_appimage() {
+    local id="$1" url version file="$install_dir/$1.AppImage"
+    url="${URL_OVERRIDE[$id]}"
+    [ -n "$url" ] || url=$(latest_appimage "$id")
+    if [ -z "$url" ]; then
+        echo "Could not find ${NAME[$id]}'s latest Linux AppImage on github.com/${REPO[$id]}."
+        return 1
+    fi
+    # The release's tag and file name tell the builds apart (earlier versions
+    # wrote the file name only)
+    version=$(echo "$url" | sed -n 's|.*/releases/download/||p')
+    [ -n "$version" ] || version=$(basename "$url")
+    if [ -x "$file" ] && [ "$(cat "$install_dir/$id.version" 2>/dev/null)" = "$version" ]; then
+        echo "${NAME[$id]} $version is already installed."
+        return 0
+    fi
+    echo "Downloading ${NAME[$id]}: $version..."
+    if ! wget -q --show-progress -O "$file.tmp" "$url"; then
+        rm -f "$file.tmp"
+        echo "Failed to download ${NAME[$id]}."
+        return 1
+    fi
+    if [ "$(head -c4 "$file.tmp" | od -An -c | tr -d ' ')" != '177ELF' ]; then
+        rm -f "$file.tmp"
+        echo "${NAME[$id]}'s download is not an AppImage. Not installed."
+        return 1
+    fi
+    chmod +x "$file.tmp"
+    pkill -f "$file" >/dev/null 2>&1
+    mv -f "$file.tmp" "$file"
+    echo "$version" > "$install_dir/$id.version"
+}
+
+# app_icon <id>: the emulator's icon, for F1 > Applications: the AppImage's
+# .DirIcon (often a link to a link to the file), else its top-level .png
+app_icon() {
+    local id="$1" tmp icon n
+    [ -s "$install_dir/$id.png" ] && [ "$install_dir/$id.png" -nt "$install_dir/$id.AppImage" ] && return 0
+    tmp=$(mktemp -d)
+    icon=".DirIcon"
+    for n in 1 2 3 4; do
+        (cd "$tmp" && "$install_dir/$id.AppImage" --appimage-extract "$icon" >/dev/null 2>&1)
+        [ -L "$tmp/squashfs-root/$icon" ] || break
+        icon=$(readlink "$tmp/squashfs-root/$icon")
+    done
+    if [ ! -f "$tmp/squashfs-root/$icon" ]; then
+        (cd "$tmp" && "$install_dir/$id.AppImage" --appimage-extract "*.png" >/dev/null 2>&1)
+        icon=$(cd "$tmp/squashfs-root" 2>/dev/null && ls *.png 2>/dev/null | head -n1)
+        icon="${icon:-none}"
+        [ -L "$tmp/squashfs-root/$icon" ] && {
+            icon=$(readlink "$tmp/squashfs-root/$icon")
+            (cd "$tmp" && "$install_dir/$id.AppImage" --appimage-extract "$icon" >/dev/null 2>&1)
+        }
+    fi
+    [ -f "$tmp/squashfs-root/$icon" ] && cp -f "$tmp/squashfs-root/$icon" "$install_dir/$id.png"
+    rm -rf "$tmp"
+}
+
+# Team Pixel Nostalgia's RGS build comes with Switch 2 of its own: installing
+# this add-on over it would replace RGS's Switch 2 system in EmulationStation
+if [ -f /userdata/system/rgs.version ]; then
+    msg="Team Pixn comes with Switch 2. This add-on isn't needed and was not installed."
+    echo "$msg"
+    { dialog --title "Switch 2" --msgbox "$msg" 7 60 </dev/tty >/dev/tty && clear >/dev/tty; } 2>/dev/null
+    exit 0
+fi
+
 if [ "$(uname -m)" != "x86_64" ]; then
-    fail "Eglantine only has x86_64 Linux builds. This machine is $(uname -m)."
+    fail "The Switch 2 emulators only have x86_64 Linux builds. This machine is $(uname -m)."
 fi
 
 # Pick the launcher by Batocera version: 44 and later use batocera-launch,
@@ -56,157 +180,213 @@ else
     launcher="emulatorlauncher"
     package="configgen.generators"
 fi
-# Make sure that launcher is really there (early Batocera 44 test builds still
-# had configgen). -I keeps the per-user folders and the current directory out,
-# so only the system's own packages count.
+# -I keeps the per-user folders and the current directory out, so only the
+# system's own packages count
 python3 -I -c "import $package" 2>/dev/null \
-    || fail "Batocera $major should have $launcher, but $package is missing. Eglantine was not installed."
+    || fail "Batocera $major should have $launcher, but $package is missing. Nothing was installed."
 echo "Launcher: $launcher"
 
-# Ensure BUA Python hook is present (it lets emulatorlauncher find the generator)
-if [ "$launcher" = "emulatorlauncher" ] && [ ! -f "$user_site/usercustomize.py" ]; then
-    echo "Installing BUA Python hook..."
-    mkdir -p "$user_site"
-    wget -q --show-progress -O "$user_site/usercustomize.py" "$bua_url/usercustomize.py"
-fi
+# BUA's helpers, for the boot script and the old list entries
+helpers="$(curl -fsSL "$app_url/bua_uninstall_helpers.sh")" \
+    || fail "Could not download BUA's helpers. Check the internet connection and try again."
+eval "$helpers"
 
-# Find the newest release with a Linux AppImage (some releases are Windows-only)
-appimage_url="${EGLANTINE_URL:-}"
-if [ -z "$appimage_url" ]; then
-    echo "Fetching latest Eglantine release..."
-    appimage_url=$(curl -fsSL "$releases_api" | python3 -c '
-import json, sys
-for rel in json.load(sys.stdin):
-    for a in rel.get("assets", []):
-        if a["name"].endswith("linux-x86_64.AppImage"):
-            print(a["browser_download_url"])
-            sys.exit(0)
-')
-    [ -n "$appimage_url" ] || fail "Failed to find an Eglantine Linux AppImage in the latest releases."
-fi
-
-# Download, keeping the old AppImage until the new one is complete
 mkdir -p "$install_dir"
-echo "Downloading $(basename "$appimage_url")..."
-wget -q --show-progress -O "$install_dir/eglantine.AppImage.tmp" "$appimage_url" || fail "Failed to download Eglantine."
-[ "$(head -c4 "$install_dir/eglantine.AppImage.tmp" | od -An -c | tr -d ' ')" = '177ELF' ] \
-    || fail "The download is not an AppImage. Not installing."
-mv -f "$install_dir/eglantine.AppImage.tmp" "$install_dir/eglantine.AppImage"
-chmod +x "$install_dir/eglantine.AppImage"
 
-# Download the launcher for this Batocera and the launch wrapper
-if [ "$launcher" = "batocera-launch" ]; then
-    # A package plus the dist-info that registers it as the "eglantine" emulator
-    echo "Downloading batocera-launch emulator..."
-    plugin_dir="$user_site/batocera_launch_eglantine"
-    dist_info="$user_site/batocera_launch_eglantine-1.0.dist-info"
-    mkdir -p "$plugin_dir" "$dist_info"
-    wget -q --show-progress -O "$plugin_dir/__init__.py" "$base_url/launch/batocera_launch_eglantine/__init__.py" \
-        || fail "Failed to download the batocera-launch emulator."
-    printf 'Metadata-Version: 2.1\nName: batocera-launch-eglantine\nVersion: 1.0\n' > "$dist_info/METADATA"
-    printf '[batocera_launch.emulators]\neglantine = batocera_launch_eglantine:Eglantine\n' > "$dist_info/entry_points.txt"
-else
-    echo "Downloading generator..."
-    mkdir -p "$install_dir/generator/eglantine"
-    wget -q --show-progress -O "$install_dir/generator/eglantine/__init__.py" "$base_url/generator/eglantine/__init__.py"
-    wget -q --show-progress -O "$install_dir/generator/eglantine/eglantineGenerator.py" "$base_url/generator/eglantine/eglantineGenerator.py"
-fi
-wget -q --show-progress -O "$install_dir/eglantine-launch.sh" "$base_url/extra/eglantine-launch.sh" \
-    || fail "Failed to download the launch wrapper."
-wget -q --show-progress -O "$install_dir/eglantine-settings.py" "$base_url/extra/eglantine-settings.py" \
-    || fail "Failed to download the settings helper."
-chmod +x "$install_dir/eglantine-launch.sh" "$install_dir/eglantine-settings.py"
+# The emulators first: if none can be downloaded, nothing else changes
+installed=()
+for id in "${EMULATORS[@]}"; do
+    if install_appimage "$id"; then
+        installed+=("$id")
+    elif [ -x "$install_dir/$id.AppImage" ] && [ -f "$install_dir/$id.version" ]; then
+        echo "Keeping the ${NAME[$id]} already installed ($(cat "$install_dir/$id.version"))."
+        installed+=("$id")
+    fi
+done
+[ ${#installed[@]} -gt 0 ] || fail "None of the Switch 2 emulators could be downloaded. Check the internet connection and try again."
 
-# The emulator's icon, for F1 > Applications and the Switch 2 list
-icon_tmp=$(mktemp -d)
-(cd "$icon_tmp" && "$install_dir/eglantine.AppImage" --appimage-extract eglantine.png >/dev/null 2>&1)
-cp -f "$icon_tmp/squashfs-root/eglantine.png" "$install_dir/eglantine.png" 2>/dev/null
-rm -rf "$icon_tmp"
-
-# Download and deploy ES system, and the per-game settings shown in ES
-echo "Downloading ES config..."
+# The add-on's own files
+echo "Downloading the add-on's files..."
+tmp=$(mktemp -d)
+for file in extra/eglantine_config.py extra/eglantine-launch.sh \
+    extra/es_systems_switch2.cfg extra/es_features_switch2.cfg; do
+    wget -q -O "$tmp/$(basename "$file")" "$base_url/$file" && [ -s "$tmp/$(basename "$file")" ] \
+        || { rm -rf "$tmp"; fail "Failed to download $file."; }
+done
+install -m 755 "$tmp/eglantine_config.py" "$tmp/eglantine-launch.sh" "$install_dir/"
 mkdir -p "$es_config_dir"
-# The ROM folder may be a link to another drive, which can be unplugged
-[ -L "$rom_dir" ] || mkdir -p "$rom_dir"
-wget -q --show-progress -O "$es_config_dir/es_systems_switch2.cfg" "$base_url/extra/es_systems_switch2.cfg"
-wget -q --show-progress -O "$es_config_dir/es_features_switch2.cfg" "$base_url/extra/es_features_switch2.cfg"
+install -m 644 "$tmp/es_systems_switch2.cfg" "$tmp/es_features_switch2.cfg" "$es_config_dir/"
+rm -rf "$tmp"
 if [ "$launcher" = "batocera-launch" ]; then
     sed -i 's|<command>emulatorlauncher |<command>batocera-launch |' "$es_config_dir/es_systems_switch2.cfg"
 fi
 
-# An entry in the Switch 2 list that opens the emulator's own window. It is a
-# file, not a folder like the games, so eglantine-launch.sh knows it apart.
-if [ -d "$rom_dir" ]; then
-    gamelist="$rom_dir/gamelist.xml"
-    echo "Opens the Eglantine emulator itself, for keys, firmware, controllers and settings." > "$rom_dir/Eglantine.sw2"
-    mkdir -p "$rom_dir/images"
-    [ -f "$install_dir/eglantine.png" ] && cp -f "$install_dir/eglantine.png" "$rom_dir/images/eglantine.png"
-    if [ ! -f "$gamelist" ]; then
-        printf '<?xml version="1.0" encoding="UTF-8"?>\n<gameList>\n</gameList>\n' > "$gamelist"
+# The launchers for this Batocera
+if [ "$launcher" = "batocera-launch" ]; then
+    # A package plus the dist-info that registers it as the "eglantine" and
+    # "lichii" emulators
+    echo "Installing the batocera-launch emulators..."
+    plugin_dir="$user_site/batocera_launch_eglantine"
+    dist_info="$user_site/batocera_launch_eglantine-1.0.dist-info"
+    mkdir -p "$plugin_dir" "$dist_info"
+    wget -q -O "$plugin_dir/__init__.py" "$base_url/launch/batocera_launch_eglantine/__init__.py" \
+        || fail "Failed to download the batocera-launch emulators."
+    printf 'Metadata-Version: 2.1\nName: batocera-launch-eglantine\nVersion: 1.0\n' > "$dist_info/METADATA"
+    printf '[batocera_launch.emulators]\neglantine = batocera_launch_eglantine:Eglantine\nlichii = batocera_launch_eglantine:Lichii\n' \
+        > "$dist_info/entry_points.txt"
+    rm -rf "$install_dir/generator"
+else
+    echo "Installing the generators..."
+    # BUA's Python hook lets emulatorlauncher find add-ons' generators
+    if [ ! -f "$user_site/usercustomize.py" ]; then
+        mkdir -p "$user_site"
+        wget -q -O "$user_site/usercustomize.py" "$app_url/usercustomize.py"
     fi
-    xmlstarlet ed -d "/gameList/game[path='./Eglantine.sw2']" \
-      -s "/gameList" -t elem -n "game" -v "" \
-      -s "/gameList/game[last()]" -t elem -n "path" -v "./Eglantine.sw2" \
-      -s "/gameList/game[last()]" -t elem -n "name" -v "Eglantine (emulator)" \
-      -s "/gameList/game[last()]" -t elem -n "desc" -v "Opens the Eglantine emulator itself, to set up keys, firmware, controllers and its own settings." \
-      -s "/gameList/game[last()]" -t elem -n "image" -v "./images/eglantine.png" \
-      "$gamelist" > "$gamelist.tmp" && mv "$gamelist.tmp" "$gamelist"
+    for id in "${EMULATORS[@]}"; do
+        mkdir -p "$install_dir/generator/$id"
+        wget -q -O "$install_dir/generator/$id/__init__.py" "$base_url/generator/$id/__init__.py" \
+            && wget -q -O "$install_dir/generator/$id/${id}Generator.py" "$base_url/generator/$id/${id}Generator.py" \
+            || fail "Failed to download the ${NAME[$id]} generator."
+    done
 fi
 
-# F1 > Applications entry. /usr/share/applications is reset at boot, so a copy
-# is kept in /userdata and put back by custom.sh.
-echo "Creating desktop entry..."
-desktop_file="/usr/share/applications/Eglantine.desktop"
-persistent_desktop="/userdata/system/configs/eglantine/Eglantine.desktop"
-restore_script="/userdata/system/configs/eglantine/restore_desktop_entry.sh"
-mkdir -p /userdata/system/configs/eglantine
-cat > "$persistent_desktop" <<DESKTOP
+# Earlier versions' "(emulator)" entries in the Switch 2 list and their
+# F1 > Applications entries (kept in configs/eglantine, which is now
+# Eglantine's settings folder), with their restore at boot
+old_dir="/userdata/system/configs/eglantine"
+old_restore="$old_dir/restore_desktop_entry.sh"
+for id in "${EMULATORS[@]}"; do
+    name="${NAME[$id]}"
+    [ -f "$rom_dir/$name.sw2" ] && bua_remove_game "$rom_dir/$name.sw2" "$id.png"
+    bua_remove_desktop_entry "$name.desktop" "$old_dir/$name.desktop"
+done
+bua_remove_boot_line "$old_restore"
+rm -f "$old_restore" "$install_dir/eglantine-settings.py" "$install_dir/settings-state.json"
+
+# Orchid (gone from GitHub): its program, launcher and F1 entry go; its saves
+# and settings stay. Games or the system set to it start in Lichii.
+pkill -f "$install_dir/orchid.AppImage" >/dev/null 2>&1
+rm -rf "$install_dir"/orchid.* "$install_dir/generator/orchid" \
+    "$install_dir/desktop/switch2-orchid.desktop" "$install_dir/settings-state-orchid.json"
+bua_remove_desktop_entry switch2-orchid.desktop
+[ -f "$batocera_conf" ] && sed -i -E 's/^(switch2(\[[^]]*\])?\.(emulator|core))=orchid$/\1=lichii/' "$batocera_conf"
+
+# Folders: what earlier versions left is moved into place (renames, never
+# replacing a file)
+python3 "$install_dir/eglantine_config.py" --setup || fail "Could not set up the emulators' folders."
+
+# Each emulator's own window, in F1 > Applications: started through the
+# launcher with the rom "config", as Batocera's own F1 entries do, so it gets
+# the same folders and settings as the games. /usr/share/applications is reset
+# at boot, so a copy is kept with the add-on and put back by custom.sh.
+cat > "$install_dir/switch2-config.sh" <<CONFIG
+#!/bin/bash
+[ -n "\$DISPLAY" ] || export DISPLAY=\$(getLocalXDisplay)
+exec $launcher -system switch2 -rom config -emulator "\$1"
+CONFIG
+chmod +x "$install_dir/switch2-config.sh"
+desktop_dir="/usr/share/applications"
+persistent_dir="$install_dir/desktop"
+restore_script="$install_dir/restore-desktop.sh"
+mkdir -p "$persistent_dir"
+for id in "${EMULATORS[@]}"; do
+    file="switch2-$id.desktop"
+    if [ ! -x "$install_dir/$id.AppImage" ]; then
+        rm -f "$persistent_dir/$file" "$desktop_dir/$file"
+        continue
+    fi
+    app_icon "$id"
+    cat > "$persistent_dir/$file" <<DESKTOP
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=Eglantine (Switch 2)
-Exec=$install_dir/eglantine-launch.sh
-Icon=$install_dir/eglantine.png
+Name=${NAME[$id]} (Switch 2)
+Comment=Settings, controllers, keys and firmware for the Switch 2 games
+Exec=$install_dir/switch2-config.sh $id
+Icon=$install_dir/$id.png
 Terminal=false
 Categories=Game;batocera.linux;
 DESKTOP
-chmod +x "$persistent_desktop"
-cp -f "$persistent_desktop" "$desktop_file"
-chmod +x "$desktop_file"
+    chmod +x "$persistent_dir/$file"
+    install -m 755 "$persistent_dir/$file" "$desktop_dir/"
+done
 cat > "$restore_script" <<RESTORE
 #!/bin/bash
-if [ ! -f "$desktop_file" ]; then
-    cp "$persistent_desktop" "$desktop_file"
-    chmod +x "$desktop_file"
-fi
+# Puts the Switch 2 emulators' F1 > Applications entries back after a reboot
+for f in "$persistent_dir"/*.desktop; do
+    [ -f "\$f" ] || continue
+    [ -f "$desktop_dir/\$(basename "\$f")" ] || install -m 755 "\$f" "$desktop_dir/"
+done
 RESTORE
 chmod +x "$restore_script"
-touch /userdata/system/custom.sh
-if ! grep -q "$restore_script" /userdata/system/custom.sh; then
-    echo "bash \"$restore_script\" &" >> /userdata/system/custom.sh
+touch "$BUA_CUSTOM_SH"
+if ! grep -qF "$restore_script" "$BUA_CUSTOM_SH"; then
+    [ -n "$(tail -c1 "$BUA_CUSTOM_SH")" ] && echo >> "$BUA_CUSTOM_SH"
+    echo "bash \"$restore_script\" &" >> "$BUA_CUSTOM_SH"
 fi
-chmod +x /userdata/system/custom.sh
-if [ -d "$rom_dir" ] && [ ! -e "$rom_dir/_info.txt" ]; then
+chmod +x "$BUA_CUSTOM_SH"
+
+# The games folder (it may be a link to another drive, which can be unplugged)
+[ -L "$rom_dir" ] || mkdir -p "$rom_dir"
+if [ -d "$rom_dir" ]; then
     cat > "$rom_dir/_info.txt" <<'EOF'
-Nintendo Switch 2 games for Eglantine.
+Nintendo Switch 2 games for Eglantine and Lichii.
 
 Put each game's dump in its own folder ending in .sw2, for example:
   Mario Kart World.sw2/base/exefs/main
   Mario Kart World.sw2/base/romfs/...
 
-Keys and firmware are set up in the emulator itself
-(/userdata/system/.local/share/eden).
+.nup (NX Package: the game with its updates and DLC) and .nx (NX archive)
+files go here as they are, for example:
+  Mario Kart World.nup
+  Mario Kart World.nx
+Eglantine can't open .nx files: set to Eglantine, they start in Lichii.
+
+Eglantine runs games by default. To use Lichii for a game, pick it under
+Emulator in the game's settings (or in the Switch 2 system settings for
+every game).
+
+Keys and firmware (shared by both): /userdata/bios/switch2. Set them up
+in any of the emulators' own windows, in F1 > Applications.
+Saves (shared too): /userdata/saves/switch2/user/save
+
+What you change in an emulator's own window is what your games use; the
+controllers come from EmulationStation until you change them there.
 EOF
+    # Switch 2 logo for themes without one: ES reads theme.xml in the ROM
+    # folder on top of the chosen theme. theme.xml goes last, so a failed
+    # download only means no logo.
+    mkdir -p "$rom_dir/images"
+    if curl -fsSL --retry 3 --retry-all-errors -o "$rom_dir/images/switch2-logo.svg.tmp" "$logo_url" \
+        && mv -f "$rom_dir/images/switch2-logo.svg.tmp" "$rom_dir/images/switch2-logo.svg" \
+        && curl -fsSL --retry 3 --retry-all-errors -o "$rom_dir/theme.xml.tmp" "$base_url/extra/theme.xml" \
+        && mv -f "$rom_dir/theme.xml.tmp" "$rom_dir/theme.xml"; then
+        :
+    else
+        rm -f "$rom_dir/images/switch2-logo.svg.tmp" "$rom_dir/theme.xml.tmp"
+        echo "Could not download the Switch 2 logo; the system may show its name instead."
+    fi
 fi
 
-# Batocera has no default emulator for switch2, so set it (without this:
-# "emulator missing"). Bezels have no per-system menu for Switch 2, so turn them off.
-set_conf switch2.emulator eglantine
-set_conf switch2.core eglantine
-set_conf switch2.bezel none
+# Batocera has no Switch 2 emulator of its own to default to: Eglantine,
+# unless another one is picked. No bezels for Switch 2.
+case "$(grep -E '^switch2\.emulator=' "$batocera_conf" 2>/dev/null | cut -d= -f2)" in
+    eglantine|lichii) ;;
+    *) set_conf switch2.emulator eglantine; set_conf switch2.core eglantine ;;
+esac
+grep -q '^switch2\.bezel=' "$batocera_conf" 2>/dev/null || set_conf switch2.bezel none
 
 # Finish
-echo "Eglantine installation complete. Put your Switch 2 games in $rom_dir,"
-echo "one folder per game named <Game>.sw2."
+echo
+for id in "${EMULATORS[@]}"; do
+    if [ -f "$install_dir/$id.version" ]; then
+        echo "${NAME[$id]}: $(cat "$install_dir/$id.version")"
+    else
+        echo "${NAME[$id]}: not installed (the download failed; run the installer again to retry)"
+    fi
+done
+echo "Installation complete. Put your Switch 2 games in $rom_dir: a folder per"
+echo "game named <Game>.sw2, or .nup / .nx files. Set up the keys and firmware in"
+echo "any of the emulators' own windows, in F1 > Applications."
 echo "If a game exits right away, check /userdata/system/logs/eglantine.log"
 killall -9 emulationstation

@@ -4,7 +4,8 @@
 APPNAME="OpenRGB"
 AMD_SUFFIX="OpenRGB_0.9_x86_64_b5f46e3.AppImage"
 LOGO_URL="https://github.com/KevoBato/sbua/raw/main/openrgb/extra/openrgb-hero.webp"
-REPO_BASE_URL="https://openrgb.org/releases/release_0.9/"
+# openrgb.org no longer hosts 0.9 (404); the same file is on Codeberg
+REPO_BASE_URL="https://codeberg.org/OpenRGB/OpenRGB/releases/download/release_0.9/"
 
 # Directories
 ADDONS_DIR="/userdata/system/add-ons"

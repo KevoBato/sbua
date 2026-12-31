@@ -1,0 +1,39 @@
+#!/bin/bash
+# winboat-idle-stop, from BUA's WinBoat add-on: shuts Windows down once
+# nothing of WinBoat has been open for a while, so the VM doesn't keep using
+# CPU, memory and the disk. Started by the WinBoat launcher and winboat-run;
+# only one runs at a time. Windows starts again the next time WinBoat or one
+# of its apps is opened.
+#
+# "Open" means the WinBoat window or a Windows app window (a FreeRDP session).
+# Set WINBOAT_IDLE_MINUTES to change how long it waits (default 5).
+
+APP_DIR="/userdata/system/add-ons/winboat"
+CONTAINER="WinBoat"
+IDLE_SECONDS=$(( ${WINBOAT_IDLE_MINUTES:-5} * 60 ))
+STEP=30
+
+exec 9>/tmp/winboat-idle-stop.lock
+flock -n 9 || exit 0
+
+in_use() {
+    pgrep -f "${APP_DIR}/(winboat\.AppImage|winboat-run)" >/dev/null && return 0
+    pgrep -f "[x]freerdp|[s]dl-freerdp|[w]lfreerdp" >/dev/null
+}
+
+idle=0
+while :; do
+    if in_use; then
+        idle=0
+    elif [ "$(docker inspect -f '{{.State.Running}}' "${CONTAINER}" 2>/dev/null)" != "true" ]; then
+        exit 0  # Windows isn't running and nothing waits for it
+    else
+        idle=$(( idle + STEP ))
+        if [ "${idle}" -ge "${IDLE_SECONDS}" ]; then
+            # The container gives Windows its stop_grace_period (120 s) to shut down
+            docker stop "${CONTAINER}" >/dev/null 2>&1
+            exit 0
+        fi
+    fi
+    sleep "${STEP}"
+done

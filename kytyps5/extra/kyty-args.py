@@ -5,8 +5,10 @@ when it starts a game itself (CreateEmulatorArgs in src/launcher/src/
 mainDialog.cpp). kyty.sh uses them for games started from EmulationStation.
 
 A game's own settings win over the global ones; the controller and input
-mapping are always global. Prints nothing when Kyty.ini is missing (the
-launcher was never opened), so kyty.sh keeps Kyty's built-in defaults.
+mapping are always global. The options set in EmulationStation (KYTY_ES_OPTIONS,
+from the kyty generator or batocera-launch emulator) win over both. Prints
+nothing when there is neither Kyty.ini (the launcher was never opened) nor an
+ES option, so kyty.sh keeps Kyty's built-in defaults.
 --game and --fullscreen are left to kyty.sh.
 
 Usage: kyty-args.py <game folder or file>
@@ -15,6 +17,7 @@ Output: the options, each followed by a NUL byte.
 import json
 import os
 import re
+import subprocess
 import sys
 
 INSTALL_DIR = "/userdata/system/add-ons/kytyps5"
@@ -60,6 +63,21 @@ DEFAULTS = {
     "pro_enabled": "false",
     "amd_cpu_enabled": "false",
     "guest_tsc_enabled": "false",
+}
+# EmulationStation's options (es_features_ps5.cfg: batocera.conf's
+# ps5.kyty_<option>) and the launcher setting each one replaces
+ES_OPTIONS = {
+    "kyty_resolution": "screen_resolution",
+    "kyty_present_mode": "present_mode",
+    "kyty_stretch": "stretch_enabled",
+    "kyty_hdr": "hdr_enabled",
+    "kyty_pro": "pro_enabled",
+    "kyty_vblank_frequency": "vblank_frequency",
+    "kyty_shader_cache": "shader_cache_enabled",
+    "kyty_perf_overlay": "perf_overlay_enabled",
+    "kyty_trophy": "trophy_enabled",
+    "kyty_skip_notice_screen": "skip_notice_screen",
+    "kyty_console_language": "console_language",
 }
 ENUMS = {
     "present_mode": ("Fifo", "Mailbox", "Immediate"),
@@ -145,6 +163,55 @@ def game_title_id(basedir):
     return title_id.strip().upper()
 
 
+def es_options():
+    """{launcher setting: value} from KYTY_ES_OPTIONS (a JSON object of
+    kyty_<option>: value); on/off options as the launcher's true/false."""
+    try:
+        options = json.loads(os.environ.get("KYTY_ES_OPTIONS") or "{}")
+    except ValueError:
+        return {}
+    if not isinstance(options, dict):
+        return {}
+    settings = {}
+    for key, value in options.items():
+        name = ES_OPTIONS.get(key)
+        value = str(value).strip()
+        if not name or not value or value.lower() in ("auto", "default"):
+            continue
+        if DEFAULTS[name] in ("true", "false"):
+            value = "true" if value.lower() in ("1", "true", "on", "yes") else "false"
+        settings[name] = value
+    return settings
+
+
+def known_options():
+    """The options the installed kyty_emulator lists in its --help, or None
+    when it can't be asked. Kyty's options change between releases (the
+    launcher's settings can outlive one), and it won't start with one it
+    doesn't know."""
+    try:
+        out = subprocess.run([os.path.join(INSTALL_DIR, "kyty_emulator"), "--help"],
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             stdin=subprocess.DEVNULL, timeout=10).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    found = set(re.findall(r"^\s+(--[a-z0-9][a-z0-9-]*)", out.decode("utf-8", "replace"), re.M))
+    return found or None
+
+
+def only_known(args, known):
+    """args without the options Kyty doesn't know, and their values."""
+    if not known:
+        return args
+    kept, skip = [], False
+    for arg in args:
+        if arg.startswith("--"):
+            skip = arg not in known
+        if not skip:
+            kept.append(arg)
+    return kept
+
+
 def main():
     if len(sys.argv) < 2:
         return
@@ -152,9 +219,13 @@ def main():
     ini_path = os.path.join(INSTALL_DIR, "Kyty.ini")
     if not os.path.isfile(ini_path):
         ini_path = os.path.join(CONFIG_HOME, "Kyty", "Kyty.ini")
-    if not os.path.isfile(ini_path):
+    overrides = es_options()
+    if os.path.isfile(ini_path):
+        ini = read_ini(ini_path)
+    elif overrides:
+        ini = {}
+    else:
         return
-    ini = read_ini(ini_path)
 
     # The game folder (an eboot.bin's folder, or an archive itself)
     basedir = target
@@ -180,6 +251,7 @@ def main():
             break
     if custom is not None:
         settings = {k: first(custom.get(k, [v]), v) for k, v in DEFAULTS.items()}
+    settings.update(overrides)
 
     def flag(name):
         return settings[name].strip().lower() == "true"
@@ -276,6 +348,7 @@ def main():
         if re.match(r"^PPSA[0-9]{5}$", title_id) and os.path.isfile(patch):
             args += ["--game-patch", patch]
 
+    args = only_known(args, known_options())
     sys.stdout.write("".join(a + "\0" for a in args))
 
 

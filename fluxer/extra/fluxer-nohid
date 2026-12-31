@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+# fluxer-nohid <program> [args...]: runs Fluxer without the Steam Controller's
+# raw HID devices.
+#
+# Fluxer looks for passkey security keys (libfido2) when it starts and on
+# "Sign in with passkey", and opens every /dev/hidraw* to do it. The kernel's
+# hid-steam driver drops the controller's gamepad while another program has
+# its hidraw open, so the controller blinked out for a moment each time.
+# Here Fluxer gets its own mount namespace where those nodes are /dev/null;
+# other security keys (and everything else) stay visible.
+
+import ctypes
+import os
+import sys
+
+CLONE_NEWNS = 0x00020000
+MS_BIND, MS_REC, MS_SLAVE = 4096, 16384, 1 << 19
+
+
+def steam_hidraws():
+    out = []
+    base = "/sys/class/hidraw"
+    for n in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        try:
+            drv = os.path.basename(os.readlink(f"{base}/{n}/device/driver"))
+        except OSError:
+            drv = ""
+        if drv == "hid-steam" and os.path.exists(f"/dev/{n}"):
+            out.append(f"/dev/{n}")
+    return out
+
+
+def hide(nodes):
+    libc = ctypes.CDLL(None, use_errno=True)
+    if libc.unshare(CLONE_NEWNS) != 0:
+        return
+    # Mounts made on the box later (USB drives) still show up in here
+    libc.mount(b"none", b"/", None, MS_REC | MS_SLAVE, None)
+    for node in nodes:
+        libc.mount(b"/dev/null", node.encode(), None, MS_BIND, None)
+
+
+if len(sys.argv) < 2:
+    sys.exit("usage: fluxer-nohid <program> [args...]")
+nodes = steam_hidraws()
+if nodes:
+    try:
+        hide(nodes)
+    except Exception:
+        pass  # Fluxer still starts, just without the fix
+os.execv(sys.argv[1], sys.argv[1:])

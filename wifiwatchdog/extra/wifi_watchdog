@@ -1,0 +1,222 @@
+#!/bin/bash
+#
+# Batocera service "wifi_watchdog", from the SBUA add-on Wi-Fi Watchdog:
+# keeps Batocera on Wi-Fi.
+#
+# Some Wi-Fi cards drop off the network after the box sits idle (often
+# overnight) and never reconnect. Network shares (ROMs on a NAS) then go
+# dead, and EmulationStation can hang on them.
+#
+#  - Turns Wi-Fi power saving off (at start, and again whenever it is back on).
+#  - Pings the router every 30 s. When it stops answering, recovers in steps:
+#      1 min: switch Wi-Fi off and on
+#      2 min: reload the Wi-Fi driver
+#      4 min: restart ConnMan (Batocera's network manager)
+#      then reload the driver again every 5 min until the router answers.
+#    Nothing happens while Wi-Fi is switched off in Batocera's settings, or
+#    before Wi-Fi has connected once (a box on a cable is left alone).
+#  - Once the router answers again, checks the network shares listed in
+#    /userdata/system/configs/wifi_watchdog/mounts (none by default) and
+#    remounts any that are gone or dead, then asks EmulationStation to
+#    reload its game lists.
+#  - Logs to /userdata/system/logs/wifi_watchdog.log, and keeps the kernel
+#    log in /userdata/system/logs/wifi_watchdog-kernel.log, so a drop leaves
+#    a record that survives a reboot.
+#
+# Usage: wifi_watchdog {start|stop|restart|status}
+
+# The Wi-Fi interface: the first one with a wireless phy (its name changes
+# when the card is swapped, e.g. wlan0 -> wlan1)
+wifi_iface() {
+    for d in /sys/class/net/*; do
+        [ -e "$d/phy80211" ] && { basename "$d"; return; }
+    done
+}
+IFACE="${IFACE:-$(wifi_iface)}"
+CONF_DIR=/userdata/system/configs/wifi_watchdog
+MOUNTS="$CONF_DIR/mounts"
+PIDFILE=/var/run/wifi_watchdog.pid
+KPIDFILE=/var/run/wifi_watchdog-kernel.pid
+LOG=/userdata/system/logs/wifi_watchdog.log
+KLOG=/userdata/system/logs/wifi_watchdog-kernel.log
+LOG_MAX_BYTES=1048576
+KLOG_MAX_BYTES=2097152
+INTERVAL=30
+STATE=/run/wifi_watchdog.gateway
+
+log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
+
+rotate() { # file max
+    local size
+    size=$(stat -c %s "$1" 2>/dev/null || echo 0)
+    [ "$size" -gt "$2" ] && mv -f "$1" "$1.1"
+}
+
+running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; }
+
+driver() { basename "$(readlink -f "/sys/class/net/$IFACE/device/driver" 2>/dev/null)" 2>/dev/null; }
+
+power_save_off() {
+    if iw dev "$IFACE" get power_save 2>/dev/null | grep -q ': on'; then
+        iw dev "$IFACE" set power_save off 2>/dev/null && log "Wi-Fi power saving turned off"
+    fi
+}
+
+# Switched off in Batocera's settings (or ConnMan): not ours to switch on
+wifi_switched_off() {
+    connmanctl technologies 2>/dev/null | awk '
+        /^\/net\/connman\/technology\/wifi/ {w = 1; next}
+        /^\/net\/connman\/technology\// {w = 0}
+        w && /Powered = False/ {off = 1}
+        END {exit !off}'
+}
+
+# The router on Wi-Fi, remembered once seen (the route goes when Wi-Fi drops)
+gateway() {
+    local gw
+    gw=$(ip -4 route show default dev "$IFACE" 2>/dev/null | awk '{print $3; exit}')
+    if [ -n "$gw" ]; then echo "$gw" > "$STATE"; echo "$gw"; else cat "$STATE" 2>/dev/null; fi
+}
+
+online() {
+    local gw
+    gw=$(gateway)
+    [ -n "$gw" ] && ping -c 3 -W 2 -I "$IFACE" "$gw" >/dev/null 2>&1
+}
+
+snapshot() {
+    {
+        echo "----- state when the router stopped answering -----"
+        ip -br addr; ip route
+        iw dev "$IFACE" link 2>&1
+        iw dev "$IFACE" get power_save 2>&1
+        connmanctl state 2>&1
+        echo "--- dmesg (last 30)"; dmesg | tail -30
+        echo "--- /var/log/messages (last 30)"; tail -30 /var/log/messages 2>/dev/null
+        echo "-----"
+    } >> "$LOG" 2>&1
+}
+
+wifi_toggle() {
+    log "recovery: switching Wi-Fi off and on"
+    connmanctl disable wifi >/dev/null 2>&1; sleep 3
+    connmanctl enable wifi >/dev/null 2>&1
+}
+
+driver_reload() {
+    local drv=$1
+    [ -n "$drv" ] || { log "recovery: no Wi-Fi driver known, can't reload it"; return; }
+    log "recovery: reloading Wi-Fi driver $drv"
+    modprobe -r "$drv" >> "$LOG" 2>&1; sleep 3
+    modprobe "$drv" >> "$LOG" 2>&1; sleep 5
+    connmanctl enable wifi >/dev/null 2>&1
+}
+
+connman_restart() {
+    log "recovery: restarting ConnMan"
+    /etc/init.d/S08connman restart >/dev/null 2>&1
+}
+
+# "source target options" per line; lines starting with # are skipped
+check_mounts() {
+    local src tgt opts remounted=0
+    [ -f "$MOUNTS" ] || return 0
+    while read -r src tgt opts; do
+        case "$src" in ''|'#'*) continue ;; esac
+        if grep -q " $tgt cifs " /proc/mounts && timeout 20 stat -t "$tgt/." >/dev/null 2>&1; then
+            continue
+        fi
+        log "share $src on $tgt is gone or not answering: remounting"
+        grep -q " $tgt " /proc/mounts && umount -l "$tgt" >> "$LOG" 2>&1
+        if timeout 60 mount -t cifs "$src" "$tgt" -o "$opts" >> "$LOG" 2>&1; then
+            log "remounted $src on $tgt"; remounted=1
+        else
+            log "could not remount $src on $tgt (will retry)"
+        fi
+    done < "$MOUNTS"
+    if [ "$remounted" = 1 ]; then
+        curl -s -m 10 http://127.0.0.1:1234/reloadgames >/dev/null 2>&1 && log "asked EmulationStation to reload its game lists"
+    fi
+}
+
+kernel_log_start() {
+    rotate "$KLOG" "$KLOG_MAX_BYTES"
+    echo "===== boot $(date '+%F %T') =====" >> "$KLOG"
+    setsid dmesg -w --time-format iso >> "$KLOG" 2>&1 < /dev/null &
+    echo $! > "$KPIDFILE"
+}
+
+kernel_log_stop() {
+    [ -f "$KPIDFILE" ] && kill "$(cat "$KPIDFILE")" 2>/dev/null
+    rm -f "$KPIDFILE"
+}
+
+loop() {
+    local fails=0 drv mounts_ok=0
+    drv=$(driver)
+    log "started (interface $IFACE, driver ${drv:-unknown})"
+    while true; do
+        rotate "$LOG" "$LOG_MAX_BYTES"
+        if [ "$(stat -c %s "$KLOG" 2>/dev/null || echo 0)" -gt "$KLOG_MAX_BYTES" ]; then
+            kernel_log_stop; kernel_log_start
+        fi
+        [ -z "$drv" ] && drv=$(driver)
+        if wifi_switched_off || [ -z "$(gateway)" ]; then
+            # Switched off, or not connected yet since the box started
+            fails=0
+        elif online; then
+            power_save_off
+            if [ "$fails" -gt 0 ]; then
+                log "router answers again after $((fails * INTERVAL)) s"
+                fails=0; mounts_ok=0
+            fi
+            # Right after a recovery, and every 5 minutes, check the shares
+            if [ "$mounts_ok" -le 0 ]; then check_mounts; mounts_ok=10; fi
+            mounts_ok=$((mounts_ok - 1))
+        else
+            fails=$((fails + 1))
+            log "router $(gateway) not answering ($fails)"
+            case $fails in
+                1) snapshot ;;
+                2) wifi_toggle ;;
+                4) driver_reload "$drv" ;;
+                8) connman_restart ;;
+                *) [ "$fails" -gt 8 ] && [ $(( (fails - 8) % 10 )) = 0 ] && driver_reload "$drv" ;;
+            esac
+        fi
+        sleep "$INTERVAL"
+    done
+}
+
+start() {
+    if [ -z "$IFACE" ]; then echo "wifi_watchdog: no Wi-Fi adapter, nothing to watch"; return 0; fi
+    if running; then echo "wifi_watchdog: already running"; return 0; fi
+    mkdir -p "$CONF_DIR" "$(dirname "$LOG")"
+    rotate "$LOG" "$LOG_MAX_BYTES"
+    power_save_off
+    kernel_log_start
+    setsid bash "$(readlink -f "$0")" loop < /dev/null >> "$LOG" 2>&1 &
+    echo $! > "$PIDFILE"
+    echo "wifi_watchdog: started"
+}
+
+stop() {
+    if running; then kill "$(cat "$PIDFILE")" 2>/dev/null; fi
+    rm -f "$PIDFILE"
+    kernel_log_stop
+    log "stopped"
+    echo "wifi_watchdog: stopped"
+}
+
+case "$1" in
+    start) start ;;
+    stop) stop ;;
+    restart) stop; sleep 1; start ;;
+    status)
+        if running; then echo "wifi_watchdog: running"; else echo "wifi_watchdog: stopped"; exit 3; fi
+        iw dev "$IFACE" get power_save 2>/dev/null
+        tail -5 "$LOG" 2>/dev/null
+        ;;
+    loop) loop ;;
+    *) echo "Usage: $0 {start|stop|restart|status}"; exit 1 ;;
+esac

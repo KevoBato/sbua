@@ -20,7 +20,7 @@ GAME_LIST="${PORTS_DIR}/gamelist.xml"
 # Detect arch
 arch=$(uname -m)
 case "$arch" in
-    x86_64)  APPIMAGE_URL="${RELEASE_BASE}/JellyfinPlayer-x86_64.AppImage" ;;
+    x86_64)  APPIMAGE_URL="https://github.com/batocera-unofficial-addons/batocera-unofficial-addons/releases/download/AppImages/JellyfinPlayer-x86_64.AppImage" ;;
     *)
         dialog --title "$APP_NAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
         exit 1

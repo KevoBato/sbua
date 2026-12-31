@@ -6,8 +6,8 @@
 # in place: only GCM's program files are replaced; its settings, state and game content are kept.
 
 repo="klova5/Game-Content-Manager-GCM-for-Batocera"
-fallback_tag="GCM-v4.0-preview-1"
-fallback_url="https://github.com/$repo/releases/download/$fallback_tag/gcm-v4.0-preview-1-batocera44-x86_64.zip"
+fallback_tag="GCM-v4.2"
+fallback_url="https://github.com/$repo/releases/download/$fallback_tag/gcm-v4.2-batocera44-x86_64.zip"
 gcm_dir="/userdata/system/add-ons/game-content-manager"
 work_dir="$gcm_dir/release"
 version_file="$gcm_dir/bua-version.json"
@@ -108,7 +108,13 @@ if ! bash "$installer" $replace; then
 fi
 
 # Start GCM at every boot (it replaces the standard frontend after startup; switch back any time).
-batocera-services enable GCMV36
+# GCM 4.3 and later name the service GCM (Batocera's Services menu shows it); earlier releases GCMV36.
+if [ -f /userdata/system/services/GCM ]; then
+    batocera-services disable GCMV36 >/dev/null 2>&1
+    batocera-services enable GCM
+else
+    batocera-services enable GCMV36
+fi
 
 # Record the installed release for BUA's updater (shown as the app version).
 python3 -c 'import json, sys; json.dump({"version": sys.argv[1], "update_identity": sys.argv[2]}, open(sys.argv[3], "w"), indent=1)' \

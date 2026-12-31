@@ -1,60 +1,93 @@
 #!/bin/bash
-# Uninstaller for Eglantine, installed by eglantine.sh.
-# Removes the emulator and its generator (or batocera-launch emulator on
-# Batocera 44+), the Switch 2 system and its settings from EmulationStation,
-# the "Eglantine (emulator)" list entry, the F1 > Applications entry, the
-# switch2 settings the installer added to batocera.conf, and the log.
-# Games in /userdata/roms/switch2 and the emulator's own settings, keys and
-# saves (/userdata/system/.config/eden, /userdata/system/.local/share/eden)
-# are kept; settings changed from ES get back the emulator's own values.
-# The BUA Python hook is shared with other add-ons, so it stays.
+# Uninstaller for SBUA's Switch 2 emulators (Eglantine, Lichii),
+# installed by eglantine.sh.
+# Removes the emulators, their launchers (configgen generators, or
+# batocera-launch emulators on Batocera 44+), the Switch 2 system and its
+# settings in EmulationStation, the F1 > Applications entries and the
+# installer's batocera.conf settings. Each emulator's settings first get back
+# its own values for the options chosen in ES.
+# Asks before deleting your data: keys and firmware (/userdata/bios/switch2),
+# saves and each emulator's data (/userdata/saves/switch2) and settings
+# (/userdata/system/configs/<emulator>). Games in /userdata/roms/switch2 are
+# always kept.
+# BUA's Python hook is shared with other add-ons, so it stays.
 
-APP_NAME="Eglantine"
+APP_NAME="Switch 2"
+SBUA_RAW="https://github.com/KevoBato/sbua/raw/refs/heads/main"
+helpers="$(curl -fsSL "${SBUA_RAW}/app/bua_uninstall_helpers.sh")" \
+    || { echo "Could not download BUA's uninstall helpers; nothing was removed."; exit 1; }
+eval "${helpers}"
 
-install_dir="/userdata/system/add-ons/eglantine"
-es_config_dir="/userdata/system/configs/emulationstation"
-rom_dir="/userdata/roms/switch2"
-batocera_conf="/userdata/system/batocera.conf"
-log_file="/userdata/system/logs/eglantine.log"
-restore_script="/userdata/system/configs/eglantine/restore_desktop_entry.sh"
+INSTALL_DIR="/userdata/system/add-ons/eglantine"
+ES_CONFIG_DIR="/userdata/system/configs/emulationstation"
+ROMS="/userdata/roms/switch2"
+BATOCERA_CONF="/userdata/system/batocera.conf"
+EMULATORS=(eglantine lichii)
+# Earlier versions also installed Orchid
+OLD_EMULATORS=(orchid)
+NAMES=(Eglantine Lichii Orchid)
 
-echo "Removing ${APP_NAME}..."
+main() {
+    bua_uninstall_args "$@"
+    # Team Pixel Nostalgia's RGS build: its own Switch 2 is not this add-on's to
+    # remove
+    if [ -f /userdata/system/rgs.version ] && [ ! -d "${INSTALL_DIR}" ]; then
+        echo "Team Pixn comes with Switch 2: there is no BUA Switch 2 add-on to uninstall."
+        exit 0
+    fi
+    echo "Uninstalling ${APP_NAME}..."
 
-# The AppImage runs the emulator as a separate "eglantine" process, which
-# can hang after a crash and ignore a normal stop
-pkill -f "${install_dir}/eglantine.AppImage" >/dev/null 2>&1
-pkill -x eglantine >/dev/null 2>&1
-sleep 2
-pkill -9 -x eglantine >/dev/null 2>&1
+    bua_stop "${INSTALL_DIR}/"
 
-# Give the emulator back its own values for settings chosen in ES
-[ -f "${install_dir}/eglantine-settings.py" ] && python3 "${install_dir}/eglantine-settings.py" >/dev/null 2>&1
+    # Each emulator's own values for the settings chosen in ES
+    [ -f "${INSTALL_DIR}/eglantine_config.py" ] && python3 "${INSTALL_DIR}/eglantine_config.py" --restore >/dev/null 2>&1
 
-rm -rf "${install_dir:?}"
-rm -f "${es_config_dir}/es_systems_switch2.cfg" "${es_config_dir}/es_features_switch2.cfg" "${log_file}"
+    # F1 > Applications entries and their restore at boot
+    local id name
+    for id in "${EMULATORS[@]}" "${OLD_EMULATORS[@]}"; do
+        bua_remove_desktop_entry "switch2-${id}.desktop"
+    done
+    bua_remove_boot_line "${INSTALL_DIR}/restore-desktop.sh"
 
-# Batocera 44+: the batocera-launch emulator, under any Python version's folder
-rm -rf /userdata/system/.local/lib/python3*/site-packages/batocera_launch_eglantine \
-       /userdata/system/.local/lib/python3*/site-packages/batocera_launch_eglantine-*.dist-info
+    # Earlier versions: "(emulator)" entries in the Switch 2 list, F1 entries
+    # kept in configs/eglantine and their restore at boot
+    for name in "${NAMES[@]}"; do
+        [ -f "${ROMS}/${name}.sw2" ] && bua_remove_game "${ROMS}/${name}.sw2" "${name,,}.png"
+        bua_remove_desktop_entry "${name}.desktop" "/userdata/system/configs/eglantine/${name}.desktop"
+    done
+    bua_remove_boot_line /userdata/system/configs/eglantine/restore_desktop_entry.sh
+    rm -f /userdata/system/configs/eglantine/restore_desktop_entry.sh
 
-# The "Eglantine (emulator)" entry in the Switch 2 list
-rm -f "${rom_dir}/Eglantine.sw2" "${rom_dir}/images/eglantine.png"
-if [ -f "${rom_dir}/gamelist.xml" ]; then
-    xmlstarlet ed -d "/gameList/game[path='./Eglantine.sw2']" "${rom_dir}/gamelist.xml" > "${rom_dir}/gamelist.xml.tmp" \
-        && mv "${rom_dir}/gamelist.xml.tmp" "${rom_dir}/gamelist.xml"
-fi
+    # Batocera 44: the batocera-launch emulators, under any Python version's folder
+    rm -rf /userdata/system/.local/lib/python3*/site-packages/batocera_launch_eglantine \
+           /userdata/system/.local/lib/python3*/site-packages/batocera_launch_eglantine-*.dist-info
+    rm -rf "${INSTALL_DIR:?}"
+    rm -f "${ES_CONFIG_DIR}/es_systems_switch2.cfg" "${ES_CONFIG_DIR}/es_features_switch2.cfg" \
+        /userdata/system/logs/eglantine.log "${ROMS}/_info.txt" \
+        "${ROMS}/theme.xml" "${ROMS}/images/switch2-logo.svg"
 
-# F1 > Applications entry and its restore at boot
-rm -f /usr/share/applications/Eglantine.desktop
-if [ -f /userdata/system/custom.sh ]; then
-    sed -i "\|${restore_script}|d" /userdata/system/custom.sh
-fi
-rm -rf /userdata/system/configs/eglantine
+    # The installer's settings: a game's own emulator choice stays
+    [ -f "${BATOCERA_CONF}" ] && sed -i -E \
+        -e '/^switch2\.(emulator|core)=(eglantine|lichii|orchid)$/d' \
+        -e '/^switch2\.bezel=none$/d' \
+        "${BATOCERA_CONF}"
 
-if [ -f "${batocera_conf}" ]; then
-    sed -i '/^switch2\.emulator=eglantine$/d; /^switch2\.core=eglantine$/d; /^switch2\.bezel=none$/d' "${batocera_conf}"
-fi
+    # Your data: keys, firmware, saves, the emulators' data and settings
+    local data=() dir
+    for dir in /userdata/bios/switch2 /userdata/saves/switch2 \
+        /userdata/system/configs/{eglantine,lichii,orchid}; do
+        [ -e "${dir}" ] && data+=("${dir}")
+    done
+    if [ "${#data[@]}" -gt 0 ] && bua_ask "Switch 2" \
+        "Also delete your Switch 2 keys, saves, installed firmware, updates, DLC and emulator settings?\n\n$(printf '%s\n' "${data[@]}")\n\nYour games are kept either way."; then
+        rm -rf "${data[@]}"
+        data=()
+    fi
+    bua_remove_empty_dirs "${ROMS}/images" "${ROMS}"
 
-echo "${APP_NAME} has been removed. Games in /userdata/roms/switch2 and the emulator's settings were kept."
+    bua_reload_games
+    echo "${APP_NAME} uninstalled. Restart EmulationStation to remove the Switch 2 system from it."
+    bua_kept "Switch 2 keys, firmware, saves and settings" "${data[@]}"
+}
 
-killall -9 emulationstation
+main "$@"

@@ -13,7 +13,8 @@
 
 **SBUA is a fork of [Batocera Unofficial Add-Ons (BUA)](https://github.com/batocera-unofficial-addons/batocera-unofficial-addons): the same add-ons and app, with its own look and extras.**  
 **Unofficial add-ons for Batocera, in no way affiliated with the Batocera development team or with BUA! Install at your own risk.**  
-**You will find no support in the official Batocera Discord.**
+**You will find no support in the official Batocera Discord.**  
+**Heavy AI Use Involved in this project.**
 
 **Contributions welcome — please provide evidence of your addition working to speed up the process.**
 
@@ -48,7 +49,7 @@ In accordance with the GPL:
 
 SBUA is built on BUA, so most of BUA's guides apply:
 
-- **[Batocera Unofficial Add-Ons Wiki](https://wiki.batoaddons.app)** – BUA's guides and support info
+- **[Batocera Unofficial Add-Ons Docs](https://batoaddons.app/docs/)** – BUA's guides and support info
 - **[Batocera Unofficial Add-Ons Discord](https://discord.gg/Uc9BVbDH9e)** – BUA's community
 
 ---
@@ -70,7 +71,6 @@ Special thanks to:
 
 🍷 **Gregoryc** — for developing and sharing the Wine Manager used in the system.
 
-🎮 **Foclabroc** — for providing the Switch emulation tools that power part of the experience.
 
 🎥 **[KevoBato](https://www.youtube.com/@KevsBatoceraBuilds)** — for his continued support, friendship, and awesome guide videos that help users get the most out of the project.
 

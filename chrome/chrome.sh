@@ -6,10 +6,17 @@ arch=$(uname -m)
 
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
-appimage_url=$(curl -s https://api.github.com/repos/ivan-hc/Chrome-appimage/releases/latest | jq -r '.assets[] | select(.name | endswith("x86_64.AppImage") and contains("Google-Chrome-stable")) | .browser_download_url')
-
+    asset_suffix="x86_64.AppImage"
 else
     dialog --title "Google Chrome" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
+    exit 1
+fi
+
+# The latest release carries stable, beta and unstable builds
+appimage_url=$(curl -s https://api.github.com/repos/ivan-hc/Chrome-appimage/releases/latest | jq -r --arg suffix "$asset_suffix" '.assets[] | select(.name | endswith($suffix) and contains("Google-Chrome-stable")) | .browser_download_url' | head -n 1)
+
+if [ -z "$appimage_url" ]; then
+    dialog --title "Google Chrome" --msgbox "Could not find a Google Chrome AppImage for $arch." 8 60
     exit 1
 fi
 
@@ -133,10 +140,13 @@ curl http://127.0.0.1:1234/reloadgames
 echo "Downloading Google Chrome logo..."
 curl -L -o /userdata/roms/ports/images/chrome-logo.png https://github.com/KevoBato/sbua/raw/main/chrome/extra/chrome-hero.webp
 echo "Adding logo to Google Chrome entry in gamelist.xml..."
-xmlstarlet ed -s "/gameList" -t elem -n "game" -v "" \
-  -s "/gameList/game[last()]" -t elem -n "path" -v "./GoogleChrome.sh" \
-  -s "/gameList/game[last()]" -t elem -n "name" -v "Google Chrome" \
-  -s "/gameList/game[last()]" -t elem -n "image" -v "./images/chrome-logo.png" \
+# One entry only: a reinstall or update keeps the one that is there (with its
+# favorite and play time) and removes extra copies older installers added
+xmlstarlet ed -d "/gameList/game[path='./GoogleChrome.sh'][position()>1]" \
+  -s "/gameList[not(game[path='./GoogleChrome.sh'])]" -t elem -n "game" -v "" \
+  -s "/gameList/game[last()][not(path)]" -t elem -n "path" -v "./GoogleChrome.sh" \
+  -s "/gameList/game[path='./GoogleChrome.sh'][not(name)]" -t elem -n "name" -v "Google Chrome" \
+  -s "/gameList/game[path='./GoogleChrome.sh'][not(image)]" -t elem -n "image" -v "./images/chrome-logo.png" \
   /userdata/roms/ports/gamelist.xml > /userdata/roms/ports/gamelist.xml.tmp && mv /userdata/roms/ports/gamelist.xml.tmp /userdata/roms/ports/gamelist.xml
 curl http://127.0.0.1:1234/reloadgames
 

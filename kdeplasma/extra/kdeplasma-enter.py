@@ -42,8 +42,10 @@ os.unshare(os.CLONE_NEWNS)
 check(libc.mount(None, b"/", None, MS_REC | MS_PRIVATE, None), "making mounts private")
 
 # The container, then the system folders on top of it. Plasma runs as a
-# normal user ("plasma", uid 1000) and only gets what a desktop needs, so a
-# program started in it cannot take over Batocera.
+# normal user ("plasma", uid 1000; KDE's apps refuse to run as root) and gets
+# the devices and sockets a desktop needs, not Batocera's disks or root
+# services. It can change all of /userdata, as Batocera's own file manager
+# can, so this keeps Plasma tidy rather than walled off from Batocera.
 run("mount", "--bind", root, root)
 
 
@@ -103,12 +105,13 @@ bind("/sys", "/sys", readonly=True, recursive=True)
 run("mount", "-t", "proc", "proc", in_root("/proc"))
 
 # Batocera's /run as /host-run, but only the sockets Plasma talks to:
-# labwc (Wayland), PipeWire/PulseAudio (sound) and the request pipe for
-# Batocera's apps (kdeplasma-apps.py). Not D-Bus, udev or other root services.
+# labwc (Wayland) and PipeWire/PulseAudio (sound). Not D-Bus, udev or other
+# root services. (Requests to Batocera's side go through fileactions.py's
+# pipe, in the container itself.)
 host_run = in_root("/host-run")
 os.makedirs(host_run, exist_ok=True)
 run("mount", "-t", "tmpfs", "-o", "mode=0755,nosuid,nodev,noexec", "kdeplasma-run", host_run)
-for name in ("wayland-0", "pipewire-0", "pulse/native", "kdeplasma-apps.fifo"):
+for name in ("wayland-0", "pipewire-0", "pulse/native"):
     bind("/run/" + name, "/host-run/" + name)
 if os.path.isdir(in_root("/host-run/pulse")):
     os.chmod(in_root("/host-run/pulse"), 0o711)
@@ -122,12 +125,33 @@ os.makedirs(userdata, exist_ok=True)
 if subprocess.run(["mount", "--bind", "-o", "X-mount.idmap=b:0:1000:1 b:1000:0:1",
                    "/userdata", userdata]).returncode != 0:
     run("mount", "--bind", "/userdata", userdata)
-# ...except /userdata/system (Batocera's settings, services, custom.sh, SSH
-# keys, add-ons), read-only so nothing run in Plasma can change how Batocera
-# starts. Games, BIOS, saves, screenshots and music stay writable.
-system = os.path.join(userdata, "system")
-run("mount", "--bind", system, system)
-run("mount", "-o", "remount,bind,ro", system)
+# All of it writable, /userdata/system (batocera.conf, configs) included, as
+# in Batocera's own file manager.
+
+# Flatpak apps are Batocera's: Batocera's Flatpak store
+# (/userdata/saves/flatpak/binaries, where Batocera installs Steam and the
+# rest) is Plasma's own Flatpak folder, so Discover installs there and
+# EmulationStation lists those apps too. Its overrides folder is the one
+# thing Plasma keeps apart (Plasma-only settings, like the Firefox fix in
+# kdeplasma-launch.sh, must not change how the apps run from
+# EmulationStation). The apps keep their data where Batocera keeps it, so an
+# app has the same settings and logins in Plasma and from EmulationStation.
+# The launcher and kdeplasma-build.sh create these folders (those in
+# plasma's home as plasma); without them Plasma keeps its own Flatpak. Apps
+# installed in Plasma's own Flatpak by an older version are moved to
+# Batocera's by kdeplasma-build.sh; until then (the folder is not empty) they
+# stay where they are.
+flatpak_store = in_root("/userdata/saves/flatpak/binaries")
+flatpak_data = in_root("/userdata/saves/flatpak/data/.var")
+flatpak_home = in_root("/home/plasma/.local/share/flatpak")
+plasma_overrides = in_root("/home/plasma/.local/share/flatpak-plasma-overrides")
+plasma_var = in_root("/home/plasma/.var")
+if all(os.path.isdir(d) for d in (flatpak_store, os.path.join(flatpak_store, "overrides"),
+                                  flatpak_data, flatpak_home, plasma_overrides, plasma_var)) \
+        and not os.listdir(flatpak_home):
+    run("mount", "--bind", flatpak_store, flatpak_home)
+    run("mount", "--bind", plasma_overrides, os.path.join(flatpak_home, "overrides"))
+    run("mount", "--bind", flatpak_data, plasma_var)
 
 # Other drives Batocera mounted under /media (USB drives, a second disk,
 # another operating system). All of them visible, read-only first; then

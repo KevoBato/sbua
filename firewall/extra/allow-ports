@@ -1,0 +1,13 @@
+# Firewall (SBUA): extra ports that anyone may connect to, also from outside
+# your local network (the internet). Devices on your local network can
+# always connect to everything, so most people need nothing here.
+#
+# One port or range per line, followed by /tcp, /udp or /both. Examples:
+#   55435/both        RetroArch netplay, when you host a game over the internet
+#   27015-27030/udp   a range of ports
+#
+# After changing this file, restart the firewall:
+#   batocera-services restart firewall     (or reboot)
+#
+# Note: your router must also forward these ports for them to be reachable
+# over IPv4 from the internet.

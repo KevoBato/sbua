@@ -11,6 +11,8 @@ filename="batocera-containers"
 custom_startup="/userdata/system/custom.sh"
 restore_script="/userdata/system/batocera-containers/batocera-containers"
 SERVICE="/userdata/system/services/docker"
+NETFIX_DIR="/var/run/bua-docker-netfix"
+LOG="/userdata/system/logs/docker.log"
 
 # Paths batocera-containers creates on first run.
 CONFIG_DIR="/userdata/system/.config/${filename}"
@@ -106,13 +108,27 @@ main() {
     pkill -9 -x dockerd
     pkill -9 -x containerd
 
+    # The docker service's networking on kernels without NAT (Batocera 43):
+    # its watcher and each container's slirp4netns, listed in NETFIX_DIR
+    if [ -d "${NETFIX_DIR}" ]; then
+        local pidfile
+        if [ -f "${NETFIX_DIR}/watcher.pid" ]; then
+            pkill -P "$(cat "${NETFIX_DIR}/watcher.pid")" 2>/dev/null
+            kill "$(cat "${NETFIX_DIR}/watcher.pid")" 2>/dev/null
+        fi
+        for pidfile in "${NETFIX_DIR}"/*; do
+            [ -f "${pidfile}" ] && [ "${pidfile##*/}" != "watcher.pid" ] && kill "$(cat "${pidfile}")" 2>/dev/null
+        done
+        rm -rf "${NETFIX_DIR:?}"
+    fi
+
     # Anything Docker left mounted under its data dir.
     grep -o " ${VAR_LIB}/[^ ]*" /proc/mounts | sort -r | while read -r mount_point; do
         umount "${mount_point}" 2>/dev/null || umount -l "${mount_point}" 2>/dev/null
     done
 
     echo "Removing Docker..."
-    rm -f "${SERVICE}"
+    rm -f "${SERVICE}" "${LOG}"
     if [ -f "${custom_startup}" ]; then
         grep -vxF "bash ${restore_script} &" "${custom_startup}" > "${custom_startup}.tmp"
         cat "${custom_startup}.tmp" > "${custom_startup}"
