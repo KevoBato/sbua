@@ -122,6 +122,16 @@
       "added": "2026-12-19"
     },
     {
+      "name": "TPak2Game",
+      "description": "Plug Game Boy games into N64 Transfer Pak games and share one save",
+      "categories": [
+        "Utilities"
+      ],
+      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/tpak2game/tpak2game.sh | bash",
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/tpak2game/tpak2game_uninstall.sh | bash",
+      "added": "2026-12-31"
+    },
+    {
       "name": "xbased",
       "description": "xbased Original Xbox emulator - selectable alongside xemu in EmulationStation, plays CHD too.",
       "categories": [
