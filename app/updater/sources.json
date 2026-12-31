@@ -60,6 +60,7 @@
     "NVIDIA Clocker": ["branch nicolai-6/batocera-nvidia-clocker@main"],
     "NVIDIA Patcher": ["none"],
     "OBS": ["github batocera-unofficial-addons/batocera-unofficial-addons@AppImages/obs.AppImage"],
+    "Omakasera": ["github rmach89/Omakasera"],
     "OpenRGB": ["none"],
     "Overlay Remove": ["none"],
     "Parsec": ["flatpak com.parsecgaming.parsec"],
