@@ -100,8 +100,8 @@
 | `docker/ubuntumate_uninstall.sh` | 2026-12-07 20:47:35 -0500 |
 | `docker/umbrelos.sh` | 2026-11-03 16:50:41 -0500 |
 | `docker/umbrelos_uninstall.sh` | 2026-11-03 16:50:41 -0500 |
-| `eglantine/eglantine.sh` | 2026-12-12 17:23:51 -0500 |
-| `eglantine/eglantine_uninstall.sh` | 2026-12-12 17:23:29 -0500 |
+| `eglantine/eglantine.sh` | 2026-12-29 23:20:19 -0500 |
+| `eglantine/eglantine_uninstall.sh` | 2026-12-29 23:20:19 -0500 |
 | `eglantine/extra/eglantine-launch.sh` | 2026-12-12 17:13:42 -0500 |
 | `eglantine/extra/eglantine_config.py` | 2026-12-12 17:13:42 -0500 |
 | `eglantine/generator/eglantine/__init__.py` | 2026-11-28 01:05:34 -0500 |
