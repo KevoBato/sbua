@@ -962,6 +962,16 @@
       "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/gcm/gcm.sh | bash",
       "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/gcm/gcm_uninstall.sh | bash",
       "added": "2026-11-17"
+    },
+    {
+      "name": "8BitBato",
+      "description": "Settings and fixes for 8BitDo keyboards, mice and controllers.",
+      "categories": [
+        "System Utilities"
+      ],
+      "install": "curl -L https://github.com/KevoBato/sbua/raw/refs/heads/main/8bitbato/8bitbato.sh | bash",
+      "uninstall": "curl -Ls https://github.com/KevoBato/sbua/raw/refs/heads/main/8bitbato/8bitbato_uninstall.sh | bash",
+      "added": "2026-12-31"
     }
   ]
 }
