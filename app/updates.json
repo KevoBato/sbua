@@ -191,9 +191,9 @@
    "script_since": "2026-12-24T22:59:50Z",
    "sources": {
     "github ivan-hc/Chrome-appimage": {
-     "id": "47d3ada505953895",
+     "id": "cf94a55abeb8eb47",
      "label": "continuous",
-     "since": "2026-12-30T07:49:45Z"
+     "since": "2026-12-31T07:54:28Z"
     }
    }
   },
@@ -312,9 +312,9 @@
    "script_since": "2026-12-24T22:59:50Z",
    "sources": {
     "github srevinsaju/Firefox-AppImage@firefox-nightly": {
-     "id": "991e08f7bd0078dc",
+     "id": "07ee11bab6f33db5",
      "label": "firefox-nightly",
-     "since": "2026-12-31T00:29:02Z"
+     "since": "2026-12-31T12:16:34Z"
     }
    }
   },
