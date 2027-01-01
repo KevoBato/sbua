@@ -30,8 +30,10 @@ fail() {
     exit 1
 }
 
-download() {   # url, destination
-    wget -q --show-progress -O "$2.tmp" "$1" && mv -f "$2.tmp" "$2"
+download() {   # url, destination; a failed download leaves no partial .tmp file
+    wget -q --show-progress -O "$2.tmp" "$1" && mv -f "$2.tmp" "$2" && return 0
+    rm -f "$2.tmp"
+    return 1
 }
 
 [ "$(uname -m)" = x86_64 ] || fail "$APPNAME runs on x86_64 PCs only. This machine is $(uname -m)."
@@ -112,12 +114,18 @@ mkdir -p "$data_dir"
 saves_dir=/userdata/saves/xbox/xbased
 grep -qxF "gamedir=/userdata/roms/xbox" "$data_dir/xbased.ini" 2>/dev/null \
     || echo "gamedir=/userdata/roms/xbox" >> "$data_dir/xbased.ini"
-# move_to <xbased's folder> <Batocera's>: its files moved over (those already
-# there win), and a link left in its place
+# move_to <xbased's folder> <Batocera's>: its files moved over, and a link left
+# in its place. A file already there wins; the old folder is then kept as
+# <folder>.old-<time>, and is only deleted once every file in it is over there.
 move_to() {
+    local f moved=1
     mkdir -p "$2"
     if [ -d "$1" ] && [ ! -L "$1" ]; then
-        cp -an "$1"/. "$2"/ && rm -rf "$1"
+        cp -an "$1"/. "$2"/ 2>/dev/null
+        while IFS= read -r -d '' f; do
+            cmp -s "$f" "$2/${f#"$1"/}" || moved=0
+        done < <(find "$1" -type f -print0)
+        if [ $moved = 1 ]; then rm -rf "$1"; else mv "$1" "$1.old-$(date +%s)"; fi
     fi
     [ -e "$1" ] || ln -sfn "$2" "$1"
 }

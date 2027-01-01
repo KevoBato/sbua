@@ -4,7 +4,7 @@
 APP_NAME="rpi"
 DISPLAY_NAME="Raspberry Pi Imager"
 REPO="raspberrypi/rpi-imager"
-AMD_SUFFIX="desktop-x86_64.AppImage"
+AMD_SUFFIX="_amd64.AppImage"
 ICON_URL="https://raw.githubusercontent.com/iiiypuk/rpi-icon/master/raspberry-pi-logo_resized_256.png"
 # Directories
 ADDONS_DIR="/userdata/system/add-ons"
@@ -14,6 +14,16 @@ CUSTOM_SCRIPT="/userdata/system/custom.sh"
 APP_CONFIG_DIR="${CONFIGS_DIR}/${APP_NAME,,}"
 PERSISTENT_DESKTOP="${APP_CONFIG_DIR}/${APP_NAME,,}.desktop"
 DESKTOP_FILE="${DESKTOP_DIR}/${APP_NAME,,}.desktop"
+
+# GitHub drops a connection now and then: try each download three times
+wget() {
+    local n
+    for n in 1 2 3; do
+        command wget "$@" && return 0
+        sleep 2
+    done
+    return 1
+}
 
 # Ensure directories exist
 echo "Creating necessary directories..."
@@ -26,7 +36,7 @@ arch=$(uname -m)
 
 if [ "$arch" == "x86_64" ]; then
     echo "Architecture: x86_64 detected."
-    appimage_url=$(curl -s https://api.github.com/repos/$REPO/releases/latest | jq -r ".assets[]? | select(.name | endswith(\"$AMD_SUFFIX\")) | .browser_download_url" | head -n1)
+    appimage_url=$(curl -s https://api.github.com/repos/$REPO/releases/latest | jq -r ".assets[]? | select(.name | startswith(\"imager_\") and endswith(\"$AMD_SUFFIX\")) | .browser_download_url" | head -n1)
 else
     dialog --title "$APP_NAME" --msgbox "Unsupported architecture: $arch. Exiting." 8 60
     exit 1
@@ -41,9 +51,9 @@ fi
 
 # Step 2: Download the AppImage
 echo "Downloading $APP_NAME AppImage from $appimage_url..."
-wget -q --show-progress -O "$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage" "$appimage_url"
-
-if [ $? -ne 0 ]; then
+appimage="$ADDONS_DIR/${APP_NAME,,}/${APP_NAME,,}.AppImage"
+if ! wget -q --show-progress -O "$appimage.tmp" "$appimage_url" || ! mv "$appimage.tmp" "$appimage"; then
+    rm -f "$appimage.tmp"
     dialog --title "$APP_NAME" --msgbox "Failed to download $APP_NAME AppImage." 8 60
     exit 1
 fi
