@@ -83,6 +83,7 @@
     "Switch": ["forgejo git.ryujinx.app/ryubing/ryujinx", "url https://stable.eden-emu.dev/latest/release.json"],
     "Tailscale": ["url https://pkgs.tailscale.com/stable/?mode=json"],
     "Telegraf": ["github influxdata/telegraf"],
+    "TPak2Game": ["github rmach89/TPak2Game"],
     "Ubuntu MATE (Webtop)": ["none"],
     "UmbrelOS": ["none"],
     "VClean": ["none"],

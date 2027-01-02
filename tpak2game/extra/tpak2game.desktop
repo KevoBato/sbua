@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=TPak2Game
+Comment=Put Game Boy cartridges in N64 games
+Icon=/userdata/system/add-ons/tpak2game/icon.png
+Exec=/bin/bash /userdata/system/add-ons/tpak2game/run.sh
+Terminal=false
+Categories=Game;batocera.linux;
