@@ -191,9 +191,9 @@
    "script_since": "2026-12-24T22:59:50Z",
    "sources": {
     "github ivan-hc/Chrome-appimage": {
-     "id": "dcdef7eb7b71f009",
+     "id": "bd7a3bfad5053115",
      "label": "continuous",
-     "since": "2027-01-01T08:01:20Z"
+     "since": "2027-01-02T07:42:09Z"
     }
    }
   },
@@ -312,9 +312,9 @@
    "script_since": "2026-12-24T22:59:50Z",
    "sources": {
     "github srevinsaju/Firefox-AppImage@firefox-nightly": {
-     "id": "0652f30bbb80de32",
+     "id": "819869403beefaa8",
      "label": "firefox-nightly",
-     "since": "2027-01-01T12:16:43Z"
+     "since": "2027-01-02T12:14:33Z"
     }
    }
   },
@@ -707,9 +707,9 @@
    "script_since": "2026-12-19T03:47:53Z",
    "sources": {
     "github peazip/PeaZip": {
-     "id": "3025b66bfcbb751c",
-     "label": "11.5.0",
-     "since": "2026-12-05T08:08:32Z"
+     "id": "b4a4d8edb8d49a75",
+     "label": "11.6.0",
+     "since": "2027-01-02T08:23:01Z"
     }
    }
   },
